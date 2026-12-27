@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import re
+import subprocess
 from pathlib import Path
 import argparse
 
@@ -15,7 +16,49 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0, str(root / "compiler"))
 
 
-def read(n, side, which, rows):
+def matrix(host=None):
+    command = ["bash", str(here / "compiler_build.sh"), "--list"]
+    if host:
+        command.append(host)
+    paths = subprocess.check_output(command, cwd=root, text=True).splitlines()
+    if len(paths) != len(set(paths)):
+        raise ValueError("Duplicate build configurations in matrix")
+    return set(paths)
+
+
+def inspect_matrix(directory, expected):
+    found = {
+        p.relative_to(directory).as_posix()
+        for side in ("base", "head")
+        for p in directory.glob(f"[0-9]*/**/{side}")
+        if p.is_dir()
+    }
+    incomplete = []
+    valid = set()
+    for name in sorted(found & expected):
+        path = directory / name
+        files = list(path.glob("*.jsonl"))
+        if not (path / "ok").is_file() or not any(f.stat().st_size for f in files):
+            incomplete.append(name)
+            continue
+        for file in files:
+            if file.stat().st_size:
+                with file.open("rb") as stream:
+                    stream.seek(-1, 2)
+                    if stream.read(1) != b"\n":
+                        incomplete.append(name)
+                        break
+        else:
+            valid.add(name)
+    return valid, dict(
+        complete=valid == expected and not (found - expected),
+        missing=sorted(expected - found),
+        incomplete=sorted(incomplete),
+        extra=sorted(found - expected),
+    )
+
+
+def read(n, side, which, rows, valid_builds=None):
     index = defaultdict(list)
     directory = sources / str(n) / side
     lines = {}
@@ -37,6 +80,11 @@ def read(n, side, which, rows):
     }
     filename = re.compile(rb'"file":("(?:[^"\\]|\\.)*")')
     for success in sorted((lab / str(n)).glob("**/" + side + "/ok")):
+        if (
+            valid_builds is not None
+            and success.parent.relative_to(lab).as_posix() not in valid_builds
+        ):
+            continue
         config = str(success.parent.parent.relative_to(lab / str(n)))
         for path in success.parent.glob("*.jsonl"):
             with path.open("rb") as f:
@@ -63,9 +111,9 @@ def read(n, side, which, rows):
     return {key: items[0] for key, items in result.items() if len(items) == 1}
 
 
-def measure(n, rows, seconds):
-    left = read(n, "base", "before", rows)
-    right = read(n, "head", "after", rows)
+def measure(n, rows, seconds, complete=True, valid_builds=None):
+    left = read(n, "base", "before", rows, valid_builds)
+    right = read(n, "head", "after", rows, valid_builds)
     from composition import Context, definitions, obligations
 
     by_row = defaultdict(list)
@@ -141,8 +189,10 @@ def measure(n, rows, seconds):
                 evidence.append(dict(config=cfg, **comparison))
             if any(e["status"] == "different" for e in evidence):
                 verdict = "different"
-            elif len(evidence) == len(pairs) and all(
-                e["status"] == "equal" for e in evidence
+            elif (
+                complete
+                and len(evidence) == len(pairs)
+                and all(e["status"] == "equal" for e in evidence)
             ):
                 verdict = "equal"
         yield dict(
@@ -171,9 +221,27 @@ def main():
         "--seconds", type=float, default=5, help="wall time per scalar comparison"
     )
     parser.add_argument("--out", type=Path, default=lab / "summary.json")
+    parser.add_argument(
+        "--allow-partial",
+        action="store_true",
+        help="report incomplete matrices explicitly",
+    )
+    parser.add_argument(
+        "--matrix-host", help="host triple used by the build machine, if different"
+    )
     args = parser.parse_args()
     if not lab.is_dir():
         parser.error(f"No compiler output at {lab}")
+    expected = matrix(args.matrix_host)
+    accepted, completeness = inspect_matrix(lab, expected)
+    if not completeness["complete"] and not args.allow_partial:
+        parser.error(
+            "Incomplete or unexpected build outputs: " + json.dumps(completeness)
+        )
+    details_path = args.out.with_suffix(".details.json")
+    if args.out == details_path or args.out.exists() or details_path.exists():
+        parser.error("Choose a new --out path; existing reports are not overwritten")
+    incomplete_prs = {name.split("/", 1)[0] for name in expected - accepted}
     census = json.loads((root / ".tools/compiler-sample/rows.json").read_text())
     sample = json.loads((here / "measured.json").read_text())["rows"]
     totals = {}
@@ -185,12 +253,16 @@ def main():
             item["scalar"].values()
         ):
             raise ValueError(f"Census changed for {n}")
-        results = list(measure(n, rows, args.seconds))
+        results = list(
+            measure(n, rows, args.seconds, str(n) not in incomplete_prs, accepted)
+        )
         totals[n] = summary(results)
         print(n, totals[n], flush=True)
         details.extend(results)
     imported = Counter()
     for marker in lab.glob("[0-9]*/**/ok"):
+        if marker.parent.relative_to(lab).as_posix() not in accepted:
+            continue
         paths = set()
         for artifact in marker.parent.glob("*.jsonl"):
             with artifact.open("rb") as lines:
@@ -202,15 +274,16 @@ def main():
         imported["definitions_per_build_sum"] += len(paths)
         imported["builds_with_external_mir"] += bool(paths)
     report = dict(
+        matrix=completeness,
         imports=dict(imported),
-        builds=len(list(lab.glob("[0-9]*/**/ok"))),
+        builds=len(accepted),
         total=summary(details),
         other_prs=summary([r for r in details if r["number"] != 7248]),
         prs=totals,
         results=[r for r in details if r["evidence"] or r["dependencies"]],
     )
     print(report["total"])
-    (lab / "details.json").write_text(json.dumps(details, indent=2) + "\n")
+    details_path.write_text(json.dumps(details, indent=2) + "\n")
     args.out.write_text(json.dumps(report, indent=2) + "\n")
 
 

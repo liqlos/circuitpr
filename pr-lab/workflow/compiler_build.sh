@@ -1,26 +1,76 @@
 #!/bin/bash
-set -eu
+set -euo pipefail
 root=$PWD
-work=${CIRCUIT_LAB:-$root/.tools/compiler-build}
-if [[ $work != /* || -e "$work" ]]; then
- echo 'Set CIRCUIT_LAB to a new absolute output directory.' >&2
+mode=build
+if [[ ${1:-} == --list ]]; then
+ mode=list
+ if [[ $# -gt 2 ]]; then exit 1; fi
+elif [[ $# != 0 ]]; then
+ echo 'Usage: compiler_build.sh [--list]' >&2
  exit 1
 fi
-mkdir -p "$work/tmp"
-export TMPDIR=$work/tmp
-export CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 RUSTUP_TOOLCHAIN=stable
-export RUSTC_WORKSPACE_WRAPPER=$root/compiler/target/release/circuit-rustc
-profile="(version 1)(allow default)(deny network*)(deny file-write* (require-all (require-not (subpath \"$work\"))(require-not (subpath \"$HOME/.cargo\"))(require-not (subpath \"/private/tmp\"))(require-not (subpath \"${TMPDIR%/}\"))(require-not (literal \"/dev/null\"))))(deny file-read* (subpath \"$HOME/.codex\")(subpath \"$HOME/.ssh\")(subpath \"$HOME/.aws\"))"
+if [[ $mode == list && $# == 2 ]]; then
+ host=$2
+else
+ host=$(rustc -vV | awk '/host:/ {print $2}')
+fi
+if [[ -z $host ]]; then
+ echo 'Could not determine the Rust host triple.' >&2
+ exit 1
+fi
+arm=thumbv7em-none-eabihf
+if [[ $mode == build ]]; then
+ if [[ $(uname -s) != Darwin ]] || ! command -v sandbox-exec >/dev/null; then
+  echo 'The build matrix requires macOS and sandbox-exec.' >&2
+  exit 1
+ fi
+ work=${CIRCUIT_LAB:-$root/.tools/compiler-build}
+ if [[ $work != /* || -e "$work" ]]; then
+  echo 'Set CIRCUIT_LAB to a new absolute output directory.' >&2
+  exit 1
+ fi
+ driver=$root/compiler/target/release/circuit-rustc
+ if [[ ! -x $driver ]]; then
+  echo 'Build the driver with compiler/build.sh first.' >&2
+  exit 1
+ fi
+ mkdir -p "$work/tmp"
+ export TMPDIR=$work/tmp
+ export CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0
+ export RUSTC_WORKSPACE_WRAPPER=$driver
+ printf 'pub fn preflight(x: u8) -> u8 { x }\n' > "$work/tmp/preflight.rs"
+ if ! CIRCUIT_FACTS="$work/tmp" "$driver" "$(command -v rustc)" --crate-name circuit_preflight --crate-type lib --emit metadata -o "$work/tmp/preflight.rmeta" "$work/tmp/preflight.rs" > "$work/tmp/preflight.log" 2>&1; then
+  echo "Driver and active rustc do not work together. Rebuild with compiler/build.sh. See $work/tmp/preflight.log" >&2
+  exit 1
+ fi
+fi
 failed=0
+if [[ $mode == build ]]; then
+profile="(version 1)(allow default)(deny network*)(deny file-write* (require-all (require-not (subpath \"$work\"))(require-not (subpath \"$HOME/.cargo\"))(require-not (subpath \"/private/tmp\"))(require-not (subpath \"${TMPDIR%/}\"))(require-not (literal \"/dev/null\"))))(deny file-read* (subpath \"$HOME/.codex\")(subpath \"$HOME/.ssh\")(subpath \"$HOME/.aws\"))"
+fi
+relative_path(){
+ local n=$1 package=$2 config=$3 side=$4
+ if [[ $package == . ]]; then
+  echo "$n/$config/$side"
+ else
+  echo "$n/$package/$config/$side"
+ fi
+}
 pair(){
  local n=$1 package=$2 target=$3 features=$4 side
  shift 4
+ local config=$target-${features:-default}
+ if [[ $1 == --tests ]]; then config=$config-tests; fi
+ if [[ $mode == list ]]; then
+  for side in base head; do
+   relative_path "$n" "$package" "$config" "$side"
+  done
+  return
+ fi
  for side in base head; do
   export CARGO_TARGET_DIR=$work/target-$n-$side
   local manifest=$root/.tools/compiler-sources/$n/$side/$package/Cargo.toml
-  local config=$target-${features:-default}
-  if [[ $1 == --tests ]]; then config=$config-tests; fi
-  local dest=$work/$n/$package/$config/$side
+  local dest=$work/$(relative_path "$n" "$package" "$config" "$side")
   mkdir -p "$dest"
   export CIRCUIT_FACTS=$dest
   echo "$dest"
@@ -41,8 +91,7 @@ pair(){
   fi
  done
 }
-arm=thumbv7em-none-eabihf
-host=$(rustc -vV|awk '/host:/ {print $2}')
+matrix(){
 pair 7248 embassy-stm32 "$arm" stm32f407vg --lib
 pair 7248 embassy-usb "$arm" block-device-driver --lib
 pair 7248 embassy-mcxa thumbv8m.main-none-eabihf mcxa5xx --lib
@@ -84,4 +133,6 @@ pair 26020 datafusion/core "$host" '' --lib
 pair 7248 embassy-stm32-wpan thumbv8m.main-none-eabihf stm32wba65ri,wba-ble,ble-stack-full,linklayer-ble-full,wb-hci --lib
 pair 7223 embassy-usb "$host" block-device-driver --tests
 pair 1528 . "$host" experimental-multiprocess --tests -p redb@4.4.0
+}
+matrix
 exit "$failed"

@@ -1,6 +1,11 @@
 # Development and review workflows
 
-Research and experiments informing CircuitPR's integration into development. The source review and measurements date to December 2026. Revisit product conclusions with new evidence.
+Which parts of a change can a reviewer trust after the next edit? This collection separates observations about development practice from measurements of CircuitPR. The source review and measurements date to December 2026.
+
+- [Workload and human studies](#observations) explain the motivation.
+- [Review updates](#review-revisions) and [agent proposals](#agent-proposals-before-a-pr) test how changes reach a reviewer.
+- [Source analysis](#how-often-does-automated-review-produce-a-formal-result) and [compiler measurements](#rustc) compare revisions on a fixed sample.
+- [Reproduce the compiler run](#reproduce) or inspect [the effect of composition](#composition-results-and-limits).
 
 ## Sources and criteria
 
@@ -40,7 +45,7 @@ The linked arXiv versions are preprints. Independent replication and peer review
 - [ADAPT](https://arxiv.org/abs/2611.16114) reports differentiating tests for 383/426 PRs in its best configuration. [ORION](https://arxiv.org/abs/2610.35223) separates preservation from intended change, reporting F1 0.6125 on 154 Python PRs. These metrics are not directly comparable. Humans decide whether a change is desirable.
 - [ARCTIC](https://arxiv.org/abs/2607.29516) prioritizes review regions using inferred intent. Agreement with experts does not establish implementation correspondence.
 
-## Experiments
+## Proposed human study
 
 Compare ordinary PR review with the usual assistant, concise text of equal size and an interactive model. Rotate comparable tasks across participants. Measure time to predict the first divergent branch and its next step, confidently wrong answers and missed issues. Prefer plain text if quality and time are equal.
 
@@ -115,9 +120,10 @@ Both sides yielded supported programs for 12 pairs in at least one configuration
 
 ### Reproduce
 
-On macOS use Python 3.12+, gh, rustc 1.100.1 with rustc-dev, and the release binary. Network access is needed for sources and dependencies. Builds execute third-party scripts and procedural macros. Use an isolated machine for untrusted code. The local sandbox-exec restrictions do not provide full isolation.
+**The full build matrix requires macOS and `sandbox-exec`.** There is no Linux host command for it. Linux is a compilation target for Tokio. Use Python 3.12+, authenticated gh, the [release CLI](../../README.md#try-it) and the same active rustc for the driver and all builds. The reference run used rustc 1.100.1 on Apple Silicon. The script checks driver compatibility before compiling upstream crates. Network access is needed for sources and dependencies. Builds execute third-party scripts and procedural macros. Use an isolated machine for untrusted code. The local sandbox-exec restrictions do not provide full isolation.
 
 ~~~sh
+rustup component add rustc-dev
 compiler/build.sh
 rustup target add thumbv6m-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabihf x86_64-unknown-linux-gnu
 lab=pr-lab/workflow
@@ -125,9 +131,16 @@ python3 -B "$lab/compiler_sources.py"
 mkdir -p .tools/compiler-sample
 python3 -B "$lab/compiler_sample.py" --out .tools/compiler-sample/rows.json
 export CIRCUIT_LAB="$PWD/.tools/compiler-run-$(date +%s)"
-bash "$lab/compiler_build.sh"
-python3 -B "$lab/compiler_measure.py" --seconds 5
+bash "$lab/compiler_build.sh" && python3 -B "$lab/compiler_measure.py" --seconds 5
 ~~~
+
+Use `bash pr-lab/workflow/compiler_build.sh --list` to inspect the expected base and head builds. The default measurement rejects missing, incomplete or unexpected build directories. Each expected build needs an `ok` marker and at least one nonempty facts file. Every nonempty JSONL file must end in a newline. This checks build slots, not every possible loss of records inside a file.
+
+For archived builds from a different host, pass the original triple to both `--list aarch64-apple-darwin` and the measurement option `--matrix-host aarch64-apple-darwin` (example for Apple Silicon).
+
+**Partial runs.** To investigate a failed build, keep the same exported `CIRCUIT_LAB` and run `python3 -B pr-lab/workflow/compiler_measure.py --allow-partial --out "$CIRCUIT_LAB/partial.json"`. Check `matrix.complete` and the lists `missing`, `incomplete` and `extra` in the report. On PRs with missing or incomplete builds, observed differences count but equality stays open. Partial reports are diagnostic only.
+
+Preserve the original [manifest](pairs.json) and [baseline](composition.json). A complete matrix establishes build coverage only. Verify the compiler version and dependency selections before comparing results.
 
 Separate target directories are required per revision. Some snapshots lack lockfiles and resolve dependencies at execution time. The original run pinned `stm32wb-hci-macros` 0.1.1 for WPAN, used `mcxa256` for MCXA256 and specified `tx-buf-count-4` for nRF91. Five seconds is a per-comparison time budget, with no fixed input count limit. Compact results are tracked, build facts and caches are local.
 
@@ -159,9 +172,9 @@ Calls are sequential without external writes. Panic terminates a path. Interrupt
 
 The translation checks the source `?`, types and transitions in the standard [Option implementation](https://doc.rust-lang.org/src/core/option.rs.html#2865-2894) and [ControlFlow](https://doc.rust-lang.org/src/core/ops/control_flow.rs.html#89-100). Arithmetic assumptions follow [overflow checks](https://doc.rust-lang.org/rustc/codegen-options/index.html#overflow-checks), [integer overflow semantics](https://doc.rust-lang.org/reference/behavior-not-considered-unsafe.html#integer-overflow) and [saturating subtraction](https://doc.rust-lang.org/std/primitive.u16.html#method.saturating_sub). For a synthetic sequence of checked additions and subtractions, merging option presence and payload reduced 10 steps from 13,301 bindings and 9,047,162 JSON bytes to 142 bindings and 38,270 bytes. For 18 and 32 steps it required 254 and 450 bindings. An inductive comparison of intermediate presence and payload let Z3 prove the 32-step comparison in 0.81–0.93 s locally, excluding Cargo. This compares two models of one source, without an independent rule for all steps. Custom Try implementations, unsupported effects and unproved assumptions remain open. [A custom Try control](../../crates/mir/tests/checked_option.rs) shows why printed calls alone cannot identify semantics. [State tests](../../tests/native.rs) detect a write moved across `?` even when both results are `None`. [Proof tests](../../crates/prove/tests/proofs.rs) distinguish an abstract intermediate difference from a reachable witness.
 
-### Composition and next experiments
+### Composition results and limits
 
-[Composition results](composition.json) cover the same 110 builds. The [reproduction steps](#reproduce) write the new summary to `$CIRCUIT_LAB/summary.json` and individual outcomes to `$CIRCUIT_LAB/details.json`. Compare the summary with the tracked JSON before updating the baseline.
+[Composition results](composition.json) cover the same 110 builds. The [reproduction steps](#reproduce) write the new summary to `$CIRCUIT_LAB/summary.json` and individual outcomes to `$CIRCUIT_LAB/summary.details.json`. A custom `--out NAME.json` uses `NAME.details.json` beside it. Use fresh names for both files. The historical reports predate the `matrix` field. Compare the summary with the tracked JSON before updating the baseline.
 
 The original run used `.tools/composed`. Recursive import was introduced during that run. Early builds imported only direct external dependencies. Duplicate parallel artifacts were excluded after checking row equality with multiplicity.
 
