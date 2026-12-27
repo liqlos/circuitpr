@@ -1,5 +1,7 @@
 # Tokio · PR #8918
 
+## Question and source
+
 This checks a [comment on Runtime::block_on](https://github.com/tokio-rs/tokio/pull/8918#discussion_r4940333387). In the reviewed revision, a ready future can return a value after the runtime shuts down due to a panic. The next commit moves the shutdown check before the first poll. The PR was closed without merging.
 
 * [Base](https://github.com/tokio-rs/tokio/tree/c0187b1b035d88c25f42d1fc3e60011791ad8196)
@@ -13,6 +15,8 @@ Run `python3 pr-lab/tokio/run.py` from the root. Requirements are Python 3, Rust
 
 The [program](main.rs) creates a multithreaded runtime, triggers a panic in a task and waits for completion. It then checks cancellation of a new task, confirming shutdown is visible. Next it calls `Runtime::block_on` with a ready future that records whether it was polled. The caller's panic is caught. A control run with `UnhandledPanic::Ignore` checks that the future itself works.
 
+## Results and limits
+
 Twelve runs per combination produced
 
 | Revision | Mode | Shutdown visible | Result | Future polled |
@@ -21,4 +25,4 @@ Twelve runs per combination produced
 | fixed | ShutdownRuntime | yes | panic | no |
 | both | Ignore | no | 42 | yes |
 
-This reproduces one event ordering on native Tokio. It does not prove the absence of a race when shutdown occurs during polling. Comparison with the internals uses both source revisions. Archive this directory with the results after review and model validation.
+This reproduces one event ordering on native Tokio. It does not prove the absence of a race when shutdown occurs during polling. Comparison with the internals uses both source revisions. A diagram needs to expose the first poll and shutdown check in order, even when both versions report shutdown. Archive this directory with the results after review and model validation.

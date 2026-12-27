@@ -1,5 +1,7 @@
 # Checking call sequences
 
+## Question and scope
+
 Two real PRs illustrate how a plausible individual result can hide a defect exposed by the next call. [results.json](results.json) records observations, shortest sequences and metrics. Archive with research results. Iterator sources come from `pr-lab/sequences/sources`; Ratatui is built from pinned Git revisions.
 
 ## Reproduce

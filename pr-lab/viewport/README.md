@@ -1,6 +1,10 @@
 # Ratatui · repeated resizing
 
+## Question and source
+
 In [PR #2485](https://github.com/ratatui/ratatui/pull/2485), a [comment](https://github.com/ratatui/ratatui/pull/2485#discussion_r3069885944) identified an inline viewport shift after two resizes without a draw. After clearing, the cursor remained on the first viewport row, and the next resize calculated position from it. The [fix](https://github.com/ratatui/ratatui/commit/b599254609911b51b5a187f0600968c2296c2284) restores the cursor position.
+
+## Method and reproduction
 
 [run.py](run.py) obtains exact revisions `cfe06d47bf49ee8af1d84a7294d7c974c18feb86` and `b599254609911b51b5a187f0600968c2296c2284`, ports the upstream test to the old version and runs both builds in separate target directories. An additional diagnostic call shows geometry across two steps. Downloading uses gh and Git. Rust, Cargo, gh and Python 3 are required.
 

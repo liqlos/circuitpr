@@ -1,5 +1,7 @@
 # Embassy STM32 · 125 µs still reaches the special case
 
+## Question and result
+
 [PR #7454](https://github.com/embassy-rs/embassy/pull/7454) replaces subtraction of one with `saturating_sub(1)`. If the tick count is zero, the old function panics with overflow checks enabled and returns 65 535 with them disabled. The new function returns zero in both modes. Results agree for all other `u16` inputs. This claim concerns the final subtraction for the same intermediate value.
 
 ## Can execution reach zero?

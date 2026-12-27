@@ -1,5 +1,7 @@
 # Two examples for review comparison
 
+## Method and scope
+
 The local experiment executes original Rust transitions over families of inputs. [results.json](results.json) contains 42 window cases and 28 argument-parsing cases. From the root, `python3 pr-lab/sequences/run.py` compares results against the record. Use `--write` to update the record intentionally. Rust and the dependencies in Cargo.lock must be available locally. The script runs Cargo with `--offline --locked` and creates intermediate files in `.tools/pr-lab/utils/sequences`.
 
 ## Window iterator

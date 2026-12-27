@@ -1,5 +1,7 @@
 # redb · allocator synchronization across transactions
 
+## Question and source
+
 [PR #1449](https://github.com/cberner/redb/pull/1449) changes transaction startup in multiprocess mode. A [Codex comment](https://github.com/cberner/redb/pull/1449#discussion_r3942934914) identifies a case where rollback during panic unwinding leaves a repair flag although the last durable commit ID is unchanged. The [author confirmed reproduction](https://github.com/cberner/redb/pull/1449#discussion_r3942947161). The fix is in [78d26c8](https://github.com/cberner/redb/commit/78d26c850d132cffddddb2f4b67ac9c12fc65cd5).
 
 The reviewed [ccd3e2e](https://github.com/cberner/redb/commit/ccd3e2e12f9ebc393ef64a2603460cb4dec82243) and fixed revisions belong to the reordered PR history. The former is not an ancestor of the latter. A direct tree comparison changes `src/db.rs` and `src/tree_store/page_store/page_manager.rs` with 39 additions and 11 deletions.

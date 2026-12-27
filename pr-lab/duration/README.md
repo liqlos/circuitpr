@@ -1,5 +1,7 @@
 # Chrono · nanosecond boundary
 
+## Question
+
 This small example tests the representation of a numeric condition. It builds three constructor versions and records [results](results.tsv). Archive it with the blind comparison results.
 
 ## Sources
@@ -8,6 +10,8 @@ This small example tests the representation of a numeric condition. It builds th
 * The [comment](https://github.com/chronotope/chrono/pull/1337#discussion_r1475695141) identifies a mismatch between the description and comparison. It was posted on February 2, 2024, after the February 1 merge.
 * The [reviewed revision](https://github.com/chronotope/chrono/blob/addcf663c0a6732b06516c43098b675431990ced/src/duration.rs#L81-L94) contains `nanos > 1_000_000_000`. The [fix's immediate parent](https://github.com/chronotope/chrono/blob/f8488762482f1ef01c5bedf20ffaa7f8666bf09e/src/duration.rs#L81-L94) has the same constructor body after visibility changed from `pub(crate)` to `pub`.
 * The [fix commit](https://github.com/chronotope/chrono/commit/ae695a412ce8682639b461b3a521579729379e4e) replaces `>` with `>=`.
+
+## Results
 
 With `secs=0` and `nanos=1_000_000_000`, the original returns `Some` with an out-of-range nanosecond value. The fix returns `None`. Results agree for the adjacent values 999 999 999 and 1 000 000 001.
 

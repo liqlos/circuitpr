@@ -1,6 +1,6 @@
 # Embassy I3C · STOP and transfer completion ordering
 
-## Sources and verification
+## Question and method
 
 The experiment examines [PR #7248](https://github.com/embassy-rs/embassy/pull/7248). It checks exact revisions, source files, discussions and PR status through `gh api`. It compares the comment's parent and reviewed revision, then the common base and final revision. Sources are treated as data. Primary evidence is the exact handler and caller code and the ordering of flags observed in comments. Hardware questions are checked against primary NXP documentation found through Home Lab Search. Hardware assumptions are identified separately.
 

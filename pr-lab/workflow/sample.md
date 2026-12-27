@@ -1,5 +1,7 @@
 # Throughput and review in public Rust projects
 
+How did PR volume and review activity change over comparable windows? The [main results](#main-sample-results) cover public Rust projects. Later sections follow revisions through to the last recorded review.
+
 ## Method before data collection
 
 Measure new public PRs created October 1–14 inclusive in UTC in 2024, 2025 and 2026. The fixed set includes tokio-rs/tokio (async runtime), apache/datafusion (query engine), rust-lang/cargo (build), astral-sh/ruff (analysis), ratatui/ratatui (terminal UI), cberner/redb (storage), embassy-rs/embassy (embedded), apache/arrow-rs (columnar library). Selection is purposive. Equal-length windows reduce seasonal effects without eliminating them.

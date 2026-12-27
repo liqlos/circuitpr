@@ -1,6 +1,6 @@
 # PR throughput and review workload
 
-Checked against primary publications in December 2026. Figures from different sources cannot be combined into a single time series. They use different samples, definitions of AI involvement, and denominators.
+Does faster code production imply less work for reviewers? Checked against primary publications in December 2026. Figures from different sources cannot be combined into a single time series. They use different samples, definitions of AI involvement, and denominators.
 
 ## Observations
 

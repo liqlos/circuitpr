@@ -1,5 +1,7 @@
 # SD/MMC · cluster lifecycle
 
+## Question and source
+
 [PR #256](https://github.com/rust-embedded-community/embedded-sdmmc-rs/pull/256) changes FAT-chain management in a real driver. It spans nine files and six commits. The author found leaks on deletion and an incorrect count after truncation. The [discussion](https://github.com/rust-embedded-community/embedded-sdmmc-rs/pull/256#discussion_r4238455013) distinguishes freeing a whole chain from detaching its tail. The [base a124253](https://github.com/rust-embedded-community/embedded-sdmmc-rs/commit/a1242532fc450a5a27a0262dfefffbdb4d4457e4) and [fix e340414](https://github.com/rust-embedded-community/embedded-sdmmc-rs/commit/e340414fd84627ae1b918d629708b359fbd60cf2) represent the PR base and result. They do not represent a single line before and after a comment.
 
 ## Reproduce

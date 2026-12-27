@@ -1,5 +1,7 @@
 # CircuitPR on ripgrep
 
+## Question and scope
+
 Two sources of state growth emerged. On a real rule set, tracking all matches in one automaton exceeded the budget between 104 and 105 rules. All 234 rules could be processed in blocks totaling 1.94 MiB. In a stress test, even one rule required 131,073 states left to right and only 19 in reverse. Reversing the full set of 234 rules did not suffice.
 
 The experiment studies verification strategies. Our analyzer deliberately constructs the full deterministic finite automaton (DFA). ripgrep itself uses several pattern-processing strategies. The analyzer is what exceeds the limit.
@@ -32,7 +34,7 @@ folder/a?.txt               excluded          visible
 
 These results come from the two built binaries on the same filesystem. For `folder/sub/deep.txt`, the full path does not directly match in either version. The old version excludes `folder/sub`, so traversal never reaches the file. For `folder/a?.txt`, the rule remains rooted. A developer wanting to find forbidden characters at any depth needs to assess that behavior separately. The verifier should accurately expose it.
 
-### From infinitely many paths to 26 states
+### Why the extracted path model closes at 26 states
 
 The model was written independently of the expression generator. Its domain is relative Unix paths with nonempty components, excluding NUL, `.`, `..` and trailing separators. Let `s` count separators, `bad` indicate any other character in the class, and `bad₁` indicate such a character in the first component.
 
@@ -43,7 +45,7 @@ The model was written independently of the expression generator. Its domain is r
 
 Expressions were taken from both revisions between parsing and insertion into `GlobSet`. The [state traversal](lab.rs#L123) advances two DFAs, a separator counter saturating at two, forbidden-character flags, current component state and ancestor results together. Equal tuples have identical transitions and results for all valid continuations. At each valid ending the four table cells are checked.
 
-- The traversal closed at **26 states**. The shortest byte-level difference, `a/a`, was reproduced on the binaries.
+- The traversal reached a stable set of **26 states** for the extracted expressions and path model. The shortest byte-level difference, `a/a`, was reproduced on the binaries.
 - All valid one-byte continuations were checked, 6,612 transitions in total. Four byte groups (separator, dot, forbidden, other) were checked for identical **next tuples** within each group. This permits 86 transitions. All 6,612 were inspected to justify grouping.
 - The [native methods](lab.rs#L75) `matched` and `matched_path_or_any_parents` were called on all 1,107,052 valid paths up to length 9 over `a b ? . /` in each revision. No table discrepancy was found. Direct decisions changed for 527,940 paths and ancestor-aware decisions for 310,628. These artificial frequencies say nothing about prevalence in projects.
 
@@ -119,7 +121,7 @@ Random access allows starting at the end. A one-way stream needs justified buffe
 3. When the product grows, look for a justified way to compose results. Priority uses the maximum index after type filtering. Other operators need their own justification. Change direction or representation for a complex individual rule.
 4. After exhausting the budget, show what remains. For example, 234 rules were split into 15 blocks, block matches checked fully at the expression level, and Rust calls checked on 946 inputs. Optimized strategy selection still needs checking for all strings. Do not assign the entire program a proven status.
 
-The next useful check is to compare each specialized `GlobSet` path (literal, extension, basename, regex) against the original expression and reproduce differences in stock Rust. This layer currently connects proof and executable code through tests.
+The original-expression check in section 5 covers a single predicate. A remaining research question is how to compare each specialized `GlobSet` path (literal, extension, basename, regex) against the original expression. The experiments here connect selected proofs and executable code through tests.
 
 ## Reproduction
 

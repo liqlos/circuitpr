@@ -1,6 +1,6 @@
 # People in the change workflow
 
-None of the studies below directly tests CircuitPR. Preprints and GitHub data suggest hypotheses for testing. Several papers use AIDev, so their results cannot be treated as independent replications.
+How does delegation change the work people still have to do? None of the studies below directly tests CircuitPR. Preprints and GitHub data suggest hypotheses for testing. Several papers use AIDev, so their results cannot be treated as independent replications.
 
 ## Observations
 
@@ -23,7 +23,7 @@ We separately examined the hypothesis that work shifts to senior developers. Sea
 
 **Implication.** A shift specifically to senior engineers remains a hypothesis. An author managing several changes needs to recover quickly which rule was requested, what result appeared on a representative input and which revision it describes. The same information can support handoff to another engineer. Measure time to a correct decision after switching tasks and the share of accepted changes contradicting the explicit request. Click frequency and PR counts do not substitute for these measures.
 
-## What to test
+## Implications for CircuitPR and proposed tests
 
 - Compare code and diagrams on the same PRs with historical review findings. Randomize participants across conditions and vary order across PRs. Record detection of known issues, false findings, time and confidence. Historical comments are incomplete, so assess disputed findings independently.
 - For the agent workflow, supply a change in text, generate the diagram automatically and allow targeted manual edits. Measure time to understand the change and diagram corrections. Check whether a person can navigate from a node to code and back after a new revision.
