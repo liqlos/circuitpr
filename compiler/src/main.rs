@@ -46,6 +46,7 @@ impl Inspect {
             std::process::id()
         )))
         .unwrap();
+        let mut external = std::collections::HashSet::new();
         for &id in tcx.mir_keys(()).iter() {
             if !matches!(tcx.def_kind(id), DefKind::Fn | DefKind::AssocFn) {
                 continue;
@@ -72,6 +73,13 @@ impl Inspect {
                                 ty::Instance::try_resolve(tcx, typing, def, args.skip_binder())
                                     .ok()
                                     .flatten();
+                            if !def.is_local()
+                                && args.skip_binder().is_empty()
+                                && tcx.is_mir_available(def)
+                                && tcx.intrinsic(def).is_none()
+                            {
+                                external.insert(def);
+                            }
                             calls.push(json!({
                                 "path": tcx.def_path_str(def),
                                 "id": format!("{:?}",tcx.def_path_hash(def)),
@@ -120,6 +128,22 @@ impl Inspect {
                 "body": format!("{hash:?}"),
             });
             writeln!(out, "{row}").unwrap();
+        }
+        let mut pending: Vec<_> = external.iter().copied().collect();
+        while let Some(def) = pending.pop() {
+            let body = tcx.optimized_mir(def);
+            let env = ty::TypingEnv::post_analysis(tcx, def);
+            if let Some(program) = scalar::program(tcx, env, body) {
+                for block in body.basic_blocks.iter() {
+                    if let TerminatorKind::Call { func, .. } = &block.terminator().kind
+                        && let ty::FnDef(next, _) = *func.ty(&body.local_decls, tcx).kind()
+                        && external.insert(next)
+                    {
+                        pending.push(next);
+                    }
+                }
+                writeln!(out,"{}",json!({"external":tcx.def_path_str(def),"def":format!("{:?}",tcx.def_path_hash(def)),"program":program})).unwrap();
+            }
         }
     }
 }

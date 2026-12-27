@@ -127,7 +127,7 @@ def expr(e, locals_):
 
 def run(program, args, deadline):
     blocks = program["blocks"]
-    locals_ = dict(enumerate(args, 1))
+    locals_ = dict(enumerate(clone(list(args)), 1))
     pc = 0
     while True:
         if time.monotonic() >= deadline:
@@ -138,7 +138,12 @@ def run(program, args, deadline):
         kind = term[0]
         if kind == "return":
             return [] if program["result"] == [] else locals_[0]
-        if kind == "goto":
+        if kind == "call":
+            values = [expr(arg, locals_) for arg in term[2]]
+            result = program["context"].apply(term[1], values, deadline)
+            write(term[3], clone(result), locals_)
+            pc = term[4]
+        elif kind == "goto":
             pc = term[1]
         elif kind == "switch":
             val = expr(term[1], locals_)
@@ -251,6 +256,7 @@ def compare(left, right, seconds=2.0):
                 }
         return {"status": "equal", "checked": checked}
     except (
+        RecursionError,
         TimeoutError,
         ValueError,
         KeyError,
@@ -289,7 +295,11 @@ def main():
             parser.error(
                 f"{file}: expected one direct definition, found {len(matches)}"
             )
-        return matches[0]
+        row = matches[0]
+        if row["program"]:
+            from composition import Context
+            row["program"]["context"] = Context(file.parent)
+        return row
 
     left, right = select(args.before), select(args.after)
     if any(left[key] != right[key] for key in ("crate", "target")):

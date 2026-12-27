@@ -52,6 +52,7 @@ class ScalarTests(unittest.TestCase):
                 for path in root.glob("fixture-*.jsonl")
                 for line in path.read_text().splitlines()
                 for row in [json.loads(line)]
+                if "name" in row
             }
 
     def test_enum_inputs_and_outputs_use_names(self):
@@ -117,6 +118,55 @@ class ScalarTests(unittest.TestCase):
             "pub enum E { A, B, C } pub fn f(x: E) -> u8 { match x { E::A => 1, E::B => 2, E::C => 3 } }"
         )
         self.assertEqual(scalar.compare(a["f"], b["f"])["status"], "unknown")
+
+
+class CompositionTests(unittest.TestCase):
+    def test_external_summary_and_changed_helper(self):
+        from composition import Context
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            driver = ScalarTests()
+            source = "pub fn outer(x:u8)->u8 { x.abs_diff(5) }"
+            (root / "case.rs").write_text(source)
+            subprocess.run(
+                [
+                    str(DRIVER.resolve()),
+                    shutil.which("rustc"),
+                    "--crate-name",
+                    "case",
+                    "--crate-type",
+                    "lib",
+                    "--emit=metadata",
+                    "-o",
+                    str(root / "case.rmeta"),
+                    str(root / "case.rs"),
+                ],
+                env=dict(os.environ, CIRCUIT_FACTS=tmp),
+                check=True,
+            )
+            context = Context(root)
+            row = next(
+                json.loads(line)
+                for f in root.glob("*.jsonl")
+                for line in f.read_text().splitlines()
+                if '"name":"outer"' in line
+            )
+            program = dict(row["program"], context=context)
+            reference = driver.compile("pub fn f(x:u8)->u8 {if x>5{x-5}else{5-x}}")["f"]
+            self.assertEqual(scalar.compare(program, reference)["status"], "equal")
+            self.assertEqual(len(context.proved), 256)
+            self.assertTrue(context.external)
+            self.assertEqual(scalar.compare(program, reference)["status"], "equal")
+            self.assertEqual(context.reused, 256)
+            missing = Context(root)
+            missing.programs.clear()
+            self.assertEqual(
+                scalar.compare(dict(program, context=missing), reference)["status"],
+                "unknown",
+            )
+            changed = driver.compile("pub fn f(x:u8)->u8 {if x>6{x-6}else{6-x}}")["f"]
+            self.assertEqual(scalar.compare(program, changed)["status"], "different")
 
 
 if __name__ == "__main__":

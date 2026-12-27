@@ -241,6 +241,37 @@ pub fn program<'tcx>(
             }
         }
         let term = match &bb.terminator().kind {
+            TerminatorKind::Call {
+                func,
+                args,
+                destination,
+                target: Some(next),
+                ..
+            } => {
+                let ty::FnDef(def, generics) = *func.ty(&body.local_decls, tcx).kind() else {
+                    return None;
+                };
+                if !tcx.is_mir_available(def)
+                    || !generics.skip_binder().is_empty()
+                    || tcx.intrinsic(def).is_some()
+                {
+                    return None;
+                }
+                let target =
+                    ty::Instance::try_resolve(tcx, env, def, generics.skip_binder()).ok()??;
+                if !matches!(target.def,ty::InstanceKind::Item(d) if d==def) {
+                    return None;
+                }
+                json!([
+                    "call",
+                    format!("{:?}", tcx.def_path_hash(def)),
+                    args.iter()
+                        .map(|a| op(&a.node))
+                        .collect::<Option<Vec<_>>>()?,
+                    place(tcx, body, *destination, true)?,
+                    next.as_u32()
+                ])
+            }
             TerminatorKind::Goto { target } => json!(["goto", target.as_u32()]),
             TerminatorKind::Return => json!(["return"]),
             TerminatorKind::Unreachable => json!(["unreachable"]),

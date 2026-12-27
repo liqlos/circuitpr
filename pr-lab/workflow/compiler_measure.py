@@ -43,6 +43,8 @@ def read(n, side, which, rows):
                 for line in f:
                     match = filename.search(line)
                     if match is None:
+                        if b'"external":' in line and "external" in json.loads(line):
+                            continue
                         raise ValueError(f"Invalid compiler row: {path}")
                     if match[1] not in files:
                         continue
@@ -64,10 +66,14 @@ def read(n, side, which, rows):
 def measure(n, rows, seconds):
     left = read(n, "base", "before", rows)
     right = read(n, "head", "after", rows)
+    from composition import Context, definitions, obligations
+
     by_row = defaultdict(list)
     for k in sorted(left.keys() & right.keys()):
         by_row[k[0]].append((k[1], left[k], right[k]))
     seen = {k[0] for k in left} | {k[0] for k in right}
+    graphs = {}
+    contexts = {}
     for i, row in enumerate(rows):
         pairs = by_row[i]
         flags = {
@@ -77,6 +83,18 @@ def measure(n, rows, seconds):
         }
         verdict = "unknown"
         evidence = []
+        dependencies = []
+        for cfg, a, b in pairs:
+            if a["body"] != b["body"]:
+                continue
+            if cfg not in graphs:
+                graphs[cfg] = tuple(
+                    definitions(lab / str(n) / cfg / side) for side in ("base", "head")
+                )
+            dependencies.append(dict(config=cfg, **obligations(a, b, *graphs[cfg])))
+        if dependencies:
+            flags["local_chain"] = any(d["definitions"] > 1 for d in dependencies)
+            flags["open_dependency"] = any(d["open"] for d in dependencies)
         if pairs:
             facts = [d for _, a, b in pairs for d in (a, b)]
             calls = [c for d in facts for c in d["calls"]]
@@ -88,6 +106,11 @@ def measure(n, rows, seconds):
                 generic=any(d["generic"] for d in facts),
                 async_fn=any("async fn " in row[s] for s in ("before", "after")),
                 matching_hash=all(a["body"] == b["body"] for _, a, b in pairs),
+                supported_caller=any(
+                    d.get("program")
+                    and any(t[0] == "call" for _, t in d["program"]["blocks"])
+                    for d in facts
+                ),
                 no_calls_or_drops=not calls and not any(d["drop"] for d in facts),
             )
             for cfg, a, b in pairs:
@@ -96,7 +119,25 @@ def measure(n, rows, seconds):
                 from scalar import compare
 
                 flags["scalar"] = True
-                comparison = compare(a["program"], b["program"], seconds=seconds)
+                programs = [a["program"], b["program"]]
+                if any(
+                    term[0] == "call"
+                    for program in programs
+                    for _, term in program["blocks"]
+                ):
+                    if cfg not in contexts:
+                        contexts[cfg] = [
+                            Context(lab / str(n) / cfg / side)
+                            for side in ("base", "head")
+                        ]
+                    programs = [
+                        dict(p, context=c) for p, c in zip(programs, contexts[cfg])
+                    ]
+                    flags["composed"] = True
+                comparison = compare(*programs, seconds=seconds)
+                if "context" in programs[0]:
+                    comparison["proved_inputs"] = [len(c.proved) for c in contexts[cfg]]
+                    comparison["reused"] = [c.reused for c in contexts[cfg]]
                 evidence.append(dict(config=cfg, **comparison))
             if any(e["status"] == "different" for e in evidence):
                 verdict = "different"
@@ -111,6 +152,7 @@ def measure(n, rows, seconds):
             configs=[t[0] for t in pairs],
             metrics=[k for k, v in flags.items() if v],
             status=verdict,
+            dependencies=dependencies,
             evidence=evidence,
         )
 
@@ -147,12 +189,25 @@ def main():
         totals[n] = summary(results)
         print(n, totals[n], flush=True)
         details.extend(results)
+    imported = Counter()
+    for marker in lab.glob("[0-9]*/**/ok"):
+        paths = set()
+        for artifact in marker.parent.glob("*.jsonl"):
+            with artifact.open("rb") as lines:
+                for line in lines:
+                    if b'"external":' in line:
+                        record = json.loads(line)
+                        if "external" in record:
+                            paths.add(record["def"])
+        imported["definitions_per_build_sum"] += len(paths)
+        imported["builds_with_external_mir"] += bool(paths)
     report = dict(
+        imports=dict(imported),
         builds=len(list(lab.glob("[0-9]*/**/ok"))),
         total=summary(details),
         other_prs=summary([r for r in details if r["number"] != 7248]),
         prs=totals,
-        results=[r for r in details if r["evidence"]],
+        results=[r for r in details if r["evidence"] or r["dependencies"]],
     )
     print(report["total"])
     (lab / "details.json").write_text(json.dumps(details, indent=2) + "\n")
