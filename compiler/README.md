@@ -28,12 +28,12 @@ CIRCUIT_FACTS="$out" RUSTC_WORKSPACE_WRAPPER="$CIRCUIT_RUSTC" \
   cargo check --locked --lib --target-dir "$out/target"
 ```
 
-Use JSONL only from successful builds. Keep each build's fact files together in a separate directory and match Cargo settings and flags across revisions. The single-function CLI in `scalar.py` currently expects every record to have a `path`. It raises `KeyError` on files containing external definitions. Use the [matrix runner](../pr-lab/workflow/README.md#rustc) for those files. To inspect a witness from the checked-in run without rebuilding, run this from the repository root.
+Use JSONL only from successful builds. Keep each build's fact files together in a separate directory and match Cargo settings and flags across revisions. The single-function CLI in `scalar.py` currently expects every record to have a `path`. It raises `KeyError` on files containing external definitions. Use the [matrix runner](../research/compiler/README.md) for those files. To inspect a witness from the checked-in run without rebuilding, run this from the repository root.
 
 ```sh
 python3 - <<'PYTHON'
 import json
-with open("pr-lab/workflow/composition.json") as f:
+with open("research/compiler/composition.json") as f:
     rows = json.load(f)["results"]
 print(next(r for r in rows if r["function"] == "byte_to_bcd2")["evidence"][0])
 PYTHON

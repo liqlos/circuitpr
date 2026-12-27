@@ -198,7 +198,7 @@ fn byte_classification_and_unknown_calls() {
 }
 
 #[test]
-#[ignore = "requires the local ripgrep-lab checkout"]
+#[ignore = "requires the local research/ripgrep checkout"]
 fn ripgrep_source_tree() {
     fn read_dir(dir: &std::path::Path, root: &std::path::Path, files: &mut FileMap) {
         for entry in std::fs::read_dir(dir).unwrap() {
@@ -216,7 +216,8 @@ fn ripgrep_source_tree() {
             }
         }
     }
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../ripgrep-lab/work/head");
+    let root =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../research/ripgrep/work/head");
     let mut files = FileMap::new();
     for krate in ["globset", "matcher"] {
         read_dir(&root.join(format!("crates/{krate}/src")), &root, &mut files);

@@ -30,4 +30,4 @@ printf '%s\n' "$wrong" | "$C" -C "$P" sync --changes - --brief
 printf '%s\n' "$wrong" | "$C" -C "$P" sync --changes - --brief --expect "$P/examples/quota-boundary.json"
 ```
 
-The first call shows two decision changes and causes a panic with a payout of 15,001 and zero quota. A remainder of 1 is left after fees, and subtracting it from zero exceeds the `u32` range. In the second call example 2, with remainder 1, disagrees with the desired rejection, giving exit code 3. `requested < remaining` satisfies the three given cases. See [agent trials](../../pr-lab/workflow/README.md#agent-proposals-before-a-pr).
+The first call shows two decision changes and causes a panic with a payout of 15,001 and zero quota. A remainder of 1 is left after fees, and subtracting it from zero exceeds the `u32` range. In the second call example 2, with remainder 1, disagrees with the desired rejection, giving exit code 3. `requested < remaining` satisfies the three given cases. See [agent trials](../../research/workflow/README.md#agent-proposals-before-a-pr).
