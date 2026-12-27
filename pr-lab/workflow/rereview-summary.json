@@ -1,0 +1,223 @@
+[
+  {
+    "repo": "tokio-rs/tokio",
+    "year": 2024,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 4,
+    "same_reviewer_distinct_sha": 4
+  },
+  {
+    "repo": "tokio-rs/tokio",
+    "year": 2025,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 2,
+    "same_reviewer_distinct_sha": 1
+  },
+  {
+    "repo": "tokio-rs/tokio",
+    "year": 2026,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 3,
+    "same_reviewer_distinct_sha": 3
+  },
+  {
+    "repo": "apache/datafusion",
+    "year": 2024,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 4,
+    "same_reviewer_distinct_sha": 4
+  },
+  {
+    "repo": "apache/datafusion",
+    "year": 2025,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 1,
+    "same_reviewer_distinct_sha": 1
+  },
+  {
+    "repo": "apache/datafusion",
+    "year": 2026,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 5,
+    "same_reviewer_distinct_sha": 4
+  },
+  {
+    "repo": "rust-lang/cargo",
+    "year": 2024,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 3,
+    "same_reviewer_distinct_sha": 3
+  },
+  {
+    "repo": "rust-lang/cargo",
+    "year": 2025,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 4,
+    "same_reviewer_distinct_sha": 4
+  },
+  {
+    "repo": "rust-lang/cargo",
+    "year": 2026,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 4,
+    "same_reviewer_distinct_sha": 4
+  },
+  {
+    "repo": "astral-sh/ruff",
+    "year": 2024,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 3,
+    "same_reviewer_distinct_sha": 3
+  },
+  {
+    "repo": "astral-sh/ruff",
+    "year": 2025,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 2,
+    "same_reviewer_distinct_sha": 2
+  },
+  {
+    "repo": "astral-sh/ruff",
+    "year": 2026,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 1,
+    "same_reviewer_distinct_sha": 0
+  },
+  {
+    "repo": "ratatui/ratatui",
+    "year": 2024,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 1,
+    "same_reviewer_distinct_sha": 1
+  },
+  {
+    "repo": "ratatui/ratatui",
+    "year": 2025,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 0,
+    "same_reviewer_distinct_sha": 0
+  },
+  {
+    "repo": "ratatui/ratatui",
+    "year": 2026,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 0,
+    "same_reviewer_distinct_sha": 0
+  },
+  {
+    "repo": "cberner/redb",
+    "year": 2024,
+    "sample": 2,
+    "complete": 2,
+    "excluded": {},
+    "any_distinct_sha": 0,
+    "same_reviewer_distinct_sha": 0
+  },
+  {
+    "repo": "cberner/redb",
+    "year": 2025,
+    "sample": 1,
+    "complete": 1,
+    "excluded": {},
+    "any_distinct_sha": 0,
+    "same_reviewer_distinct_sha": 0
+  },
+  {
+    "repo": "cberner/redb",
+    "year": 2026,
+    "sample": 8,
+    "complete": 8,
+    "excluded": {},
+    "any_distinct_sha": 0,
+    "same_reviewer_distinct_sha": 0
+  },
+  {
+    "repo": "embassy-rs/embassy",
+    "year": 2024,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 1,
+    "same_reviewer_distinct_sha": 1
+  },
+  {
+    "repo": "embassy-rs/embassy",
+    "year": 2025,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 1,
+    "same_reviewer_distinct_sha": 1
+  },
+  {
+    "repo": "embassy-rs/embassy",
+    "year": 2026,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 0,
+    "same_reviewer_distinct_sha": 0
+  },
+  {
+    "repo": "apache/arrow-rs",
+    "year": 2024,
+    "sample": 12,
+    "complete": 11,
+    "excluded": {
+      "missing_review_commit": 1
+    },
+    "any_distinct_sha": 0,
+    "same_reviewer_distinct_sha": 0
+  },
+  {
+    "repo": "apache/arrow-rs",
+    "year": 2025,
+    "sample": 12,
+    "complete": 10,
+    "excluded": {
+      "truncated_reviews": 1,
+      "missing_review_commit": 1
+    },
+    "any_distinct_sha": 1,
+    "same_reviewer_distinct_sha": 1
+  },
+  {
+    "repo": "apache/arrow-rs",
+    "year": 2026,
+    "sample": 12,
+    "complete": 12,
+    "excluded": {},
+    "any_distinct_sha": 2,
+    "same_reviewer_distinct_sha": 2
+  }
+]

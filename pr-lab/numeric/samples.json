@@ -1,0 +1,588 @@
+{
+  "scope": "Finite grids only. Float inputs and outputs use IEEE bit strings. Display values are illustrative.",
+  "sources": [
+    "https://github.com/apache/datafusion/pull/28780#discussion_r5062296089",
+    "https://github.com/dimforge/rapier/pull/114#discussion_r578411687"
+  ],
+  "domains": [
+    {
+      "domain": "DataFusion SUM",
+      "native_cases": 2930,
+      "partitions": {
+        "numeric-zero": {
+          "classes": 86,
+          "mixed_classes": 1,
+          "witnesses": [
+            [
+              {
+                "input": {
+                  "sum": "f:0000000000000000",
+                  "precision": "=",
+                  "rows": "?",
+                  "nulls": "?",
+                  "distinct": false
+                },
+                "review": "decline",
+                "fixed": "decline",
+                "expected": "decline",
+                "display": {
+                  "sum": "0.0",
+                  "rows": "?",
+                  "nulls": "?",
+                  "distinct": false,
+                  "precision": "="
+                }
+              },
+              {
+                "input": {
+                  "sum": "f:8000000000000000",
+                  "precision": "=",
+                  "rows": "?",
+                  "nulls": "?",
+                  "distinct": false
+                },
+                "review": "f64:8000000000000000",
+                "fixed": "decline",
+                "expected": "decline",
+                "display": {
+                  "sum": "-0.0",
+                  "rows": "?",
+                  "nulls": "?",
+                  "distinct": false,
+                  "precision": "="
+                }
+              }
+            ]
+          ]
+        },
+        "signed-zero": {
+          "classes": 104,
+          "mixed_classes": 0,
+          "witnesses": []
+        },
+        "decision-and-sign": {
+          "classes": 12,
+          "mixed_classes": 0,
+          "witnesses": []
+        }
+      },
+      "review_mismatches": 22,
+      "fixed_mismatches": 0,
+      "samples": [
+        {
+          "input": {
+            "sum": "f:8000000000000000",
+            "precision": "=",
+            "rows": "?",
+            "nulls": "?",
+            "distinct": false
+          },
+          "review": "f64:8000000000000000",
+          "fixed": "decline",
+          "expected": "decline",
+          "display": {
+            "sum": "-0.0",
+            "rows": "?",
+            "nulls": "?",
+            "distinct": false,
+            "precision": "="
+          }
+        },
+        {
+          "input": {
+            "sum": "f:8000000000000000",
+            "precision": "=",
+            "rows": "?",
+            "nulls": "~3",
+            "distinct": false
+          },
+          "review": "f64:8000000000000000",
+          "fixed": "decline",
+          "expected": "decline",
+          "display": {
+            "sum": "-0.0",
+            "rows": "?",
+            "nulls": "~3",
+            "distinct": false,
+            "precision": "="
+          }
+        },
+        {
+          "input": {
+            "sum": "f:8000000000000000",
+            "precision": "=",
+            "rows": "?",
+            "nulls": "0",
+            "distinct": false
+          },
+          "review": "f64:8000000000000000",
+          "fixed": "decline",
+          "expected": "decline",
+          "display": {
+            "sum": "-0.0",
+            "rows": "?",
+            "nulls": "0",
+            "distinct": false,
+            "precision": "="
+          }
+        },
+        {
+          "input": {
+            "sum": "f:8000000000000000",
+            "precision": "=",
+            "rows": "?",
+            "nulls": "1",
+            "distinct": false
+          },
+          "review": "f64:8000000000000000",
+          "fixed": "decline",
+          "expected": "decline",
+          "display": {
+            "sum": "-0.0",
+            "rows": "?",
+            "nulls": "1",
+            "distinct": false,
+            "precision": "="
+          }
+        }
+      ],
+      "controls": [
+        {
+          "input": {
+            "sum": "f:0000000000000000",
+            "precision": "=",
+            "rows": "?",
+            "nulls": "?",
+            "distinct": false
+          },
+          "review": "decline",
+          "fixed": "decline",
+          "expected": "decline",
+          "display": {
+            "sum": "0.0",
+            "rows": "?",
+            "nulls": "?",
+            "distinct": false,
+            "precision": "="
+          }
+        },
+        {
+          "input": {
+            "sum": "f:0000000000000000",
+            "precision": "=",
+            "rows": "?",
+            "nulls": "?",
+            "distinct": true
+          },
+          "review": "decline",
+          "fixed": "decline",
+          "expected": "decline",
+          "display": {
+            "sum": "0.0",
+            "rows": "?",
+            "nulls": "?",
+            "distinct": true,
+            "precision": "="
+          }
+        }
+      ],
+      "illustration": [
+        {
+          "input": {
+            "sum": "f:0000000000000000",
+            "precision": "=",
+            "rows": "?",
+            "nulls": "?",
+            "distinct": false
+          },
+          "review": "decline",
+          "fixed": "decline",
+          "expected": "decline",
+          "display": {
+            "sum": "0.0",
+            "rows": "?",
+            "nulls": "?",
+            "distinct": false,
+            "precision": "="
+          }
+        },
+        {
+          "input": {
+            "sum": "f:8000000000000000",
+            "precision": "=",
+            "rows": "?",
+            "nulls": "?",
+            "distinct": false
+          },
+          "review": "f64:8000000000000000",
+          "fixed": "decline",
+          "expected": "decline",
+          "display": {
+            "sum": "-0.0",
+            "rows": "?",
+            "nulls": "?",
+            "distinct": false,
+            "precision": "="
+          }
+        }
+      ]
+    },
+    {
+      "domain": "Rapier normal grid",
+      "native_cases": 1260,
+      "partitions": {
+        "bounce-and-distance": {
+          "classes": 4,
+          "mixed_classes": 0,
+          "witnesses": []
+        }
+      },
+      "review_mismatches": 360,
+      "fixed_mismatches": 0,
+      "samples": [
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "3e000000",
+            "restitution": "3e800000",
+            "impulse": "80000000"
+          },
+          "review": "c1200000",
+          "fixed": "c1100000",
+          "expected": "c1100000",
+          "display": {
+            "velocity": -8.0,
+            "dist": 0.125,
+            "restitution": 0.25,
+            "impulse": -0.0
+          }
+        },
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "3e000000",
+            "restitution": "3e800000",
+            "impulse": "00000000"
+          },
+          "review": "c1200000",
+          "fixed": "c1100000",
+          "expected": "c1100000",
+          "display": {
+            "velocity": -8.0,
+            "dist": 0.125,
+            "restitution": 0.25,
+            "impulse": 0.0
+          }
+        },
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "3e000000",
+            "restitution": "3f000000",
+            "impulse": "80000000"
+          },
+          "review": "c1400000",
+          "fixed": "c1300000",
+          "expected": "c1300000",
+          "display": {
+            "velocity": -8.0,
+            "dist": 0.125,
+            "restitution": 0.5,
+            "impulse": -0.0
+          }
+        },
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "3e000000",
+            "restitution": "3f000000",
+            "impulse": "00000000"
+          },
+          "review": "c1400000",
+          "fixed": "c1300000",
+          "expected": "c1300000",
+          "display": {
+            "velocity": -8.0,
+            "dist": 0.125,
+            "restitution": 0.5,
+            "impulse": 0.0
+          }
+        }
+      ],
+      "controls": [
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "be800000",
+            "restitution": "00000000",
+            "impulse": "80000000"
+          },
+          "review": "c1000000",
+          "fixed": "c1000000",
+          "expected": "c1000000",
+          "display": {
+            "velocity": -8.0,
+            "dist": -0.25,
+            "restitution": 0.0,
+            "impulse": -0.0
+          }
+        },
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "be800000",
+            "restitution": "00000000",
+            "impulse": "00000000"
+          },
+          "review": "c1000000",
+          "fixed": "c1000000",
+          "expected": "c1000000",
+          "display": {
+            "velocity": -8.0,
+            "dist": -0.25,
+            "restitution": 0.0,
+            "impulse": 0.0
+          }
+        }
+      ],
+      "illustration": [
+        {
+          "input": {
+            "velocity": "c0800000",
+            "dist": "3e000000",
+            "restitution": "3f000000",
+            "impulse": "00000000"
+          },
+          "review": "c0c00000",
+          "fixed": "c0a00000",
+          "expected": "c0a00000",
+          "display": {
+            "velocity": -4.0,
+            "dist": 0.125,
+            "restitution": 0.5,
+            "impulse": 0.0
+          }
+        },
+        {
+          "input": {
+            "velocity": "c0800000",
+            "dist": "00000000",
+            "restitution": "3f000000",
+            "impulse": "00000000"
+          },
+          "review": "c0c00000",
+          "fixed": "c0c00000",
+          "expected": "c0c00000",
+          "display": {
+            "velocity": -4.0,
+            "dist": 0.0,
+            "restitution": 0.5,
+            "impulse": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "domain": "Rapier including rounding stress",
+      "native_cases": 1332,
+      "partitions": {
+        "bounce-and-distance": {
+          "classes": 4,
+          "mixed_classes": 1,
+          "witnesses": [
+            [
+              {
+                "input": {
+                  "velocity": "c1000000",
+                  "dist": "3e000000",
+                  "restitution": "3e800000",
+                  "impulse": "80000000"
+                },
+                "review": "c1200000",
+                "fixed": "c1100000",
+                "expected": "c1100000",
+                "display": {
+                  "velocity": -8.0,
+                  "dist": 0.125,
+                  "restitution": 0.25,
+                  "impulse": -0.0
+                }
+              },
+              {
+                "input": {
+                  "velocity": "cb800000",
+                  "dist": "00000001",
+                  "restitution": "3f000000",
+                  "impulse": "00000000"
+                },
+                "review": "cbc00000",
+                "fixed": "cbc00000",
+                "expected": "cbc00000",
+                "display": {
+                  "velocity": -16777216.0,
+                  "dist": 1.401298464324817e-45,
+                  "restitution": 0.5,
+                  "impulse": 0.0
+                }
+              }
+            ]
+          ]
+        },
+        "rounding-guard": {
+          "classes": 22,
+          "mixed_classes": 0,
+          "witnesses": []
+        },
+        "exact-input": {
+          "classes": 1320,
+          "mixed_classes": 0,
+          "witnesses": []
+        }
+      },
+      "review_mismatches": 378,
+      "fixed_mismatches": 0,
+      "samples": [
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "3e000000",
+            "restitution": "3e800000",
+            "impulse": "80000000"
+          },
+          "review": "c1200000",
+          "fixed": "c1100000",
+          "expected": "c1100000",
+          "display": {
+            "velocity": -8.0,
+            "dist": 0.125,
+            "restitution": 0.25,
+            "impulse": -0.0
+          }
+        },
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "3e000000",
+            "restitution": "3e800000",
+            "impulse": "00000000"
+          },
+          "review": "c1200000",
+          "fixed": "c1100000",
+          "expected": "c1100000",
+          "display": {
+            "velocity": -8.0,
+            "dist": 0.125,
+            "restitution": 0.25,
+            "impulse": 0.0
+          }
+        },
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "3e000000",
+            "restitution": "3f000000",
+            "impulse": "80000000"
+          },
+          "review": "c1400000",
+          "fixed": "c1300000",
+          "expected": "c1300000",
+          "display": {
+            "velocity": -8.0,
+            "dist": 0.125,
+            "restitution": 0.5,
+            "impulse": -0.0
+          }
+        },
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "3e000000",
+            "restitution": "3f000000",
+            "impulse": "00000000"
+          },
+          "review": "c1400000",
+          "fixed": "c1300000",
+          "expected": "c1300000",
+          "display": {
+            "velocity": -8.0,
+            "dist": 0.125,
+            "restitution": 0.5,
+            "impulse": 0.0
+          }
+        }
+      ],
+      "controls": [
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "be800000",
+            "restitution": "00000000",
+            "impulse": "80000000"
+          },
+          "review": "c1000000",
+          "fixed": "c1000000",
+          "expected": "c1000000",
+          "display": {
+            "velocity": -8.0,
+            "dist": -0.25,
+            "restitution": 0.0,
+            "impulse": -0.0
+          }
+        },
+        {
+          "input": {
+            "velocity": "c1000000",
+            "dist": "be800000",
+            "restitution": "00000000",
+            "impulse": "00000000"
+          },
+          "review": "c1000000",
+          "fixed": "c1000000",
+          "expected": "c1000000",
+          "display": {
+            "velocity": -8.0,
+            "dist": -0.25,
+            "restitution": 0.0,
+            "impulse": 0.0
+          }
+        }
+      ],
+      "illustration": [
+        {
+          "input": {
+            "velocity": "cb800000",
+            "dist": "00000001",
+            "restitution": "3f000000",
+            "impulse": "00000000"
+          },
+          "review": "cbc00000",
+          "fixed": "cbc00000",
+          "expected": "cbc00000",
+          "display": {
+            "velocity": -16777216.0,
+            "dist": 1.401298464324817e-45,
+            "restitution": 0.5,
+            "impulse": 0.0
+          }
+        },
+        {
+          "input": {
+            "velocity": "c0800000",
+            "dist": "3e000000",
+            "restitution": "3f000000",
+            "impulse": "00000000"
+          },
+          "review": "c0c00000",
+          "fixed": "c0a00000",
+          "expected": "c0a00000",
+          "display": {
+            "velocity": -4.0,
+            "dist": 0.125,
+            "restitution": 0.5,
+            "impulse": 0.0
+          }
+        }
+      ]
+    }
+  ]
+}

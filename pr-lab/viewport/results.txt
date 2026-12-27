@@ -1,0 +1,17 @@
+Ratatui PR #2485 · TestBackend 10×10, Inline(4)
+Backend cursor y=6, previous cursor offset within viewport=1.
+Resize to 10×12, then to 10×14 without draw.
+
+cfe06d47bf49ee8af1d84a7294d7c974c18feb86
+  first  viewport=(0,5,10,4), cursor=(0,5)
+  second viewport=(0,5,10,4), cursor=(0,5)
+  upstream regression test: FAILED, expected cursor y=6
+
+b599254609911b51b5a187f0600968c229c613bb
+  first  viewport=(0,5,10,4), cursor=(0,6)
+  second viewport=(0,6,10,4), cursor=(0,6)
+  upstream regression test: PASSED
+
+Source: https://github.com/ratatui/ratatui/pull/2485#discussion_r3069885944
+PR base: c78fa2169401527cebe30bee2cbf305d916fb238
+Merge: 77f80064060cdc1e870b20005fd2be4c17f6edd5

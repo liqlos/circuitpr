@@ -1,0 +1,1545 @@
+{
+  "scope": "Exact Rust guard, status classifier and wait predicate with fake registers; event schedules are an abstract model, not hardware traces.",
+  "columns": {
+    "version_result": [
+      "wait_ready",
+      "result_ok",
+      "fifo_after",
+      "flush_count",
+      "dma_stops",
+      "normal_mode"
+    ]
+  },
+  "rows": [
+    {
+      "status": "ok",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        false,
+        true,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        false,
+        true,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        false,
+        true,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "ok",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        false,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        false,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        false,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "ok",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "ok",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "ok",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "ok",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        false,
+        true,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        false,
+        true,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        false,
+        true,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "ok",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        false,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        false,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        false,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "ok",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "ok",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "ok",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        true,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        true,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        true,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "term",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "fatal",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 0,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 0,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        0,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 3,
+      "seq": 0,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "normal",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "force_drop",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "status": "both",
+      "fifo_before": 3,
+      "seq": 1,
+      "snapshot": 0,
+      "mode": "cancel_before_dma_complete",
+      "parent": [
+        true,
+        false,
+        3,
+        0,
+        1,
+        true
+      ],
+      "reviewed": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ],
+      "final": [
+        true,
+        false,
+        0,
+        1,
+        1,
+        true
+      ]
+    }
+  ],
+  "schedule_summary": {
+    "total": 152,
+    "conditional_early_wait_with_queued_bytes": 11
+  },
+  "stale_fifo_at_entry": {
+    "reviewed_no_preflush": [
+      true,
+      true,
+      3,
+      0,
+      1,
+      true
+    ],
+    "final_with_preflush": [
+      true,
+      true,
+      0,
+      1,
+      1,
+      true
+    ],
+    "scope": "Injected stale bytes before arming new DMA; final preflush method only."
+  },
+  "mixed_status_injected": {
+    "term_underrun": [
+      true,
+      false,
+      0,
+      1,
+      1,
+      true
+    ],
+    "term_invalid_start": [
+      true,
+      true,
+      3,
+      0,
+      1,
+      true
+    ],
+    "term_overread": [
+      true,
+      true,
+      3,
+      0,
+      1,
+      true
+    ]
+  },
+  "counter_wrap_injected": {
+    "255_to_0": [
+      true,
+      true,
+      0,
+      0,
+      1,
+      true
+    ],
+    "0_to_0": [
+      false,
+      true,
+      0,
+      0,
+      1,
+      true
+    ]
+  },
+  "conditional_witness": {
+    "events": [
+      "idle_check",
+      "write_start",
+      "snapshot",
+      "request_ibi",
+      "write_stop",
+      "ibi_on_wire",
+      "read_start",
+      "clock_one",
+      "dma_done",
+      "write_irq",
+      "wait",
+      "clock_rest",
+      "read_stop",
+      "read_irq"
+    ],
+    "rx_present": true,
+    "fifo_at_wait": 8,
+    "final": [
+      true,
+      true,
+      8,
+      0,
+      1,
+      true
+    ],
+    "hypothetical_always_flush": [
+      true,
+      true,
+      0,
+      1,
+      1,
+      true
+    ],
+    "hardware_reachability": "unverified"
+  }
+}

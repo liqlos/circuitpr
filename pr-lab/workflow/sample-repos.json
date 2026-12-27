@@ -1,0 +1,58 @@
+[
+  {
+    "requested": "tokio-rs/tokio",
+    "nameWithOwner": "tokio-rs/tokio",
+    "createdAt": "2016-09-09T22:31:36Z",
+    "isArchived": false,
+    "isPrivate": false
+  },
+  {
+    "requested": "apache/datafusion",
+    "nameWithOwner": "apache/datafusion",
+    "createdAt": "2021-04-17T15:40:23Z",
+    "isArchived": false,
+    "isPrivate": false
+  },
+  {
+    "requested": "rust-lang/cargo",
+    "nameWithOwner": "rust-lang/cargo",
+    "createdAt": "2014-03-04T23:20:42Z",
+    "isArchived": false,
+    "isPrivate": false
+  },
+  {
+    "requested": "astral-sh/ruff",
+    "nameWithOwner": "astral-sh/ruff",
+    "createdAt": "2022-08-09T17:17:44Z",
+    "isArchived": false,
+    "isPrivate": false
+  },
+  {
+    "requested": "ratatui/ratatui",
+    "nameWithOwner": "ratatui/ratatui",
+    "createdAt": "2023-02-12T21:56:20Z",
+    "isArchived": false,
+    "isPrivate": false
+  },
+  {
+    "requested": "cberner/redb",
+    "nameWithOwner": "cberner/redb",
+    "createdAt": "2018-09-23T18:30:14Z",
+    "isArchived": false,
+    "isPrivate": false
+  },
+  {
+    "requested": "embassy-rs/embassy",
+    "nameWithOwner": "embassy-rs/embassy",
+    "createdAt": "2020-09-22T16:04:20Z",
+    "isArchived": false,
+    "isPrivate": false
+  },
+  {
+    "requested": "apache/arrow-rs",
+    "nameWithOwner": "apache/arrow-rs",
+    "createdAt": "2021-04-17T15:40:05Z",
+    "isArchived": false,
+    "isPrivate": false
+  }
+]

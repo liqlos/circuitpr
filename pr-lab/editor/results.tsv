@@ -1,0 +1,9 @@
+case	review	fixed	expected
+leading blank automagic	false	true	true
+several blank lines	false	true	true
+leading blank cell magic	true	true	true
+supported magic	false	false	false
+Python before magic	false	false	false
+ordinary Python	false	false	false
+automagic	true	true	true
+empty	false	false	false

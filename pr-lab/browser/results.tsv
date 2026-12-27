@@ -1,0 +1,6 @@
+focus	cursor	review_ime	review_redraw	fixed_ime	fixed_redraw
+none	index	none	false	none	false
+window-unfocused	selection	none	false	none	false
+window-focused	index	2	true	2	true
+window-focused	selection	none	false	1	false
+window-focused	reverse-selection	none	false	1	false

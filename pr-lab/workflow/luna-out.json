@@ -1,0 +1,12 @@
+[
+  {"changes":[{"op":"set","node":"fees::quote","binding":"upper","formula":"amount >= 6000000u32"}]},
+  {"changes":[{"op":"set","node":"fees::quote","binding":"tariff","formula":"if(upper, 10000u32, 12000u32)"}]},
+  {"changes":[{"op":"set","node":"fees::quote","binding":"upper","formula":"amount > 5000000u32"}]},
+  {"changes":[{"op":"set","node":"limits::allows","binding":"result","formula":"requested < remaining"}]},
+  {"changes":[{"op":"set","node":"limits::allows","binding":"result","formula":"requested <= remaining && remaining - requested >= 100u32"}]},
+  {"changes":[{"op":"set","node":"limits::allows","binding":"result","formula":"requested <= 1000000u32 && requested <= remaining"}]},
+  {"changes":[{"op":"create","node":"half_bonus","name":"Половина с бонусом","input":"value","type":"u32","formula":"value / 2u32 + 3u32"}]},
+  {"changes":[{"op":"create","node":"after_deduct","name":"После вычета","input":"value","type":"u32","formula":"if(value >= 10u32, value - 10u32, 0u32)"}]},
+  {"question":"По какому правилу изменить комиссию?"},
+  {"question":"Как изменить квоту и с какой суммы заявка считается крупной?"}
+]

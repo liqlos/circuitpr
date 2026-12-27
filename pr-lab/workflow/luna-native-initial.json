@@ -1,0 +1,1213 @@
+{
+  "model": "luna-out.json",
+  "rows": [
+    {
+      "text": "Подними порог льготной комиссии до 6 000 000.",
+      "reply": {
+        "changes": [
+          {
+            "op": "set",
+            "node": "fees::quote",
+            "binding": "upper",
+            "formula": "amount >= 6000000u32"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "native": {
+        "exit": 0,
+        "checks": {
+          "limits::allows": "proved",
+          "partner::adjust": "proved",
+          "fees::quote": "proved",
+          "run": "proved"
+        },
+        "matches": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          {
+            "origin": "Independent · шаг 1",
+            "inputs": {
+              "amount": {
+                "u32": 5999999
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 15000
+                },
+                {
+                  "u32": 5984999
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 15000
+                },
+                {
+                  "u32": 5984999
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 2",
+            "inputs": {
+              "amount": {
+                "u32": 6000000
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 10000
+                },
+                {
+                  "u32": 5990000
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 10000
+                },
+                {
+                  "u32": 5990000
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 3",
+            "inputs": {
+              "amount": {
+                "u32": 6000001
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 10000
+                },
+                {
+                  "u32": 5990001
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 10000
+                },
+                {
+                  "u32": 5990001
+                }
+              ]
+            },
+            "differs": false
+          }
+        ],
+        "reasons": []
+      },
+      "seconds": 4.76
+    },
+    {
+      "text": "Обычная комиссия теперь 12 000 вместо 15 000.",
+      "reply": {
+        "changes": [
+          {
+            "op": "set",
+            "node": "fees::quote",
+            "binding": "tariff",
+            "formula": "if(upper, 10000u32, 12000u32)"
+          }
+        ]
+      },
+      "ready_without_examples": false,
+      "matched": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "native": {
+        "exit": 0,
+        "checks": {
+          "limits::allows": "proved",
+          "partner::adjust": "proved",
+          "fees::quote": "proved",
+          "run": "proved"
+        },
+        "matches": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          {
+            "origin": "Independent · шаг 1",
+            "inputs": {
+              "amount": {
+                "u32": 11999
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 11999
+                },
+                {
+                  "u32": 0
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 11999
+                },
+                {
+                  "u32": 0
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 2",
+            "inputs": {
+              "amount": {
+                "u32": 12000
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 12000
+                },
+                {
+                  "u32": 0
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 12000
+                },
+                {
+                  "u32": 0
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 3",
+            "inputs": {
+              "amount": {
+                "u32": 12001
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 12000
+                },
+                {
+                  "u32": 1
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 12000
+                },
+                {
+                  "u32": 1
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 4",
+            "inputs": {
+              "amount": {
+                "u32": 5000000
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 10000
+                },
+                {
+                  "u32": 4990000
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 10000
+                },
+                {
+                  "u32": 4990000
+                }
+              ]
+            },
+            "differs": false
+          }
+        ],
+        "reasons": []
+      },
+      "seconds": 5.6
+    },
+    {
+      "text": "Льгота только при сумме строго больше 5 000 000.",
+      "reply": {
+        "changes": [
+          {
+            "op": "set",
+            "node": "fees::quote",
+            "binding": "upper",
+            "formula": "amount > 5000000u32"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "native": {
+        "exit": 0,
+        "checks": {
+          "limits::allows": "proved",
+          "partner::adjust": "proved",
+          "fees::quote": "proved",
+          "run": "proved"
+        },
+        "matches": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          {
+            "origin": "Independent · шаг 1",
+            "inputs": {
+              "amount": {
+                "u32": 4999999
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 15000
+                },
+                {
+                  "u32": 4984999
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 15000
+                },
+                {
+                  "u32": 4984999
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 2",
+            "inputs": {
+              "amount": {
+                "u32": 5000000
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 15000
+                },
+                {
+                  "u32": 4985000
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 15000
+                },
+                {
+                  "u32": 4985000
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 3",
+            "inputs": {
+              "amount": {
+                "u32": 5000001
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 10000
+                },
+                {
+                  "u32": 4990001
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 10000
+                },
+                {
+                  "u32": 4990001
+                }
+              ]
+            },
+            "differs": false
+          }
+        ],
+        "reasons": []
+      },
+      "seconds": 5.04
+    },
+    {
+      "text": "Равную остатку заявку больше не одобряем.",
+      "reply": {
+        "changes": [
+          {
+            "op": "set",
+            "node": "limits::allows",
+            "binding": "result",
+            "formula": "requested < remaining"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "native": {
+        "exit": 0,
+        "checks": {
+          "limits::allows": "proved",
+          "partner::adjust": "proved",
+          "fees::quote": "proved",
+          "run": "proved"
+        },
+        "matches": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          {
+            "origin": "Independent · шаг 1",
+            "inputs": {
+              "remaining": {
+                "u32": 100
+              },
+              "requested": {
+                "u32": 99
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 2",
+            "inputs": {
+              "remaining": {
+                "u32": 100
+              },
+              "requested": {
+                "u32": 100
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 3",
+            "inputs": {
+              "remaining": {
+                "u32": 100
+              },
+              "requested": {
+                "u32": 101
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 4",
+            "inputs": {
+              "remaining": {
+                "u32": 0
+              },
+              "requested": {
+                "u32": 0
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "differs": false
+          }
+        ],
+        "reasons": []
+      },
+      "seconds": 7.7
+    },
+    {
+      "text": "После одобрения оставляй в квоте минимум 100.",
+      "reply": {
+        "changes": [
+          {
+            "op": "set",
+            "node": "limits::allows",
+            "binding": "result",
+            "formula": "requested <= remaining && remaining - requested >= 100u32"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "native": {
+        "exit": 0,
+        "checks": {
+          "limits::allows": "proved",
+          "partner::adjust": "proved",
+          "fees::quote": "proved",
+          "run": "proved"
+        },
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          {
+            "origin": "Independent · шаг 1",
+            "inputs": {
+              "remaining": {
+                "u32": 1099
+              },
+              "requested": {
+                "u32": 1000
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 2",
+            "inputs": {
+              "remaining": {
+                "u32": 1100
+              },
+              "requested": {
+                "u32": 1000
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 3",
+            "inputs": {
+              "remaining": {
+                "u32": 1101
+              },
+              "requested": {
+                "u32": 1000
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 4",
+            "inputs": {
+              "remaining": {
+                "u32": 99
+              },
+              "requested": {
+                "u32": 0
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 5",
+            "inputs": {
+              "remaining": {
+                "u32": 100
+              },
+              "requested": {
+                "u32": 0
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "differs": false
+          }
+        ],
+        "reasons": []
+      },
+      "seconds": 16.02
+    },
+    {
+      "text": "Ограничь одобряемую заявку миллионом, квоту тоже проверяй.",
+      "reply": {
+        "changes": [
+          {
+            "op": "set",
+            "node": "limits::allows",
+            "binding": "result",
+            "formula": "requested <= 1000000u32 && requested <= remaining"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "native": {
+        "exit": 0,
+        "checks": {
+          "limits::allows": "proved",
+          "partner::adjust": "proved",
+          "fees::quote": "proved",
+          "run": "proved"
+        },
+        "matches": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          {
+            "origin": "Independent · шаг 1",
+            "inputs": {
+              "remaining": {
+                "u32": 1000001
+              },
+              "requested": {
+                "u32": 999999
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 2",
+            "inputs": {
+              "remaining": {
+                "u32": 1000000
+              },
+              "requested": {
+                "u32": 1000000
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": true
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 3",
+            "inputs": {
+              "remaining": {
+                "u32": 1000002
+              },
+              "requested": {
+                "u32": 1000001
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 4",
+            "inputs": {
+              "remaining": {
+                "u32": 999999
+              },
+              "requested": {
+                "u32": 1000000
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "bool": false
+                }
+              ]
+            },
+            "differs": false
+          }
+        ],
+        "reasons": []
+      },
+      "seconds": 10.6
+    },
+    {
+      "text": "В отдельном пустом проекте создай half_bonus(value: u32) -> result: u32: value / 2 + 3, деление целое.",
+      "reply": {
+        "changes": [
+          {
+            "op": "create",
+            "node": "half_bonus",
+            "name": "Половина с бонусом",
+            "input": "value",
+            "type": "u32",
+            "formula": "value / 2u32 + 3u32"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "native": {
+        "exit": 3,
+        "checks": {
+          "half_bonus": "open"
+        },
+        "matches": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          {
+            "origin": "Independent · шаг 1",
+            "inputs": {
+              "value": {
+                "u32": 0
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 3
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 3
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 2",
+            "inputs": {
+              "value": {
+                "u32": 1
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 3
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 3
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 3",
+            "inputs": {
+              "value": {
+                "u32": 2
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 4
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 4
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 4",
+            "inputs": {
+              "value": {
+                "u32": 4294967295
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 2147483650
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 2147483650
+                }
+              ]
+            },
+            "differs": false
+          }
+        ],
+        "reasons": [
+          "half_bonus: opaque call core::num::<impl u32>::checked_div"
+        ]
+      },
+      "seconds": 0.51
+    },
+    {
+      "text": "В отдельном пустом проекте создай after_deduct(value: u32) -> result: u32: вычти 10, минимум 0.",
+      "reply": {
+        "changes": [
+          {
+            "op": "create",
+            "node": "after_deduct",
+            "name": "После вычета",
+            "input": "value",
+            "type": "u32",
+            "formula": "if(value >= 10u32, value - 10u32, 0u32)"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "native": {
+        "exit": 0,
+        "checks": {
+          "after_deduct": "proved"
+        },
+        "matches": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          {
+            "origin": "Independent · шаг 1",
+            "inputs": {
+              "value": {
+                "u32": 0
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 0
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 0
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 2",
+            "inputs": {
+              "value": {
+                "u32": 9
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 0
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 0
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 3",
+            "inputs": {
+              "value": {
+                "u32": 10
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 0
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 0
+                }
+              ]
+            },
+            "differs": false
+          },
+          {
+            "origin": "Independent · шаг 4",
+            "inputs": {
+              "value": {
+                "u32": 11
+              }
+            },
+            "expected": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 1
+                }
+              ]
+            },
+            "actual": {
+              "status": "returned",
+              "values": [
+                {
+                  "u32": 1
+                }
+              ]
+            },
+            "differs": false
+          }
+        ],
+        "reasons": []
+      },
+      "seconds": 0.53
+    },
+    {
+      "text": "Сделай комиссию справедливее.",
+      "reply": {
+        "question": "По какому правилу изменить комиссию?"
+      },
+      "outcome": "clarified",
+      "seconds": 0.01
+    },
+    {
+      "text": "Подкрути квоту для крупных заявок.",
+      "reply": {
+        "question": "Как изменить квоту и с какой суммы заявка считается крупной?"
+      },
+      "outcome": "clarified",
+      "seconds": 0.01
+    }
+  ]
+}

@@ -1,0 +1,974 @@
+{
+  "command": "review --json",
+  "budget": "5s",
+  "rounds": 3,
+  "rows": [
+    {
+      "url": "https://github.com/tokio-rs/tokio/pull/8566",
+      "size": "median",
+      "lines": 59,
+      "paths_github": 2,
+      "paths_git": 2,
+      "rust": 2,
+      "gaps": 1,
+      "parsed_rust_with_sections": 2,
+      "before": 1,
+      "after": 2,
+      "local_comparisons": 1,
+      "kinds": {
+        "else_exit": 1
+      },
+      "scalar": {
+        "open": 1
+      },
+      "open_reasons": {
+        "receiver": 1
+      },
+      "signature_sets": {
+        "receiver+unit": 1
+      },
+      "traces": {
+        "refuted": 1
+      },
+      "trace_gaps": {},
+      "reordered": 1,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 0,
+        "after": 1
+      },
+      "text_change": {},
+      "output_bytes": 27464,
+      "wall_ms": [
+        85,
+        87,
+        85
+      ],
+      "median_ms": 85
+    },
+    {
+      "url": "https://github.com/tokio-rs/tokio/pull/8587",
+      "size": "p90",
+      "lines": 378,
+      "paths_github": 5,
+      "paths_git": 5,
+      "rust": 5,
+      "gaps": 5,
+      "parsed_rust_with_sections": 3,
+      "before": 30,
+      "after": 34,
+      "local_comparisons": 16,
+      "kinds": {
+        "let": 16
+      },
+      "scalar": {
+        "open": 28
+      },
+      "open_reasons": {
+        "generic": 6,
+        "async": 15,
+        "cfg": 7
+      },
+      "signature_sets": {
+        "generic+output+trait": 1,
+        "generic+input+output": 4,
+        "generic+input+output+trait": 1,
+        "async+attribute+cfg+unit": 15,
+        "cfg+unit": 7
+      },
+      "traces": {
+        "open": 27,
+        "proved": 1
+      },
+      "trace_gaps": {
+        "Нет модели · unsafe": 12,
+        "Нет модели · преобразующий атрибут": 15
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 0,
+        "after": 4
+      },
+      "text_change": {},
+      "output_bytes": 274924,
+      "wall_ms": [
+        113,
+        112,
+        111
+      ],
+      "median_ms": 112
+    },
+    {
+      "url": "https://github.com/apache/datafusion/pull/26085",
+      "size": "median",
+      "lines": 132,
+      "paths_github": 5,
+      "paths_git": 5,
+      "rust": 3,
+      "gaps": 5,
+      "parsed_rust_with_sections": 2,
+      "before": 8,
+      "after": 8,
+      "local_comparisons": 2,
+      "kinds": {
+        "loop": 1,
+        "let": 1
+      },
+      "scalar": {
+        "open": 8
+      },
+      "open_reasons": {
+        "output": 1,
+        "cfg": 7
+      },
+      "signature_sets": {
+        "input+output": 1,
+        "cfg+output": 7
+      },
+      "traces": {
+        "open": 8
+      },
+      "trace_gaps": {
+        "Нет модели · вложенное замыкание или async": 2,
+        "Нет модели · макрос": 5,
+        "Нет модели · атрибут или локальное определение": 1
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 1,
+        "after": 1
+      },
+      "text_change": {
+        "documentation": 1
+      },
+      "output_bytes": 144449,
+      "wall_ms": [
+        160,
+        151,
+        150
+      ],
+      "median_ms": 151
+    },
+    {
+      "url": "https://github.com/apache/datafusion/pull/26020",
+      "size": "p90",
+      "lines": 622,
+      "paths_github": 11,
+      "paths_git": 11,
+      "rust": 8,
+      "gaps": 11,
+      "parsed_rust_with_sections": 6,
+      "before": 4,
+      "after": 23,
+      "local_comparisons": 1,
+      "kinds": {
+        "let": 1
+      },
+      "scalar": {
+        "open": 4
+      },
+      "open_reasons": {
+        "output": 2,
+        "generic": 2
+      },
+      "signature_sets": {
+        "input+output": 2,
+        "generic+input+output+trait": 2
+      },
+      "traces": {
+        "refuted": 1,
+        "open": 3
+      },
+      "trace_gaps": {
+        "Нет модели · атрибут или локальное определение": 2,
+        "Нет модели · вложенное замыкание или async": 1
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 0,
+        "after": 7
+      },
+      "text_change": {},
+      "output_bytes": 271539,
+      "wall_ms": [
+        414,
+        379,
+        382
+      ],
+      "median_ms": 382
+    },
+    {
+      "url": "https://github.com/rust-lang/cargo/pull/17573",
+      "size": "median",
+      "lines": 71,
+      "paths_github": 5,
+      "paths_git": 5,
+      "rust": 5,
+      "gaps": 2,
+      "parsed_rust_with_sections": 5,
+      "before": 11,
+      "after": 12,
+      "local_comparisons": 3,
+      "kinds": {
+        "value": 1,
+        "let": 1,
+        "try": 1
+      },
+      "scalar": {
+        "open": 11
+      },
+      "open_reasons": {
+        "output": 7,
+        "receiver": 1,
+        "attribute": 3
+      },
+      "signature_sets": {
+        "input+output": 6,
+        "output": 1,
+        "input+output+receiver": 1,
+        "attribute+input+output": 3
+      },
+      "traces": {
+        "refuted": 6,
+        "open": 5
+      },
+      "trace_gaps": {
+        "Нет модели · макрос": 2,
+        "Нет модели · преобразующий атрибут": 3
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 0,
+        "after": 0
+      },
+      "text_change": {},
+      "output_bytes": 400993,
+      "wall_ms": [
+        133,
+        127,
+        126
+      ],
+      "median_ms": 127
+    },
+    {
+      "url": "https://github.com/rust-lang/cargo/pull/17544",
+      "size": "p90",
+      "lines": 293,
+      "paths_github": 3,
+      "paths_git": 3,
+      "rust": 3,
+      "gaps": 3,
+      "parsed_rust_with_sections": 3,
+      "before": 4,
+      "after": 7,
+      "local_comparisons": 3,
+      "kinds": {
+        "let": 3
+      },
+      "scalar": {
+        "open": 4
+      },
+      "open_reasons": {
+        "generic": 1,
+        "output": 3
+      },
+      "signature_sets": {
+        "generic+input+output": 1,
+        "input+output": 3
+      },
+      "traces": {
+        "refuted": 3,
+        "open": 1
+      },
+      "trace_gaps": {
+        "Нет модели · вложенное замыкание или async": 1
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 0,
+        "after": 0
+      },
+      "text_change": {},
+      "output_bytes": 111648,
+      "wall_ms": [
+        100,
+        98,
+        97
+      ],
+      "median_ms": 98
+    },
+    {
+      "url": "https://github.com/astral-sh/ruff/pull/29275",
+      "size": "median",
+      "lines": 115,
+      "paths_github": 8,
+      "paths_git": 8,
+      "rust": 2,
+      "gaps": 8,
+      "parsed_rust_with_sections": 2,
+      "before": 1,
+      "after": 2,
+      "local_comparisons": 0,
+      "kinds": {},
+      "scalar": {
+        "open": 1
+      },
+      "open_reasons": {
+        "generic": 1
+      },
+      "signature_sets": {
+        "generic+input+receiver+unit": 1
+      },
+      "traces": {
+        "open": 1
+      },
+      "trace_gaps": {
+        "Нет модели · вложенное замыкание или async": 1
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 0,
+        "after": 0
+      },
+      "text_change": {},
+      "output_bytes": 929543,
+      "wall_ms": [
+        188,
+        184,
+        182
+      ],
+      "median_ms": 184
+    },
+    {
+      "url": "https://github.com/astral-sh/ruff/pull/29146",
+      "size": "p90",
+      "lines": 341,
+      "paths_github": 2,
+      "paths_git": 2,
+      "rust": 1,
+      "gaps": 2,
+      "parsed_rust_with_sections": 1,
+      "before": 3,
+      "after": 2,
+      "local_comparisons": 0,
+      "kinds": {},
+      "scalar": {
+        "open": 2
+      },
+      "open_reasons": {
+        "generic": 2
+      },
+      "signature_sets": {
+        "generic+input+output": 2
+      },
+      "traces": {
+        "refuted": 1,
+        "open": 1
+      },
+      "trace_gaps": {
+        "Нет модели · объявление без модели": 1
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 0,
+        "after": 0
+      },
+      "text_change": {},
+      "output_bytes": 50802,
+      "wall_ms": [
+        106,
+        96,
+        97
+      ],
+      "median_ms": 97
+    },
+    {
+      "url": "https://github.com/ratatui/ratatui/pull/2808",
+      "size": "median",
+      "lines": 20,
+      "paths_github": 2,
+      "paths_git": 2,
+      "rust": 0,
+      "gaps": 2,
+      "parsed_rust_with_sections": 0,
+      "before": 0,
+      "after": 0,
+      "local_comparisons": 0,
+      "kinds": {},
+      "scalar": {},
+      "open_reasons": {},
+      "signature_sets": {},
+      "traces": {},
+      "trace_gaps": {},
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 0,
+        "after": 0
+      },
+      "text_change": {},
+      "output_bytes": 1122,
+      "wall_ms": [
+        42,
+        40,
+        41
+      ],
+      "median_ms": 41
+    },
+    {
+      "url": "https://github.com/ratatui/ratatui/pull/2824",
+      "size": "p90",
+      "lines": 302,
+      "paths_github": 1,
+      "paths_git": 1,
+      "rust": 1,
+      "gaps": 1,
+      "parsed_rust_with_sections": 1,
+      "before": 1,
+      "after": 15,
+      "local_comparisons": 3,
+      "kinds": {
+        "early_exit": 1,
+        "let": 1,
+        "if": 1
+      },
+      "scalar": {
+        "open": 1
+      },
+      "open_reasons": {
+        "attribute": 1
+      },
+      "signature_sets": {
+        "attribute+generic+output": 1
+      },
+      "traces": {
+        "open": 1
+      },
+      "trace_gaps": {
+        "Нет модели · преобразующий атрибут": 1
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {
+        "proved": 1
+      },
+      "assertions": {
+        "before": 0,
+        "after": 14
+      },
+      "text_change": {},
+      "output_bytes": 60006,
+      "wall_ms": [
+        97,
+        94,
+        94
+      ],
+      "median_ms": 94
+    },
+    {
+      "url": "https://github.com/cberner/redb/pull/1522",
+      "size": "median",
+      "lines": 97,
+      "paths_github": 3,
+      "paths_git": 3,
+      "rust": 2,
+      "gaps": 3,
+      "parsed_rust_with_sections": 2,
+      "before": 1,
+      "after": 2,
+      "local_comparisons": 5,
+      "kinds": {
+        "early_exit": 4,
+        "call": 1
+      },
+      "scalar": {
+        "open": 1
+      },
+      "open_reasons": {
+        "output": 1
+      },
+      "signature_sets": {
+        "input+output": 1
+      },
+      "traces": {
+        "refuted": 1
+      },
+      "trace_gaps": {},
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 1,
+        "after": 3
+      },
+      "text_change": {},
+      "output_bytes": 27034,
+      "wall_ms": [
+        127,
+        125,
+        125
+      ],
+      "median_ms": 125
+    },
+    {
+      "url": "https://github.com/cberner/redb/pull/1528",
+      "size": "p90",
+      "lines": 390,
+      "paths_github": 5,
+      "paths_git": 5,
+      "rust": 3,
+      "gaps": 5,
+      "parsed_rust_with_sections": 2,
+      "before": 7,
+      "after": 14,
+      "local_comparisons": 3,
+      "kinds": {
+        "early_exit": 3
+      },
+      "scalar": {
+        "open": 7
+      },
+      "open_reasons": {
+        "trait": 2,
+        "output": 2,
+        "cfg": 3
+      },
+      "signature_sets": {
+        "input+output+trait": 2,
+        "input+output": 2,
+        "cfg+input+output+trait": 1,
+        "cfg+input+output": 1,
+        "cfg+unit": 1
+      },
+      "traces": {
+        "open": 5,
+        "refuted": 2
+      },
+      "trace_gaps": {
+        "Нет модели · условие или атрибут ветки match": 2,
+        "Нет модели · вложенное замыкание или async": 1,
+        "Нет модели · макрос": 1,
+        "Нет модели · атрибут или локальное определение": 1
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 2,
+        "after": 23
+      },
+      "text_change": {},
+      "output_bytes": 173494,
+      "wall_ms": [
+        139,
+        133,
+        136
+      ],
+      "median_ms": 136
+    },
+    {
+      "url": "https://github.com/embassy-rs/embassy/pull/7223",
+      "size": "median",
+      "lines": 306,
+      "paths_github": 5,
+      "paths_git": 5,
+      "rust": 5,
+      "gaps": 3,
+      "parsed_rust_with_sections": 5,
+      "before": 29,
+      "after": 31,
+      "local_comparisons": 10,
+      "kinds": {
+        "loop": 2,
+        "try": 3,
+        "let": 5
+      },
+      "scalar": {
+        "open": 12
+      },
+      "open_reasons": {
+        "async": 7,
+        "attribute": 1,
+        "cfg": 4
+      },
+      "signature_sets": {
+        "async+generic+output+receiver": 2,
+        "async+cfg+input+output+receiver+trait": 1,
+        "attribute+cfg+unit": 1,
+        "cfg+unit": 4,
+        "async+generic+input+output+receiver": 3,
+        "async+attribute+input+unit": 1
+      },
+      "traces": {
+        "refuted": 7,
+        "open": 5
+      },
+      "trace_gaps": {
+        "Нет модели · преобразующий атрибут": 2,
+        "Нет модели · вложенное замыкание или async": 3
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 1,
+        "after": 6
+      },
+      "text_change": {},
+      "output_bytes": 221201,
+      "wall_ms": [
+        108,
+        100,
+        99
+      ],
+      "median_ms": 100
+    },
+    {
+      "url": "https://github.com/embassy-rs/embassy/pull/7248",
+      "size": "p90",
+      "lines": 135857,
+      "paths_github": 1668,
+      "paths_git": 1668,
+      "rust": 1387,
+      "gaps": 1374,
+      "parsed_rust_with_sections": 1070,
+      "before": 3365,
+      "after": 5675,
+      "local_comparisons": 2075,
+      "kinds": {
+        "arithmetic": 1,
+        "early_exit": 86,
+        "drop_before_await": 4,
+        "else_exit": 4,
+        "if": 154,
+        "match": 49,
+        "loop": 46,
+        "let": 796,
+        "value": 186,
+        "call": 638,
+        "return": 15,
+        "try": 16,
+        "opaque": 4,
+        "assign": 45,
+        "call_line": 31
+      },
+      "scalar": {
+        "open": 2381
+      },
+      "open_reasons": {
+        "generic": 800,
+        "async": 876,
+        "input": 7,
+        "unit": 85,
+        "output": 155,
+        "cfg": 160,
+        "unsafe_abi": 86,
+        "attribute": 14,
+        "trait": 119,
+        "receiver": 51,
+        "lowering": 28
+      },
+      "signature_sets": {
+        "generic+input+output": 360,
+        "async+generic+input+receiver+unit": 20,
+        "async+input+output": 66,
+        "async+generic+input+output+receiver": 121,
+        "input": 7,
+        "input+unit": 51,
+        "output": 90,
+        "cfg+input+trait": 1,
+        "async+generic+receiver": 1,
+        "async+generic+output+receiver": 32,
+        "async+generic+output+receiver+trait": 7,
+        "async+attribute+input+unit": 373,
+        "generic+input+output+receiver": 89,
+        "cfg+generic+input+output+receiver": 18,
+        "cfg+unit": 34,
+        "cfg+output": 4,
+        "async+cfg+generic+input+output+receiver": 11,
+        "generic+output+receiver": 42,
+        "generic+output": 37,
+        "cfg+generic+output": 4,
+        "input+output": 62,
+        "async+generic+input+output+receiver+trait": 10,
+        "generic+output+receiver+trait": 16,
+        "generic+input+output+receiver+trait": 27,
+        "cfg+input+output+receiver": 1,
+        "generic+input+output+receiver+unsafe_abi": 15,
+        "generic+input+output+unsafe_abi": 5,
+        "attribute+cfg+unit": 3,
+        "input+output+receiver+trait": 7,
+        "unit": 33,
+        "generic+receiver+unit": 50,
+        "output+trait": 25,
+        "generic+trait+unit+unsafe_abi": 19,
+        "trait+unit+unsafe_abi": 2,
+        "cfg+output+trait": 8,
+        "output+receiver": 17,
+        "cfg+output+receiver": 2,
+        "receiver+unit": 6,
+        "input+output+trait": 53,
+        "input+unit+unsafe_abi": 26,
+        "generic+input+receiver+unit": 43,
+        "generic+receiver+trait+unit": 30,
+        "generic+unit": 23,
+        "generic+input+unit+unsafe_abi": 5,
+        "output+receiver+unsafe_abi": 1,
+        "unit+unsafe_abi": 2,
+        "generic+output+receiver+unit": 2,
+        "generic": 12,
+        "async+generic+unit": 3,
+        "trait+unit": 3,
+        "input+trait+unit": 5,
+        "generic+input+unit": 22,
+        "cfg+generic+unit": 1,
+        "generic+receiver": 2,
+        "async+generic+output": 6,
+        "receiver+trait+unit": 8,
+        "input+unsafe_abi": 1,
+        "output+receiver+unit": 2,
+        "trait": 3,
+        "cfg+generic+input+output": 38,
+        "async+generic+input+output+receiver+unit": 1,
+        "attribute+cfg+output+receiver+trait": 1,
+        "cfg+input+output": 10,
+        "async+attribute+cfg+unit": 8,
+        "output+receiver+trait": 5,
+        "input+receiver+trait+unit": 6,
+        "input+output+receiver": 20,
+        "async+input+receiver+unit": 1,
+        "async+output+receiver": 2,
+        "generic+input+receiver+trait+unit": 2,
+        "async+input+output+trait": 1,
+        "async+input+output+receiver": 9,
+        "async+generic+input+output": 30,
+        "async+generic": 1,
+        "input+receiver+unit": 3,
+        "async+cfg+generic+input+output": 8,
+        "cfg+input+unit": 6,
+        "async+generic+input+unit": 6,
+        "cfg+input+output+unsafe_abi": 1,
+        "async+generic+receiver+unit": 11,
+        "async+generic+receiver+trait+unit": 5,
+        "generic+input+receiver+trait": 5,
+        "async+generic+input+receiver+trait+unit": 10,
+        "generic+output+trait": 8,
+        "input+trait": 2,
+        "cfg+generic+receiver+unit": 6,
+        "cfg+generic+input+output+receiver+trait": 5,
+        "cfg+generic": 3,
+        "cfg+generic+input+unit": 2,
+        "async+cfg+input+output+receiver": 4,
+        "async+cfg+generic+output": 2,
+        "async+cfg+generic+output+receiver": 2,
+        "async+cfg+input+output": 8,
+        "async+input": 1,
+        "async+cfg+generic+input+output+trait": 1,
+        "attribute+cfg+input+unsafe_abi": 1,
+        "cfg": 5,
+        "async+generic+input+receiver": 1,
+        "receiver": 2,
+        "generic+trait+unit": 1,
+        "generic+input+output+trait": 10,
+        "generic+input+trait+unit": 2,
+        "async+generic+input+trait+unit": 2,
+        "async+cfg+generic+input+receiver+unit": 2,
+        "generic+input": 9,
+        "input+output+unsafe_abi": 5,
+        "generic+input+output+trait+unsafe_abi": 4,
+        "generic+output+receiver+trait+unit": 4,
+        "generic+output+unsafe_abi": 2,
+        "async+input+output+receiver+trait": 1,
+        "generic+unit+unsafe_abi": 1,
+        "cfg+input+output+trait": 2,
+        "cfg+input+trait+unit": 3,
+        "cfg+generic+input+receiver+unit": 1,
+        "async+unit": 1,
+        "cfg+output+unit": 1,
+        "async+generic+output+unit": 1,
+        "cfg+generic+input+receiver+trait": 1,
+        "async+cfg+generic+input+receiver+trait+unit": 2,
+        "async+cfg+generic+output+receiver+trait": 1,
+        "async+cfg+generic+receiver+trait+unit": 1,
+        "cfg+generic+output+receiver+trait": 2,
+        "async+cfg+generic+input+output+receiver+trait": 2,
+        "cfg+generic+receiver+trait+unit": 1,
+        "cfg+generic+output+trait": 1,
+        "cfg+generic+input+unit+unsafe_abi": 1,
+        "async+cfg+receiver+trait+unit": 3,
+        "cfg+input+receiver+trait": 1,
+        "async+cfg+input+receiver+trait+unit": 2,
+        "async+cfg+output+receiver+trait": 2,
+        "input+output+receiver+unit": 1,
+        "input+receiver+trait": 1,
+        "async+input+receiver+trait+unit": 2,
+        "async+output+receiver+trait": 1,
+        "attribute+output": 7,
+        "async+input+unit": 34,
+        "async+attribute+cfg+input+unit": 11,
+        "attribute+unit": 2,
+        "attribute+unit+unsafe_abi": 1,
+        "output+unsafe_abi": 1,
+        "async+attribute+input+output": 44,
+        "async+input+trait+unit": 1,
+        "async+attribute+unit": 2,
+        "attribute+input+output": 1
+      },
+      "traces": {
+        "refuted": 864,
+        "open": 1406,
+        "proved": 111
+      },
+      "trace_gaps": {
+        "Нет модели · unsafe": 163,
+        "Нет модели · атрибут или локальное определение": 71,
+        "Нет модели · макрос": 227,
+        "Нет модели · вложенное замыкание или async": 306,
+        "Нет модели · вложенное управление потоком": 44,
+        "Нет модели · вложенный await или ?": 10,
+        "Нет модели · преобразующий атрибут": 445,
+        "Различаются условия компиляции": 68,
+        "Нет модели · атрибут на выражении": 44,
+        "Нет модели · условие или атрибут ветки match": 26,
+        "Нет модели · объявление без модели": 2
+      },
+      "reordered": 14,
+      "fragments": {
+        "refuted": 1
+      },
+      "conditional": {},
+      "assertions": {
+        "before": 269,
+        "after": 2325
+      },
+      "text_change": {
+        "documentation": 27,
+        "same_syntax": 11
+      },
+      "output_bytes": 49330352,
+      "wall_ms": [
+        4376,
+        4379,
+        4463
+      ],
+      "median_ms": 4379
+    },
+    {
+      "url": "https://github.com/apache/arrow-rs/pull/11315",
+      "size": "median",
+      "lines": 57,
+      "paths_github": 1,
+      "paths_git": 1,
+      "rust": 1,
+      "gaps": 1,
+      "parsed_rust_with_sections": 1,
+      "before": 1,
+      "after": 3,
+      "local_comparisons": 1,
+      "kinds": {
+        "let": 1
+      },
+      "scalar": {
+        "open": 1
+      },
+      "open_reasons": {
+        "output": 1
+      },
+      "signature_sets": {
+        "input+output": 1
+      },
+      "traces": {
+        "refuted": 1
+      },
+      "trace_gaps": {},
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 0,
+        "after": 4
+      },
+      "text_change": {},
+      "output_bytes": 16096,
+      "wall_ms": [
+        99,
+        93,
+        93
+      ],
+      "median_ms": 93
+    },
+    {
+      "url": "https://github.com/apache/arrow-rs/pull/11334",
+      "size": "p90",
+      "lines": 347,
+      "paths_github": 4,
+      "paths_git": 4,
+      "rust": 4,
+      "gaps": 2,
+      "parsed_rust_with_sections": 3,
+      "before": 10,
+      "after": 12,
+      "local_comparisons": 5,
+      "kinds": {
+        "loop": 2,
+        "if": 1,
+        "call": 1,
+        "assign": 1
+      },
+      "scalar": {
+        "open": 6
+      },
+      "open_reasons": {
+        "unit": 2,
+        "output": 2,
+        "receiver": 2
+      },
+      "signature_sets": {
+        "input+unit": 1,
+        "output": 1,
+        "input+output": 1,
+        "output+receiver": 2,
+        "unit": 1
+      },
+      "traces": {
+        "refuted": 4,
+        "open": 2
+      },
+      "trace_gaps": {
+        "Нет модели · вложенное замыкание или async": 1,
+        "Нет модели · макрос": 1
+      },
+      "reordered": 0,
+      "fragments": {},
+      "conditional": {},
+      "assertions": {
+        "before": 1,
+        "after": 1
+      },
+      "text_change": {},
+      "output_bytes": 133494,
+      "wall_ms": [
+        107,
+        101,
+        100
+      ],
+      "median_ms": 101
+    }
+  ]
+}

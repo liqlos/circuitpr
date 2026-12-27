@@ -1,0 +1,293 @@
+{
+  "queue": [
+    {
+      "sha": "4be10593e87e04364389b01bcd756754f0af3640",
+      "produced": 8,
+      "live": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "sha": "11673761a9e6e06e241e8cb36a6e78f442fb50a6",
+      "produced": 8,
+      "live": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "joins": [
+    {
+      "sql": "SELECT count(DISTINCT f.id), count(DISTINCT d.id)\nFROM key_distinct_fact f JOIN key_distinct_dim d ON f.v = d.id;",
+      "expected": [
+        "10",
+        "10"
+      ],
+      "before": {
+        "values": [
+          "100",
+          "10"
+        ],
+        "physical_plan": "ProjectionExec: expr=[100 as count(DISTINCT f.id), 10 as count(DISTINCT d.id)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "10",
+          "10"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[count(DISTINCT f.id), count(DISTINCT d.id)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[count(DISTINCT f.id), count(DISTINCT d.id)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1\n        HashJoinExec: mode=CollectLeft, join_type=Inner, on=[(id@0, v@1)], projection=[id@1, id@0]\n          DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id], constraints=[PrimaryKey([0])], file_type=parquet\n          DataSourceExec: file_groups={1 group: [[key_distinct_fact.parquet]]}, projection=[id, v], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet, predicate=DynamicFilter [ empty ], dynamic_rg_pruning=eligible"
+      }
+    },
+    {
+      "sql": "SELECT count(DISTINCT f.id), count(DISTINCT d.id)\nFROM key_distinct_fact f RIGHT JOIN key_distinct_dim d ON f.v = d.id;",
+      "expected": [
+        "10",
+        "10"
+      ],
+      "before": {
+        "values": [
+          "100",
+          "10"
+        ],
+        "physical_plan": "ProjectionExec: expr=[100 as count(DISTINCT f.id), 10 as count(DISTINCT d.id)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "10",
+          "10"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[count(DISTINCT f.id), count(DISTINCT d.id)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[count(DISTINCT f.id), count(DISTINCT d.id)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1\n        HashJoinExec: mode=CollectLeft, join_type=Left, on=[(id@0, v@1)], projection=[id@1, id@0]\n          DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id], constraints=[PrimaryKey([0])], file_type=parquet\n          DataSourceExec: file_groups={1 group: [[key_distinct_fact.parquet]]}, projection=[id, v], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet, predicate=DynamicFilter [ empty ], dynamic_rg_pruning=eligible"
+      }
+    },
+    {
+      "sql": "SELECT count(DISTINCT f.id), count(DISTINCT d.id)\nFROM key_distinct_dim d LEFT JOIN key_distinct_fact f ON f.v = d.id;",
+      "expected": [
+        "10",
+        "10"
+      ],
+      "before": {
+        "values": [
+          "100",
+          "10"
+        ],
+        "physical_plan": "ProjectionExec: expr=[100 as count(DISTINCT f.id), 10 as count(DISTINCT d.id)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "10",
+          "10"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[count(DISTINCT f.id), count(DISTINCT d.id)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[count(DISTINCT f.id), count(DISTINCT d.id)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1\n        HashJoinExec: mode=CollectLeft, join_type=Left, on=[(id@0, v@1)], projection=[id@0, id@1]\n          DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id], constraints=[PrimaryKey([0])], file_type=parquet\n          DataSourceExec: file_groups={1 group: [[key_distinct_fact.parquet]]}, projection=[id, v], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet, predicate=DynamicFilter [ empty ], dynamic_rg_pruning=eligible"
+      }
+    },
+    {
+      "sql": "SELECT count(DISTINCT f.id), count(DISTINCT f.v)\nFROM key_distinct_fact f CROSS JOIN (SELECT id FROM key_distinct_dim WHERE id % 2 = 7) d;",
+      "expected": [
+        "0",
+        "0"
+      ],
+      "before": {
+        "values": [
+          "100",
+          "100"
+        ],
+        "physical_plan": "ProjectionExec: expr=[100 as count(DISTINCT f.id), 100 as count(DISTINCT f.v)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "0",
+          "0"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[count(DISTINCT f.id), count(DISTINCT f.v)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[count(DISTINCT f.id), count(DISTINCT f.v)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1\n        CrossJoinExec\n          CoalescePartitionsExec\n            FilterExec: id@0 % 2 = 7, projection=[]\n              RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1\n                DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id], constraints=[PrimaryKey([0])], file_type=parquet, predicate=id@0 % 2 = 7\n          DataSourceExec: file_groups={1 group: [[key_distinct_fact.parquet]]}, projection=[id, v], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet"
+      }
+    },
+    {
+      "sql": "SELECT sum(f.c) FROM (SELECT v, 1 AS c FROM key_distinct_fact) f JOIN key_distinct_dim d ON f.v = d.id;",
+      "expected": [
+        "10"
+      ],
+      "before": {
+        "values": [
+          "10"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[sum(f.c)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[sum(f.c)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1\n        HashJoinExec: mode=CollectLeft, join_type=RightSemi, on=[(id@0, v@0)], projection=[c@1]\n          DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id], constraints=[PrimaryKey([0])], file_type=parquet\n          DataSourceExec: file_groups={1 group: [[key_distinct_fact.parquet]]}, projection=[v, 1 as c], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet, predicate=DynamicFilter [ empty ], dynamic_rg_pruning=eligible"
+      },
+      "after": {
+        "values": [
+          "10"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[sum(f.c)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[sum(f.c)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1\n        HashJoinExec: mode=CollectLeft, join_type=RightSemi, on=[(id@0, v@0)], projection=[c@1]\n          DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id], constraints=[PrimaryKey([0])], file_type=parquet\n          DataSourceExec: file_groups={1 group: [[key_distinct_fact.parquet]]}, projection=[v, 1 as c], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet, predicate=DynamicFilter [ empty ], dynamic_rg_pruning=eligible"
+      }
+    },
+    {
+      "sql": "SELECT sum(a.c) FROM (SELECT id % 5 AS g, 1 AS c FROM key_distinct_dim) a\nJOIN (SELECT id % 5 AS g FROM key_distinct_dim) b ON a.g = b.g;",
+      "expected": [
+        "20"
+      ],
+      "before": {
+        "values": [
+          "10"
+        ],
+        "physical_plan": "ProjectionExec: expr=[10 as sum(a.c)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "20"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[sum(a.c)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[sum(a.c)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1\n        HashJoinExec: mode=CollectLeft, join_type=Inner, on=[(g@0, g@0)], projection=[c@2]\n          DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id@0 % 5 as g], constraints=[PrimaryKey([0])], file_type=parquet\n          DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id@0 % 5 as g, 1 as c], constraints=[PrimaryKey([0])], file_type=parquet, predicate=DynamicFilter [ empty ], dynamic_rg_pruning=eligible"
+      }
+    },
+    {
+      "sql": "SELECT sum(a.c) FROM (SELECT id % 5 AS g, 1 AS c FROM key_distinct_dim) a\nLEFT JOIN (SELECT id % 5 AS g FROM key_distinct_dim) b ON a.g = b.g;",
+      "expected": [
+        "20"
+      ],
+      "before": {
+        "values": [
+          "10"
+        ],
+        "physical_plan": "ProjectionExec: expr=[10 as sum(a.c)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "20"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[sum(a.c)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[sum(a.c)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1\n        HashJoinExec: mode=CollectLeft, join_type=Right, on=[(g@0, g@0)], projection=[c@2]\n          DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id@0 % 5 as g], constraints=[PrimaryKey([0])], file_type=parquet\n          DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id@0 % 5 as g, 1 as c], constraints=[PrimaryKey([0])], file_type=parquet"
+      }
+    },
+    {
+      "sql": "SELECT count(DISTINCT id), count(DISTINCT u) FROM (\n  SELECT p.id, p.u FROM key_distinct_skew p LEFT JOIN key_distinct_skew r ON p.k = r.k ORDER BY p.id LIMIT 500\n);",
+      "expected": [
+        "6",
+        "6"
+      ],
+      "before": {
+        "values": [
+          "100",
+          "100"
+        ],
+        "physical_plan": "ProjectionExec: expr=[100 as count(DISTINCT p.id), 100 as count(DISTINCT p.u)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "6",
+          "6"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[count(DISTINCT p.id), count(DISTINCT p.u)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[count(DISTINCT p.id), count(DISTINCT p.u)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1, maintains_sort_order=true\n        HashJoinExec: mode=CollectLeft, join_type=Right, on=[(k@0, k@2)], projection=[id@1, u@2], fetch=500\n          DataSourceExec: file_groups={1 group: [[key_distinct_skew.parquet]]}, projection=[k], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet\n          SortExec: TopK(fetch=500), expr=[id@0 ASC NULLS LAST], preserve_partitioning=[false]\n            DataSourceExec: file_groups={1 group: [[key_distinct_skew.parquet]]}, projection=[id, u, k], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet, predicate=DynamicFilter [ empty ], sort_order_for_reorder=[id@0 ASC NULLS LAST], dynamic_rg_pruning=eligible"
+      }
+    },
+    {
+      "sql": "SELECT count(DISTINCT id), count(DISTINCT u) FROM (\n  SELECT p.id, p.u FROM key_distinct_skew r RIGHT JOIN key_distinct_skew p ON p.k = r.k ORDER BY p.id LIMIT 500\n);",
+      "expected": [
+        "6",
+        "6"
+      ],
+      "before": {
+        "values": [
+          "100",
+          "100"
+        ],
+        "physical_plan": "ProjectionExec: expr=[100 as count(DISTINCT p.id), 100 as count(DISTINCT p.u)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "6",
+          "6"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[count(DISTINCT p.id), count(DISTINCT p.u)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[count(DISTINCT p.id), count(DISTINCT p.u)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1, maintains_sort_order=true\n        HashJoinExec: mode=CollectLeft, join_type=Right, on=[(k@0, k@2)], projection=[id@1, u@2], fetch=500\n          DataSourceExec: file_groups={1 group: [[key_distinct_skew.parquet]]}, projection=[k], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet\n          SortExec: TopK(fetch=500), expr=[id@0 ASC NULLS LAST], preserve_partitioning=[false]\n            DataSourceExec: file_groups={1 group: [[key_distinct_skew.parquet]]}, projection=[id, u, k], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet, predicate=DynamicFilter [ empty ], sort_order_for_reorder=[id@0 ASC NULLS LAST], dynamic_rg_pruning=eligible"
+      }
+    },
+    {
+      "sql": "SELECT count(DISTINCT id), count(DISTINCT u) FROM (\n  SELECT p.id, p.u FROM key_distinct_skew p FULL JOIN key_distinct_skew r ON p.k = r.k ORDER BY p.id LIMIT 500\n);",
+      "expected": [
+        "6",
+        "6"
+      ],
+      "before": {
+        "values": [
+          "100",
+          "100"
+        ],
+        "physical_plan": "ProjectionExec: expr=[100 as count(DISTINCT p.id), 100 as count(DISTINCT p.u)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "6",
+          "6"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[count(DISTINCT p.id), count(DISTINCT p.u)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[count(DISTINCT p.id), count(DISTINCT p.u)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1, maintains_sort_order=true\n        SortExec: TopK(fetch=500), expr=[id@0 ASC NULLS LAST], preserve_partitioning=[false]\n          HashJoinExec: mode=CollectLeft, join_type=Full, on=[(k@0, k@2)], projection=[id@1, u@2]\n            DataSourceExec: file_groups={1 group: [[key_distinct_skew.parquet]]}, projection=[k], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet\n            DataSourceExec: file_groups={1 group: [[key_distinct_skew.parquet]]}, projection=[id, u, k], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet"
+      }
+    },
+    {
+      "sql": "SELECT count(DISTINCT f.id), count(DISTINCT d.id)\nFROM key_distinct_fact f RIGHT JOIN key_distinct_dim d ON f.v = d.id;",
+      "expected": [
+        "10",
+        "10"
+      ],
+      "before": {
+        "values": [
+          "100",
+          "10"
+        ],
+        "physical_plan": "ProjectionExec: expr=[100 as count(DISTINCT f.id), 10 as count(DISTINCT d.id)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "10",
+          "10"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[count(DISTINCT f.id), count(DISTINCT d.id)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[count(DISTINCT f.id), count(DISTINCT d.id)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1, maintains_sort_order=true\n        SortMergeJoinExec: join_type=Right, on=[(v@1, id@0)], projection=[id@0, id@2]\n          SortExec: expr=[v@1 ASC], preserve_partitioning=[false]\n            DataSourceExec: file_groups={1 group: [[key_distinct_fact.parquet]]}, projection=[id, v], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet, sort_order_for_reorder=[v@1 ASC]\n          SortExec: expr=[id@0 ASC], preserve_partitioning=[false]\n            DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id], constraints=[PrimaryKey([0])], file_type=parquet, sort_order_for_reorder=[id@0 ASC]"
+      }
+    },
+    {
+      "sql": "SELECT count(DISTINCT id), count(DISTINCT u) FROM (\n  SELECT p.id, p.u FROM key_distinct_skew p LEFT JOIN key_distinct_skew r ON p.k = r.k ORDER BY p.id LIMIT 500\n);",
+      "expected": [
+        "6",
+        "6"
+      ],
+      "before": {
+        "values": [
+          "100",
+          "100"
+        ],
+        "physical_plan": "ProjectionExec: expr=[100 as count(DISTINCT p.id), 100 as count(DISTINCT p.u)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "6",
+          "6"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[count(DISTINCT p.id), count(DISTINCT p.u)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[count(DISTINCT p.id), count(DISTINCT p.u)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1, maintains_sort_order=true\n        SortExec: TopK(fetch=500), expr=[id@0 ASC NULLS LAST], preserve_partitioning=[false]\n          SortMergeJoinExec: join_type=Left, on=[(k@2, k@0)], projection=[id@0, u@1]\n            SortExec: expr=[k@2 ASC], preserve_partitioning=[false]\n              SortExec: TopK(fetch=500), expr=[id@0 ASC NULLS LAST], preserve_partitioning=[false]\n                DataSourceExec: file_groups={1 group: [[key_distinct_skew.parquet]]}, projection=[id, u, k], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet, predicate=DynamicFilter [ empty ], sort_order_for_reorder=[id@0 ASC NULLS LAST], dynamic_rg_pruning=eligible\n            SortExec: expr=[k@0 ASC], preserve_partitioning=[false]\n              DataSourceExec: file_groups={1 group: [[key_distinct_skew.parquet]]}, projection=[k], constraints=[PrimaryKey([0]), Unique([1])], file_type=parquet, sort_order_for_reorder=[k@0 ASC]"
+      }
+    },
+    {
+      "sql": "SELECT sum(a.c) FROM (SELECT id % 5 AS g, 1 AS c FROM key_distinct_dim) a\nJOIN (SELECT id % 5 AS g FROM key_distinct_dim) b ON a.g = b.g;",
+      "expected": [
+        "20"
+      ],
+      "before": {
+        "values": [
+          "10"
+        ],
+        "physical_plan": "ProjectionExec: expr=[10 as sum(a.c)]\n  PlaceholderRowExec"
+      },
+      "after": {
+        "values": [
+          "20"
+        ],
+        "physical_plan": "AggregateExec: mode=Final, gby=[], aggr=[sum(a.c)]\n  CoalescePartitionsExec\n    AggregateExec: mode=Partial, gby=[], aggr=[sum(a.c)]\n      RepartitionExec: partitioning=RoundRobinBatch(10), input_partitions=1\n        SortMergeJoinExec: join_type=Inner, on=[(g@0, g@0)], projection=[c@1]\n          SortExec: expr=[g@0 ASC], preserve_partitioning=[false]\n            DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id@0 % 5 as g, 1 as c], constraints=[PrimaryKey([0])], file_type=parquet\n          SortExec: expr=[g@0 ASC], preserve_partitioning=[false]\n            DataSourceExec: file_groups={1 group: [[key_distinct_dim.parquet]]}, projection=[id@0 % 5 as g], constraints=[PrimaryKey([0])], file_type=parquet"
+      }
+    }
+  ],
+  "join_revisions": [
+    "f72a45b370589a349a9c8345db68819f7aeb56b0",
+    "30bea7d1d35ca950eac81a83a5eaeb74cb0c1ddf"
+  ]
+}

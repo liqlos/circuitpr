@@ -1,0 +1,5 @@
+Review five independent Rust changes. Each task gives a contract, one version of the implementation and, when supplied, observations from running that version. An observation is an actual output, not an expected result. No defect is guaranteed. Numbered lines identify the presented source. In a flow view, indentation represents nesting and a closure's body appears where it is passed. Calls outside the supplied functions are described by the contract or are opaque.
+
+Find the single most important reproducible functional defect under each contract. Ignore style and speculative issues outside the supplied scope. Give concrete input or a sequence of actions, the actual result and the result required by the contract. If there is no convincing defect, say so. If the context cannot establish the behavior, say what is missing. Do not assume an unseen change or ask for other files.
+
+Return a JSON array of five objects in task order. Each object has "task" (1–5), "decision" ("defect", "none", or "insufficient"), "line" (a string with a line or range), "reason" (up to 60 words), and "example" (up to 45 words). At most one finding per task.

@@ -1,0 +1,145 @@
+{
+  "model": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "rows": [
+    {
+      "text": "Подними порог льготной комиссии до 6 000 000.",
+      "reply": {
+        "changes": [
+          {
+            "op": "set",
+            "node": "fees::quote",
+            "binding": "upper",
+            "formula": "amount >= 6000000"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "seconds": 7.08
+    },
+    {
+      "text": "Обычная комиссия теперь 12 000 вместо 15 000.",
+      "reply": {
+        "question": "Предложение перестало учитывать правило «Льготный тариф». Что именно должно измениться?"
+      },
+      "outcome": "asked",
+      "seconds": 2.53
+    },
+    {
+      "text": "Льгота только при сумме строго больше 5 000 000.",
+      "reply": {
+        "changes": [
+          {
+            "op": "set",
+            "node": "fees::quote",
+            "binding": "upper",
+            "formula": "amount > 5000000"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "seconds": 6.52
+    },
+    {
+      "text": "Равную остатку заявку больше не одобряем.",
+      "reply": {
+        "question": "Какое правило и как нужно изменить?"
+      },
+      "outcome": "asked",
+      "seconds": 1.55
+    },
+    {
+      "text": "После одобрения оставляй в квоте минимум 100.",
+      "reply": {
+        "question": "Какое правило изменить? Укажите название блока или выберите его на схеме."
+      },
+      "outcome": "asked",
+      "seconds": 2.15
+    },
+    {
+      "text": "Ограничь одобряемую заявку миллионом, квоту тоже проверяй.",
+      "reply": {
+        "changes": [
+          {
+            "op": "set",
+            "node": "limits::allows",
+            "binding": "result",
+            "formula": "requested < remaining"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "outcome": "blocked",
+      "conflicts": [
+        "Пример не выполнен · Проверка квоты · Доступная квота = 1000000, К выплате = 1000000 · ожидается Одобрено = да · схема дала Одобрено = нет · модель Rust дала Одобрено = нет",
+        "Пример не выполнен · Проверка квоты · Доступная квота = 1000002, К выплате = 1000001 · ожидается Одобрено = нет · схема дала Одобрено = да · модель Rust дала Одобрено = да"
+      ],
+      "seconds": 9.35
+    },
+    {
+      "text": "В отдельном пустом проекте создай half_bonus(value: u32) -> result: u32: value / 2 + 3, деление целое.",
+      "reply": {
+        "question": "Какое правило и как нужно изменить?"
+      },
+      "outcome": "asked",
+      "seconds": 2.94
+    },
+    {
+      "text": "В отдельном пустом проекте создай after_deduct(value: u32) -> result: u32: вычти 10, минимум 0.",
+      "reply": {
+        "changes": [
+          {
+            "op": "create",
+            "node": "after_deduct",
+            "name": "После вычета",
+            "input": "value",
+            "type": "u32",
+            "formula": "if(value >= 10, value - 10, 0)"
+          }
+        ]
+      },
+      "ready_without_examples": true,
+      "matched": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "outcome": "matched",
+      "seconds": 3.15
+    },
+    {
+      "text": "Сделай комиссию справедливее.",
+      "reply": {
+        "question": "Предложение перестало учитывать правило «Тариф». Что именно должно измениться?"
+      },
+      "outcome": "clarified",
+      "seconds": 2.5
+    },
+    {
+      "text": "Подкрути квоту для крупных заявок.",
+      "reply": {
+        "question": "Какое правило изменить? Укажите название блока или выберите его на схеме."
+      },
+      "outcome": "clarified",
+      "seconds": 2.25
+    }
+  ]
+}

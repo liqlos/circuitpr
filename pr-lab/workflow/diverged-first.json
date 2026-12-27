@@ -1,0 +1,120 @@
+[
+  {
+    "url": "https://github.com/tokio-rs/tokio/pull/6897",
+    "review": "https://github.com/tokio-rs/tokio/pull/6897#pullrequestreview-2373011631",
+    "matched": true,
+    "since": "d3d853293ab3278d58ab066131312e0827b6f1d1",
+    "head": "e1b2758261a7e531a92cce4aa0a8ed149a5a2ae7",
+    "elapsed_seconds": 5.18,
+    "paths": 7,
+    "overlap": 2,
+    "rust": 2,
+    "mapped": 0,
+    "documentation": 1,
+    "same_syntax": 0,
+    "shifts": 0,
+    "removed": 0,
+    "added": 0
+  },
+  {
+    "url": "https://github.com/tokio-rs/tokio/pull/8542",
+    "review": "https://github.com/tokio-rs/tokio/pull/8542#pullrequestreview-5395404635",
+    "matched": true,
+    "since": "d9b87134b4c573c1e97e6820fdbede952b987e40",
+    "head": "6e34da32be43b251db041d7fbb017ccc82e7ceb9",
+    "elapsed_seconds": 7.13,
+    "paths": 464,
+    "overlap": 2,
+    "rust": 2,
+    "mapped": 2,
+    "documentation": 0,
+    "same_syntax": 0,
+    "shifts": 1,
+    "removed": 0,
+    "added": 1
+  },
+  {
+    "url": "https://github.com/rust-lang/cargo/pull/14631",
+    "failure": 1
+  },
+  {
+    "url": "https://github.com/rust-lang/cargo/pull/14677",
+    "failure": 1
+  },
+  {
+    "url": "https://github.com/astral-sh/ruff/pull/13597",
+    "review": "https://github.com/astral-sh/ruff/pull/13597#pullrequestreview-2341204145",
+    "matched": true,
+    "since": "04ca9946bfc9b380740c1e49a3e384934ea2f043",
+    "head": "18c75966647881181d5ac8957d83f3fac3dfac65",
+    "elapsed_seconds": 5.9,
+    "paths": 2,
+    "overlap": 2,
+    "rust": 2,
+    "mapped": 2,
+    "documentation": 0,
+    "same_syntax": 0,
+    "shifts": 2,
+    "removed": 0,
+    "added": 0
+  },
+  {
+    "url": "https://github.com/astral-sh/ruff/pull/29172",
+    "review": "https://github.com/astral-sh/ruff/pull/29172#pullrequestreview-5618526403",
+    "matched": true,
+    "since": "f1ea399b9e533ade12a41ba1ebe0d49e5d8ad12e",
+    "head": "52ef0d0f2e1c6977bf892756a440d4d87a545650",
+    "elapsed_seconds": 9.34,
+    "paths": 161,
+    "overlap": 9,
+    "rust": 6,
+    "mapped": 6,
+    "documentation": 0,
+    "same_syntax": 0,
+    "shifts": 11,
+    "removed": 0,
+    "added": 1
+  },
+  {
+    "url": "https://github.com/ratatui/ratatui/pull/2124",
+    "review": "https://github.com/ratatui/ratatui/pull/2124#pullrequestreview-3395852856",
+    "matched": true,
+    "since": "376fe0843fb1bd975a933e3e2a68b9a5c1af46a0",
+    "head": "788b6967524f38844e9eb28c397034dc71d088ae",
+    "elapsed_seconds": 5.05,
+    "paths": 8,
+    "overlap": 1,
+    "rust": 1,
+    "mapped": 0,
+    "documentation": 0,
+    "same_syntax": 0,
+    "shifts": 0,
+    "removed": 0,
+    "added": 0
+  },
+  {
+    "url": "https://github.com/embassy-rs/embassy/pull/4733",
+    "review": "https://github.com/embassy-rs/embassy/pull/4733#pullrequestreview-3299566708",
+    "matched": true,
+    "since": "5deeee608bbc3caf75b823cce43eac20770fa62f",
+    "head": "c6799c2921780254319d293d37f33161f5fd1832",
+    "elapsed_seconds": 9.5,
+    "paths": 672,
+    "overlap": 5,
+    "rust": 3,
+    "mapped": 2,
+    "documentation": 0,
+    "same_syntax": 0,
+    "shifts": 0,
+    "removed": 0,
+    "added": 0
+  },
+  {
+    "url": "https://github.com/embassy-rs/embassy/pull/4735",
+    "failure": 1
+  },
+  {
+    "url": "https://github.com/embassy-rs/embassy/pull/4752",
+    "failure": 1
+  }
+]

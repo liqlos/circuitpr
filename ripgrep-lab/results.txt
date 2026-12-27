@@ -1,0 +1,72 @@
+Darwin arm64 rustc 1.100.1 (20ddd0171 2026-11-25)
+base 5cc1d69c51d154b135e2581fbee8908ae306c9e3 globset + ignore tests ['304', '203']
+head 41d3959a80570725e8c7ac887099721718ee4bc4 globset + ignore tests ['307', '204']
+proof issue states=26 edges=6612 class_edges=86 witness=a/a ms=0.044
+cli base ['foo.txt']
+cli head ['a/a', 'folder/a?.txt', 'folder/bar.txt', 'folder/sub/deep.txt', 'foo.txt']
+native base n<=6 tests=10054 ignored=8532 with_parents=8964 ms=1.72
+native base n<=7 tests=48192 ignored=40649 with_parents=44915 ms=7.99
+native base n<=8 tests=230979 ignored=187688 with_parents=221141 ms=39.51
+native base n<=9 tests=1107052 ignored=847941 with_parents=1077531 ms=198.34
+stack base issue_first=true changed_vs_template=138
+stack base issue_first=false changed_vs_template=153
+stack base one_separator_by_default_none_ignore_whitelist=[138, 135, 15]
+native head n<=6 tests=10054 ignored=4368 with_parents=6633 ms=2.01
+native head n<=7 tests=48192 ignored=18565 with_parents=32581 ms=10.01
+native head n<=8 tests=230979 ignored=77540 with_parents=158526 ms=51.01
+native head n<=9 tests=1107052 ignored=320001 with_parents=766903 ms=260.23
+stack head issue_first=true changed_vs_template=0
+stack head issue_first=false changed_vs_template=0
+stack head one_separator_by_default_none_ignore_whitelist=[138, 135, 15]
+corpus issue patterns=1 changed=1
+dense issue 1 states=4 bytes=968 ms=0.10
+corpus rg patterns=18 changed=0
+dense rg 16 states=254 bytes=70180 ms=3.19
+dense rg 18 states=314 bytes=86092 ms=4.45
+blocks rg width=16 n=2 bytes=77320 largest=70180 ms=3.44 proof_states=304 proof_ms=6.33
+priority rg none/ignore/whitelist=[908, 38, 0] wrong_if_first=0 example=None
+corpus rust patterns=66 changed=0
+dense rust 16 states=205 bytes=57604 ms=3.85
+dense rust 32 states=412 bytes=114888 ms=10.82
+dense rust 64 states=1365 bytes=375036 ms=75.51
+dense rust 66 states=1405 bytes=386088 ms=79.87
+blocks rust width=16 n=5 bytes=297076 largest=120036 ms=13.93 proof_states=1084 proof_ms=25.52
+priority rust none/ignore/whitelist=[868, 76, 2] wrong_if_first=2 example=Some(("tests/run-make/thumb-none-qemu/example/.cargo", false))
+corpus vs patterns=234 changed=0
+dense vs 16 states=268 bytes=75652 ms=5.51
+dense vs 32 states=340 bytes=98372 ms=13.26
+dense vs 64 states=4995 bytes=2775076 ms=589.89
+dense vs 96 states=10731 bytes=6057360 ms=2293.56
+dense vs 128 OPEN DFA exceeded size limit of 8388608 during determinization ms=3954.18
+dense vs 234 OPEN DFA exceeded size limit of 8388608 during determinization ms=8891.66
+blocks vs width=16 n=15 bytes=2036156 largest=384560 ms=190.62 proof_states=7511 proof_ms=167.25
+priority vs none/ignore/whitelist=[718, 202, 26] wrong_if_first=26 example=Some((".vscode/extensions.json", false))
+suffix k=4 forward states_ab=33 bytes=1256 ms=0.041 reverse states_ab=7 bytes=392 build_us=14 proof_states=7 native=32
+suffix k=8 forward states_ab=513 bytes=16616 ms=0.374 reverse states_ab=11 bytes=520 build_us=16 proof_states=11 native=52
+suffix k=10 forward states_ab=2049 bytes=65768 ms=1.491 reverse states_ab=13 bytes=584 build_us=21 proof_states=13 native=62
+suffix k=12 forward states_ab=8193 bytes=262376 ms=6.720 reverse states_ab=15 bytes=648 build_us=48 proof_states=15 native=72
+suffix k=14 forward states_ab=32769 bytes=1048808 ms=29.498 reverse states_ab=17 bytes=712 build_us=37 proof_states=17 native=82
+suffix k=15 forward states_ab=65537 bytes=2097384 ms=62.668 reverse states_ab=18 bytes=744 build_us=58 proof_states=18 native=87
+suffix k=16 forward states_ab=131073 bytes=4194536 ms=131.806 reverse states_ab=19 bytes=776 build_us=54 proof_states=19 native=92
+suffix k=17 forward OPEN DFA exceeded size limit of 8388608 during determinization ms=213.20 reverse states_ab=20 bytes=808 build_us=63 proof_states=20 native=97
+suffix k=18 forward OPEN DFA exceeded size limit of 8388608 during determinization ms=222.25 reverse states_ab=21 bytes=840 build_us=68 proof_states=21 native=102
+suffix k=20 forward OPEN DFA exceeded size limit of 8388608 during determinization ms=235.50 reverse states_ab=23 bytes=904 build_us=73 proof_states=23 native=112
+suffix k=32 forward skipped reverse states_ab=35 bytes=1288 build_us=50 proof_states=35 native=172
+suffix k=64 forward skipped reverse states_ab=67 bytes=2312 build_us=69 proof_states=67 native=332
+suffix k=128 forward skipped reverse states_ab=131 bytes=4360 build_us=123 proof_states=131 native=652
+suffix k=256 forward skipped reverse states_ab=259 bytes=8456 build_us=231 proof_states=259 native=1292
+trial all-reverse OPEN DFA exceeded size limit of 8388608 during determinization ms=230.16
+trial prefix-112 OPEN DFA exceeded size limit of 8388608 during determinization ms=3783.56
+trial prefix-104 states=14439 bytes=8137852 ms=3521.60
+trial prefix-108 OPEN DFA exceeded size limit of 8388608 during determinization ms=3651.92
+trial prefix-106 OPEN DFA exceeded size limit of 8388608 during determinization ms=3658.84
+trial prefix-105 OPEN DFA exceeded size limit of 8388608 during determinization ms=3619.00
+adjacent 104 105 added=(?-u)^(?:/?|.*/)_TeamCity[^/]*$
+trial first64-except-[34] states=2525 bytes=1404896 ms=288.36
+trial first64-except-[43] states=2863 bytes=1591692 ms=321.87
+trial first64-except-[34, 43] states=1459 bytes=813376 ms=193.21
+width 1 bytes=678328 build_us=10233 block_check_us=0 scan_us=69213 paths=9460
+width 4 bytes=941948 build_us=27646 block_check_us=44131 scan_us=16801 paths=9460
+width 8 bytes=1313100 build_us=62377 block_check_us=67064 scan_us=7784 paths=9460
+width 16 bytes=2036156 build_us=193059 block_check_us=173678 scan_us=3548 paths=9460
+width 32 bytes=3857472 build_us=807365 block_check_us=553100 scan_us=1833 paths=9460

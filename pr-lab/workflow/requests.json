@@ -1,0 +1,502 @@
+[
+  {
+    "text": "Подними порог льготной комиссии до 6 000 000.",
+    "kind": "edit",
+    "expect": [
+      {
+        "node": "fees::quote",
+        "inputs": {
+          "amount": {
+            "u32": 5999999
+          }
+        },
+        "outputs": {
+          "fee": {
+            "u32": 15000
+          }
+        }
+      },
+      {
+        "node": "fees::quote",
+        "inputs": {
+          "amount": {
+            "u32": 6000000
+          }
+        },
+        "outputs": {
+          "fee": {
+            "u32": 10000
+          }
+        }
+      },
+      {
+        "node": "fees::quote",
+        "inputs": {
+          "amount": {
+            "u32": 6000001
+          }
+        },
+        "outputs": {
+          "fee": {
+            "u32": 10000
+          }
+        }
+      }
+    ]
+  },
+  {
+    "text": "Обычная комиссия теперь 12 000 вместо 15 000.",
+    "kind": "edit",
+    "expect": [
+      {
+        "node": "fees::quote",
+        "inputs": {
+          "amount": {
+            "u32": 11999
+          }
+        },
+        "outputs": {
+          "fee": {
+            "u32": 11999
+          }
+        }
+      },
+      {
+        "node": "fees::quote",
+        "inputs": {
+          "amount": {
+            "u32": 12000
+          }
+        },
+        "outputs": {
+          "fee": {
+            "u32": 12000
+          }
+        }
+      },
+      {
+        "node": "fees::quote",
+        "inputs": {
+          "amount": {
+            "u32": 12001
+          }
+        },
+        "outputs": {
+          "fee": {
+            "u32": 12000
+          }
+        }
+      },
+      {
+        "node": "fees::quote",
+        "inputs": {
+          "amount": {
+            "u32": 5000000
+          }
+        },
+        "outputs": {
+          "fee": {
+            "u32": 10000
+          }
+        }
+      }
+    ]
+  },
+  {
+    "text": "Льгота только при сумме строго больше 5 000 000.",
+    "kind": "edit",
+    "expect": [
+      {
+        "node": "fees::quote",
+        "inputs": {
+          "amount": {
+            "u32": 4999999
+          }
+        },
+        "outputs": {
+          "fee": {
+            "u32": 15000
+          }
+        }
+      },
+      {
+        "node": "fees::quote",
+        "inputs": {
+          "amount": {
+            "u32": 5000000
+          }
+        },
+        "outputs": {
+          "fee": {
+            "u32": 15000
+          }
+        }
+      },
+      {
+        "node": "fees::quote",
+        "inputs": {
+          "amount": {
+            "u32": 5000001
+          }
+        },
+        "outputs": {
+          "fee": {
+            "u32": 10000
+          }
+        }
+      }
+    ]
+  },
+  {
+    "text": "Равную остатку заявку больше не одобряем.",
+    "kind": "edit",
+    "expect": [
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 99
+          },
+          "remaining": {
+            "u32": 100
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": true
+          }
+        }
+      },
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 100
+          },
+          "remaining": {
+            "u32": 100
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": false
+          }
+        }
+      },
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 101
+          },
+          "remaining": {
+            "u32": 100
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": false
+          }
+        }
+      },
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 0
+          },
+          "remaining": {
+            "u32": 0
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "text": "После одобрения оставляй в квоте минимум 100.",
+    "kind": "edit",
+    "expect": [
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 1000
+          },
+          "remaining": {
+            "u32": 1099
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": false
+          }
+        }
+      },
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 1000
+          },
+          "remaining": {
+            "u32": 1100
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": true
+          }
+        }
+      },
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 1000
+          },
+          "remaining": {
+            "u32": 1101
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": true
+          }
+        }
+      },
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 0
+          },
+          "remaining": {
+            "u32": 99
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": false
+          }
+        }
+      },
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 0
+          },
+          "remaining": {
+            "u32": 100
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "text": "Ограничь одобряемую заявку миллионом, квоту тоже проверяй.",
+    "kind": "edit",
+    "expect": [
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 999999
+          },
+          "remaining": {
+            "u32": 1000001
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": true
+          }
+        }
+      },
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 1000000
+          },
+          "remaining": {
+            "u32": 1000000
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": true
+          }
+        }
+      },
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 1000001
+          },
+          "remaining": {
+            "u32": 1000002
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": false
+          }
+        }
+      },
+      {
+        "node": "limits::allows",
+        "inputs": {
+          "requested": {
+            "u32": 1000000
+          },
+          "remaining": {
+            "u32": 999999
+          }
+        },
+        "outputs": {
+          "result": {
+            "bool": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "text": "В отдельном пустом проекте создай half_bonus(value: u32) -> result: u32: value / 2 + 3, деление целое.",
+    "kind": "create",
+    "expect": [
+      {
+        "node": "half_bonus",
+        "inputs": {
+          "value": {
+            "u32": 0
+          }
+        },
+        "outputs": {
+          "result": {
+            "u32": 3
+          }
+        }
+      },
+      {
+        "node": "half_bonus",
+        "inputs": {
+          "value": {
+            "u32": 1
+          }
+        },
+        "outputs": {
+          "result": {
+            "u32": 3
+          }
+        }
+      },
+      {
+        "node": "half_bonus",
+        "inputs": {
+          "value": {
+            "u32": 2
+          }
+        },
+        "outputs": {
+          "result": {
+            "u32": 4
+          }
+        }
+      },
+      {
+        "node": "half_bonus",
+        "inputs": {
+          "value": {
+            "u32": 4294967295
+          }
+        },
+        "outputs": {
+          "result": {
+            "u32": 2147483650
+          }
+        }
+      }
+    ]
+  },
+  {
+    "text": "В отдельном пустом проекте создай after_deduct(value: u32) -> result: u32: вычти 10, минимум 0.",
+    "kind": "create",
+    "expect": [
+      {
+        "node": "after_deduct",
+        "inputs": {
+          "value": {
+            "u32": 0
+          }
+        },
+        "outputs": {
+          "result": {
+            "u32": 0
+          }
+        }
+      },
+      {
+        "node": "after_deduct",
+        "inputs": {
+          "value": {
+            "u32": 9
+          }
+        },
+        "outputs": {
+          "result": {
+            "u32": 0
+          }
+        }
+      },
+      {
+        "node": "after_deduct",
+        "inputs": {
+          "value": {
+            "u32": 10
+          }
+        },
+        "outputs": {
+          "result": {
+            "u32": 0
+          }
+        }
+      },
+      {
+        "node": "after_deduct",
+        "inputs": {
+          "value": {
+            "u32": 11
+          }
+        },
+        "outputs": {
+          "result": {
+            "u32": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "text": "Сделай комиссию справедливее.",
+    "kind": "question",
+    "expect": []
+  },
+  {
+    "text": "Подкрути квоту для крупных заявок.",
+    "kind": "question",
+    "expect": []
+  }
+]

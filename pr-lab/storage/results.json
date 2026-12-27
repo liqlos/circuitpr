@@ -1,0 +1,65 @@
+{
+  "scope": "redb public API, two MultiWriterProcess handles; panic rollback, next commit, peer begin_write",
+  "versions": {
+    "review": "ccd3e2e12f9ebc393ef64a2603460cb4dec82243",
+    "fixed": "78d26c850d132cffddddb2f4b67ac9c12fc65cd5"
+  },
+  "columns": [
+    "Scenario",
+    "Reviewed",
+    "Fixed"
+  ],
+  "rows": [
+    [
+      "clean",
+      "ok",
+      "ok"
+    ],
+    [
+      "abort",
+      "ok",
+      "ok"
+    ],
+    [
+      "panic",
+      "error",
+      "ok"
+    ],
+    [
+      "panic-peer-commit",
+      "ok",
+      "ok"
+    ]
+  ],
+  "results": {
+    "review": {
+      "clean": {
+        "peer_begin_write": "ok"
+      },
+      "abort": {
+        "peer_begin_write": "ok"
+      },
+      "panic": {
+        "peer_begin_write": "error",
+        "detail": "DB corrupted: The latest commit recorded no allocator state, which every commit in multi-writer mode does"
+      },
+      "panic-peer-commit": {
+        "peer_begin_write": "ok"
+      }
+    },
+    "fixed": {
+      "clean": {
+        "peer_begin_write": "ok"
+      },
+      "abort": {
+        "peer_begin_write": "ok"
+      },
+      "panic": {
+        "peer_begin_write": "ok"
+      },
+      "panic-peer-commit": {
+        "peer_begin_write": "ok"
+      }
+    }
+  }
+}

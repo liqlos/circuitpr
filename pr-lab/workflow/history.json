@@ -1,0 +1,1278 @@
+{
+  "captured_at": "2026-12-27T04:07:19.472103+00:00",
+  "pairs": [
+    {
+      "repo": "tokio-rs/tokio",
+      "number": 8566,
+      "pr_url": "https://github.com/tokio-rs/tokio/pull/8566",
+      "official": {
+        "base": "2733e7e8e8eaef58dc957a02c0f23ccaf868abb2",
+        "merge_base": "2733e7e8e8eaef58dc957a02c0f23ccaf868abb2",
+        "head": "bdfafa8e9dc1b6e808ea64786e87b80636e78ed3",
+        "file_count": 2,
+        "areas": {
+          "tokio": 2
+        },
+        "url": "https://github.com/tokio-rs/tokio/compare/2733e7e8e8eaef58dc957a02c0f23ccaf868abb2...bdfafa8e9dc1b6e808ea64786e87b80636e78ed3"
+      },
+      "pr": {
+        "created_at": "2026-10-02T13:22:06Z",
+        "closed_at": "2026-10-02T22:41:54Z",
+        "merged_at": "2026-10-02T22:41:54Z",
+        "merged": true,
+        "base_name": "tokio-1.51.x",
+        "observed_base": "2733e7e8e8eaef58dc957a02c0f23ccaf868abb2",
+        "observed_head": "bdfafa8e9dc1b6e808ea64786e87b80636e78ed3",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/tokio-rs/tokio/compare/2733e7e8e8eaef58dc957a02c0f23ccaf868abb2...bdfafa8e9dc1b6e808ea64786e87b80636e78ed3",
+        "base": "2733e7e8e8eaef58dc957a02c0f23ccaf868abb2",
+        "head": "bdfafa8e9dc1b6e808ea64786e87b80636e78ed3",
+        "merge_base": "2733e7e8e8eaef58dc957a02c0f23ccaf868abb2",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 2,
+        "listed_files": 2,
+        "possibly_truncated": false,
+        "areas": {
+          "tokio": 2
+        },
+        "listed_shared_with_official": 2,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-02T15:21:22Z",
+        "url": "https://github.com/tokio-rs/tokio/pull/8566#pullrequestreview-5393548247",
+        "commit": "bdfafa8e9dc1b6e808ea64786e87b80636e78ed3",
+        "state": "APPROVED"
+      },
+      "review_compare": {
+        "url": "https://github.com/tokio-rs/tokio/compare/2733e7e8e8eaef58dc957a02c0f23ccaf868abb2...bdfafa8e9dc1b6e808ea64786e87b80636e78ed3",
+        "base": "2733e7e8e8eaef58dc957a02c0f23ccaf868abb2",
+        "head": "bdfafa8e9dc1b6e808ea64786e87b80636e78ed3",
+        "merge_base": "2733e7e8e8eaef58dc957a02c0f23ccaf868abb2",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 2,
+        "listed_files": 2,
+        "possibly_truncated": false,
+        "areas": {
+          "tokio": 2
+        },
+        "listed_shared_with_official": 2,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "tokio-rs/tokio",
+      "number": 8587,
+      "pr_url": "https://github.com/tokio-rs/tokio/pull/8587",
+      "official": {
+        "base": "8be327721e17e2c26ce712d1196aaf4a38932a65",
+        "merge_base": "8be327721e17e2c26ce712d1196aaf4a38932a65",
+        "head": "204aa8b2729024566c236fd3c38ac3b32cbdccc2",
+        "file_count": 5,
+        "areas": {
+          "tokio": 5
+        },
+        "url": "https://github.com/tokio-rs/tokio/compare/8be327721e17e2c26ce712d1196aaf4a38932a65...204aa8b2729024566c236fd3c38ac3b32cbdccc2"
+      },
+      "pr": {
+        "created_at": "2026-10-03T19:56:29Z",
+        "closed_at": "2026-10-10T12:46:17Z",
+        "merged_at": "2026-10-10T12:46:17Z",
+        "merged": true,
+        "base_name": "tokio-1.51.x",
+        "observed_base": "8be327721e17e2c26ce712d1196aaf4a38932a65",
+        "observed_head": "204aa8b2729024566c236fd3c38ac3b32cbdccc2",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/tokio-rs/tokio/compare/8be327721e17e2c26ce712d1196aaf4a38932a65...204aa8b2729024566c236fd3c38ac3b32cbdccc2",
+        "base": "8be327721e17e2c26ce712d1196aaf4a38932a65",
+        "head": "204aa8b2729024566c236fd3c38ac3b32cbdccc2",
+        "merge_base": "8be327721e17e2c26ce712d1196aaf4a38932a65",
+        "status": "ahead",
+        "ahead_by": 5,
+        "behind_by": 0,
+        "file_count": 5,
+        "listed_files": 5,
+        "possibly_truncated": false,
+        "areas": {
+          "tokio": 5
+        },
+        "listed_shared_with_official": 5,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-04T06:45:26Z",
+        "url": "https://github.com/tokio-rs/tokio/pull/8587#pullrequestreview-5404672691",
+        "commit": "2c4cd49104dbe0e4eff0e4d3d72f493509095f3c",
+        "state": "COMMENTED"
+      },
+      "review_compare": {
+        "url": "https://github.com/tokio-rs/tokio/compare/8be327721e17e2c26ce712d1196aaf4a38932a65...2c4cd49104dbe0e4eff0e4d3d72f493509095f3c",
+        "base": "8be327721e17e2c26ce712d1196aaf4a38932a65",
+        "head": "2c4cd49104dbe0e4eff0e4d3d72f493509095f3c",
+        "merge_base": "ec31a9f62c9426cec415c8c79e0608dd2866bbf7",
+        "status": "diverged",
+        "ahead_by": 270,
+        "behind_by": 2,
+        "file_count": null,
+        "listed_files": 300,
+        "possibly_truncated": true,
+        "areas": {
+          "(root)": 2,
+          ".github": 9,
+          "benches": 6,
+          "docs": 3,
+          "examples": 4,
+          "tests-build": 3,
+          "tests-integration": 1,
+          "tokio": 178,
+          "tokio-macros": 4,
+          "tokio-stream": 41,
+          "tokio-test": 6,
+          "tokio-util": 43
+        },
+        "listed_shared_with_official": 2,
+        "listed_outside_official": 298,
+        "official_not_in_comparison": null
+      }
+    },
+    {
+      "repo": "apache/datafusion",
+      "number": 26085,
+      "pr_url": "https://github.com/apache/datafusion/pull/26085",
+      "official": {
+        "base": "c0ec5127ac99be38e10c1d10d4a9cd4060b71dde",
+        "merge_base": "c0ec5127ac99be38e10c1d10d4a9cd4060b71dde",
+        "head": "f4ac83c70f7c2b630d1c515454c42daf7cf243bd",
+        "file_count": 5,
+        "areas": {
+          "datafusion": 4,
+          "docs": 1
+        },
+        "url": "https://github.com/apache/datafusion/compare/c0ec5127ac99be38e10c1d10d4a9cd4060b71dde...f4ac83c70f7c2b630d1c515454c42daf7cf243bd"
+      },
+      "pr": {
+        "created_at": "2026-10-06T14:03:46Z",
+        "closed_at": "2026-10-23T01:23:20Z",
+        "merged_at": "2026-10-23T01:23:20Z",
+        "merged": true,
+        "base_name": "main",
+        "observed_base": "c0ec5127ac99be38e10c1d10d4a9cd4060b71dde",
+        "observed_head": "f4ac83c70f7c2b630d1c515454c42daf7cf243bd",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/apache/datafusion/compare/c0ec5127ac99be38e10c1d10d4a9cd4060b71dde...f4ac83c70f7c2b630d1c515454c42daf7cf243bd",
+        "base": "c0ec5127ac99be38e10c1d10d4a9cd4060b71dde",
+        "head": "f4ac83c70f7c2b630d1c515454c42daf7cf243bd",
+        "merge_base": "c0ec5127ac99be38e10c1d10d4a9cd4060b71dde",
+        "status": "ahead",
+        "ahead_by": 2,
+        "behind_by": 0,
+        "file_count": 5,
+        "listed_files": 5,
+        "possibly_truncated": false,
+        "areas": {
+          "datafusion": 4,
+          "docs": 1
+        },
+        "listed_shared_with_official": 5,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-22T10:03:42Z",
+        "url": "https://github.com/apache/datafusion/pull/26085#pullrequestreview-5612461259",
+        "commit": "38a7f6d833b92a11d055e3b63412acd58e033866",
+        "state": "APPROVED"
+      },
+      "review_compare": {
+        "url": "https://github.com/apache/datafusion/compare/c0ec5127ac99be38e10c1d10d4a9cd4060b71dde...38a7f6d833b92a11d055e3b63412acd58e033866",
+        "base": "c0ec5127ac99be38e10c1d10d4a9cd4060b71dde",
+        "head": "38a7f6d833b92a11d055e3b63412acd58e033866",
+        "merge_base": "6f3f7b7420c58bedf795260ddb3677be1b90b1af",
+        "status": "diverged",
+        "ahead_by": 1,
+        "behind_by": 220,
+        "file_count": 5,
+        "listed_files": 5,
+        "possibly_truncated": false,
+        "areas": {
+          "datafusion": 4,
+          "docs": 1
+        },
+        "listed_shared_with_official": 5,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "apache/datafusion",
+      "number": 26020,
+      "pr_url": "https://github.com/apache/datafusion/pull/26020",
+      "official": {
+        "base": "8ea0dbfc341e18ff2f5429d2fca42f70c83b241c",
+        "merge_base": "8ea0dbfc341e18ff2f5429d2fca42f70c83b241c",
+        "head": "0d76fa26a1c354d4351a352d7eb56b24d344a951",
+        "file_count": 11,
+        "areas": {
+          "datafusion": 11
+        },
+        "url": "https://github.com/apache/datafusion/compare/8ea0dbfc341e18ff2f5429d2fca42f70c83b241c...0d76fa26a1c354d4351a352d7eb56b24d344a951"
+      },
+      "pr": {
+        "created_at": "2026-10-04T05:37:21Z",
+        "closed_at": "2026-10-29T20:31:07Z",
+        "merged_at": null,
+        "merged": false,
+        "base_name": "main",
+        "observed_base": "8ea0dbfc341e18ff2f5429d2fca42f70c83b241c",
+        "observed_head": "0d76fa26a1c354d4351a352d7eb56b24d344a951",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/apache/datafusion/compare/8ea0dbfc341e18ff2f5429d2fca42f70c83b241c...0d76fa26a1c354d4351a352d7eb56b24d344a951",
+        "base": "8ea0dbfc341e18ff2f5429d2fca42f70c83b241c",
+        "head": "0d76fa26a1c354d4351a352d7eb56b24d344a951",
+        "merge_base": "8ea0dbfc341e18ff2f5429d2fca42f70c83b241c",
+        "status": "ahead",
+        "ahead_by": 5,
+        "behind_by": 0,
+        "file_count": 11,
+        "listed_files": 11,
+        "possibly_truncated": false,
+        "areas": {
+          "datafusion": 11
+        },
+        "listed_shared_with_official": 11,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-22T08:16:24Z",
+        "url": "https://github.com/apache/datafusion/pull/26020#pullrequestreview-5611172782",
+        "commit": "4d5809926104b5ec4f81096fed41645594b8f055",
+        "state": "DISMISSED"
+      },
+      "review_compare": {
+        "url": "https://github.com/apache/datafusion/compare/8ea0dbfc341e18ff2f5429d2fca42f70c83b241c...4d5809926104b5ec4f81096fed41645594b8f055",
+        "base": "8ea0dbfc341e18ff2f5429d2fca42f70c83b241c",
+        "head": "4d5809926104b5ec4f81096fed41645594b8f055",
+        "merge_base": "db83fccb9ac10f843be04daa5826501d2338caf4",
+        "status": "diverged",
+        "ahead_by": 3,
+        "behind_by": 295,
+        "file_count": 11,
+        "listed_files": 11,
+        "possibly_truncated": false,
+        "areas": {
+          "datafusion": 11
+        },
+        "listed_shared_with_official": 11,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "current_target_compare": {
+        "url": "https://github.com/apache/datafusion/compare/ecda142de114203e035defd7213c6441e617933a...0d76fa26a1c354d4351a352d7eb56b24d344a951",
+        "base": "ecda142de114203e035defd7213c6441e617933a",
+        "head": "0d76fa26a1c354d4351a352d7eb56b24d344a951",
+        "merge_base": "8ea0dbfc341e18ff2f5429d2fca42f70c83b241c",
+        "status": "diverged",
+        "ahead_by": 5,
+        "behind_by": 756,
+        "file_count": 11,
+        "listed_files": 11,
+        "possibly_truncated": false,
+        "areas": {
+          "datafusion": 11
+        },
+        "target_committed_at": "2026-12-27T03:59:40Z",
+        "target_commit_url": "https://github.com/apache/datafusion/commit/ecda142de114203e035defd7213c6441e617933a",
+        "target_url": "https://github.com/apache/datafusion/tree/main",
+        "listed_shared_with_official": 11,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "rust-lang/cargo",
+      "number": 17573,
+      "pr_url": "https://github.com/rust-lang/cargo/pull/17573",
+      "official": {
+        "base": "8d91d31c70c6c32b60e5e55562a022ec51b857ff",
+        "merge_base": "29c5daa1afc262323364e039bb70c83372cc702c",
+        "head": "c75bc5dbad3f9e1d914e383b1369607e8a717c54",
+        "file_count": 5,
+        "areas": {
+          "src": 4,
+          "tests": 1
+        },
+        "url": "https://github.com/rust-lang/cargo/compare/8d91d31c70c6c32b60e5e55562a022ec51b857ff...c75bc5dbad3f9e1d914e383b1369607e8a717c54"
+      },
+      "pr": {
+        "created_at": "2026-10-09T17:48:51Z",
+        "closed_at": "2026-10-09T19:05:22Z",
+        "merged_at": "2026-10-09T19:05:22Z",
+        "merged": true,
+        "base_name": "master",
+        "observed_base": "8d91d31c70c6c32b60e5e55562a022ec51b857ff",
+        "observed_head": "c75bc5dbad3f9e1d914e383b1369607e8a717c54",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/rust-lang/cargo/compare/8d91d31c70c6c32b60e5e55562a022ec51b857ff...c75bc5dbad3f9e1d914e383b1369607e8a717c54",
+        "base": "8d91d31c70c6c32b60e5e55562a022ec51b857ff",
+        "head": "c75bc5dbad3f9e1d914e383b1369607e8a717c54",
+        "merge_base": "29c5daa1afc262323364e039bb70c83372cc702c",
+        "status": "diverged",
+        "ahead_by": 2,
+        "behind_by": 17,
+        "file_count": 5,
+        "listed_files": 5,
+        "possibly_truncated": false,
+        "areas": {
+          "src": 4,
+          "tests": 1
+        },
+        "listed_shared_with_official": 5,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-09T18:16:31Z",
+        "url": "https://github.com/rust-lang/cargo/pull/17573#pullrequestreview-5473781769",
+        "commit": "c75bc5dbad3f9e1d914e383b1369607e8a717c54",
+        "state": "APPROVED"
+      },
+      "review_compare": {
+        "url": "https://github.com/rust-lang/cargo/compare/8d91d31c70c6c32b60e5e55562a022ec51b857ff...c75bc5dbad3f9e1d914e383b1369607e8a717c54",
+        "base": "8d91d31c70c6c32b60e5e55562a022ec51b857ff",
+        "head": "c75bc5dbad3f9e1d914e383b1369607e8a717c54",
+        "merge_base": "29c5daa1afc262323364e039bb70c83372cc702c",
+        "status": "diverged",
+        "ahead_by": 2,
+        "behind_by": 17,
+        "file_count": 5,
+        "listed_files": 5,
+        "possibly_truncated": false,
+        "areas": {
+          "src": 4,
+          "tests": 1
+        },
+        "listed_shared_with_official": 5,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "rust-lang/cargo",
+      "number": 17544,
+      "pr_url": "https://github.com/rust-lang/cargo/pull/17544",
+      "official": {
+        "base": "1861bcf4b3c6984593cb1405398abe7bb6b96efa",
+        "merge_base": "a5b31ce04b5f50de681dbcdb0e07eafa91d8562b",
+        "head": "0db0031f77c491982dfc0a82c8ab46e13be75e25",
+        "file_count": 3,
+        "areas": {
+          "src": 2,
+          "tests": 1
+        },
+        "url": "https://github.com/rust-lang/cargo/compare/1861bcf4b3c6984593cb1405398abe7bb6b96efa...0db0031f77c491982dfc0a82c8ab46e13be75e25"
+      },
+      "pr": {
+        "created_at": "2026-10-01T06:17:14Z",
+        "closed_at": null,
+        "merged_at": null,
+        "merged": false,
+        "base_name": "master",
+        "observed_base": "1861bcf4b3c6984593cb1405398abe7bb6b96efa",
+        "observed_head": "0db0031f77c491982dfc0a82c8ab46e13be75e25",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/rust-lang/cargo/compare/1861bcf4b3c6984593cb1405398abe7bb6b96efa...0db0031f77c491982dfc0a82c8ab46e13be75e25",
+        "base": "1861bcf4b3c6984593cb1405398abe7bb6b96efa",
+        "head": "0db0031f77c491982dfc0a82c8ab46e13be75e25",
+        "merge_base": "a5b31ce04b5f50de681dbcdb0e07eafa91d8562b",
+        "status": "diverged",
+        "ahead_by": 2,
+        "behind_by": 43,
+        "file_count": 3,
+        "listed_files": 3,
+        "possibly_truncated": false,
+        "areas": {
+          "src": 2,
+          "tests": 1
+        },
+        "listed_shared_with_official": 3,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-12T23:45:59Z",
+        "url": "https://github.com/rust-lang/cargo/pull/17544#pullrequestreview-5496938507",
+        "commit": "98397f89d81075bb69c181113d8dfd9ff1279b6c",
+        "state": "COMMENTED"
+      },
+      "review_compare": {
+        "url": "https://github.com/rust-lang/cargo/compare/1861bcf4b3c6984593cb1405398abe7bb6b96efa...98397f89d81075bb69c181113d8dfd9ff1279b6c",
+        "base": "1861bcf4b3c6984593cb1405398abe7bb6b96efa",
+        "head": "98397f89d81075bb69c181113d8dfd9ff1279b6c",
+        "merge_base": "f3865b2a4d1acc5276f6b3c67d0e057f4dab3928",
+        "status": "diverged",
+        "ahead_by": 3,
+        "behind_by": 862,
+        "file_count": 3,
+        "listed_files": 3,
+        "possibly_truncated": false,
+        "areas": {
+          "src": 2,
+          "tests": 1
+        },
+        "listed_shared_with_official": 3,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "astral-sh/ruff",
+      "number": 29275,
+      "pr_url": "https://github.com/astral-sh/ruff/pull/29275",
+      "official": {
+        "base": "874539b0b411239b07743a6bac2092e283227f02",
+        "merge_base": "874539b0b411239b07743a6bac2092e283227f02",
+        "head": "4324a0612a5fe6d123be59da93ccdc312b1b43ef",
+        "file_count": 8,
+        "areas": {
+          "crates": 8
+        },
+        "url": "https://github.com/astral-sh/ruff/compare/874539b0b411239b07743a6bac2092e283227f02...4324a0612a5fe6d123be59da93ccdc312b1b43ef"
+      },
+      "pr": {
+        "created_at": "2026-10-10T05:03:38Z",
+        "closed_at": "2026-10-10T15:26:26Z",
+        "merged_at": null,
+        "merged": false,
+        "base_name": "main",
+        "observed_base": "874539b0b411239b07743a6bac2092e283227f02",
+        "observed_head": "4324a0612a5fe6d123be59da93ccdc312b1b43ef",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/astral-sh/ruff/compare/874539b0b411239b07743a6bac2092e283227f02...4324a0612a5fe6d123be59da93ccdc312b1b43ef",
+        "base": "874539b0b411239b07743a6bac2092e283227f02",
+        "head": "4324a0612a5fe6d123be59da93ccdc312b1b43ef",
+        "merge_base": "874539b0b411239b07743a6bac2092e283227f02",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 8,
+        "listed_files": 8,
+        "possibly_truncated": false,
+        "areas": {
+          "crates": 8
+        },
+        "listed_shared_with_official": 8,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-10T13:30:21Z",
+        "url": "https://github.com/astral-sh/ruff/pull/29275#pullrequestreview-5479103085",
+        "commit": "4324a0612a5fe6d123be59da93ccdc312b1b43ef",
+        "state": "COMMENTED"
+      },
+      "review_compare": {
+        "url": "https://github.com/astral-sh/ruff/compare/874539b0b411239b07743a6bac2092e283227f02...4324a0612a5fe6d123be59da93ccdc312b1b43ef",
+        "base": "874539b0b411239b07743a6bac2092e283227f02",
+        "head": "4324a0612a5fe6d123be59da93ccdc312b1b43ef",
+        "merge_base": "874539b0b411239b07743a6bac2092e283227f02",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 8,
+        "listed_files": 8,
+        "possibly_truncated": false,
+        "areas": {
+          "crates": 8
+        },
+        "listed_shared_with_official": 8,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "current_target_compare": {
+        "url": "https://github.com/astral-sh/ruff/compare/1bc40e755464d5e39792f956cbdb7e1f42545281...4324a0612a5fe6d123be59da93ccdc312b1b43ef",
+        "base": "1bc40e755464d5e39792f956cbdb7e1f42545281",
+        "head": "4324a0612a5fe6d123be59da93ccdc312b1b43ef",
+        "merge_base": "874539b0b411239b07743a6bac2092e283227f02",
+        "status": "diverged",
+        "ahead_by": 1,
+        "behind_by": 1696,
+        "file_count": 8,
+        "listed_files": 8,
+        "possibly_truncated": false,
+        "areas": {
+          "crates": 8
+        },
+        "target_committed_at": "2026-12-26T18:57:10Z",
+        "target_commit_url": "https://github.com/astral-sh/ruff/commit/1bc40e755464d5e39792f956cbdb7e1f42545281",
+        "target_url": "https://github.com/astral-sh/ruff/tree/main",
+        "listed_shared_with_official": 8,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "astral-sh/ruff",
+      "number": 29146,
+      "pr_url": "https://github.com/astral-sh/ruff/pull/29146",
+      "official": {
+        "base": "1ae6552a9432d759218db172c22a007eddfcb40b",
+        "merge_base": "1ae6552a9432d759218db172c22a007eddfcb40b",
+        "head": "01cc9f526a3e6e29ec2f63572c6ddeed84349535",
+        "file_count": 2,
+        "areas": {
+          "crates": 2
+        },
+        "url": "https://github.com/astral-sh/ruff/compare/1ae6552a9432d759218db172c22a007eddfcb40b...01cc9f526a3e6e29ec2f63572c6ddeed84349535"
+      },
+      "pr": {
+        "created_at": "2026-10-06T20:03:45Z",
+        "closed_at": "2026-10-15T17:58:14Z",
+        "merged_at": "2026-10-15T17:58:14Z",
+        "merged": true,
+        "base_name": "main",
+        "observed_base": "1ae6552a9432d759218db172c22a007eddfcb40b",
+        "observed_head": "01cc9f526a3e6e29ec2f63572c6ddeed84349535",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/astral-sh/ruff/compare/1ae6552a9432d759218db172c22a007eddfcb40b...01cc9f526a3e6e29ec2f63572c6ddeed84349535",
+        "base": "1ae6552a9432d759218db172c22a007eddfcb40b",
+        "head": "01cc9f526a3e6e29ec2f63572c6ddeed84349535",
+        "merge_base": "1ae6552a9432d759218db172c22a007eddfcb40b",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 2,
+        "listed_files": 2,
+        "possibly_truncated": false,
+        "areas": {
+          "crates": 2
+        },
+        "listed_shared_with_official": 2,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-15T17:56:50Z",
+        "url": "https://github.com/astral-sh/ruff/pull/29146#pullrequestreview-5537644332",
+        "commit": "01cc9f526a3e6e29ec2f63572c6ddeed84349535",
+        "state": "APPROVED"
+      },
+      "review_compare": {
+        "url": "https://github.com/astral-sh/ruff/compare/1ae6552a9432d759218db172c22a007eddfcb40b...01cc9f526a3e6e29ec2f63572c6ddeed84349535",
+        "base": "1ae6552a9432d759218db172c22a007eddfcb40b",
+        "head": "01cc9f526a3e6e29ec2f63572c6ddeed84349535",
+        "merge_base": "1ae6552a9432d759218db172c22a007eddfcb40b",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 2,
+        "listed_files": 2,
+        "possibly_truncated": false,
+        "areas": {
+          "crates": 2
+        },
+        "listed_shared_with_official": 2,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "ratatui/ratatui",
+      "number": 2808,
+      "pr_url": "https://github.com/ratatui/ratatui/pull/2808",
+      "official": {
+        "base": "3b5c1976bf96eb1fb698c85317ee83b3a1550d88",
+        "merge_base": "3b5c1976bf96eb1fb698c85317ee83b3a1550d88",
+        "head": "8dd8c9d7ebc1d90d5702cacff31b0e0ce821e105",
+        "file_count": 2,
+        "areas": {
+          ".github": 1,
+          "ratatui-macros": 1
+        },
+        "url": "https://github.com/ratatui/ratatui/compare/3b5c1976bf96eb1fb698c85317ee83b3a1550d88...8dd8c9d7ebc1d90d5702cacff31b0e0ce821e105"
+      },
+      "pr": {
+        "created_at": "2026-10-05T15:43:07Z",
+        "closed_at": "2026-10-10T00:59:14Z",
+        "merged_at": "2026-10-10T00:59:14Z",
+        "merged": true,
+        "base_name": "main",
+        "observed_base": "3b5c1976bf96eb1fb698c85317ee83b3a1550d88",
+        "observed_head": "8dd8c9d7ebc1d90d5702cacff31b0e0ce821e105",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/ratatui/ratatui/compare/3b5c1976bf96eb1fb698c85317ee83b3a1550d88...8dd8c9d7ebc1d90d5702cacff31b0e0ce821e105",
+        "base": "3b5c1976bf96eb1fb698c85317ee83b3a1550d88",
+        "head": "8dd8c9d7ebc1d90d5702cacff31b0e0ce821e105",
+        "merge_base": "3b5c1976bf96eb1fb698c85317ee83b3a1550d88",
+        "status": "ahead",
+        "ahead_by": 4,
+        "behind_by": 0,
+        "file_count": 2,
+        "listed_files": 2,
+        "possibly_truncated": false,
+        "areas": {
+          ".github": 1,
+          "ratatui-macros": 1
+        },
+        "listed_shared_with_official": 2,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-10T00:48:38Z",
+        "url": "https://github.com/ratatui/ratatui/pull/2808#pullrequestreview-5476697944",
+        "commit": "8dd8c9d7ebc1d90d5702cacff31b0e0ce821e105",
+        "state": "APPROVED"
+      },
+      "review_compare": {
+        "url": "https://github.com/ratatui/ratatui/compare/3b5c1976bf96eb1fb698c85317ee83b3a1550d88...8dd8c9d7ebc1d90d5702cacff31b0e0ce821e105",
+        "base": "3b5c1976bf96eb1fb698c85317ee83b3a1550d88",
+        "head": "8dd8c9d7ebc1d90d5702cacff31b0e0ce821e105",
+        "merge_base": "3b5c1976bf96eb1fb698c85317ee83b3a1550d88",
+        "status": "ahead",
+        "ahead_by": 4,
+        "behind_by": 0,
+        "file_count": 2,
+        "listed_files": 2,
+        "possibly_truncated": false,
+        "areas": {
+          ".github": 1,
+          "ratatui-macros": 1
+        },
+        "listed_shared_with_official": 2,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "ratatui/ratatui",
+      "number": 2824,
+      "pr_url": "https://github.com/ratatui/ratatui/pull/2824",
+      "official": {
+        "base": "bd1ac6091aa1ea8d4e7b603c347ac8a3b57ff31c",
+        "merge_base": "d1ef782b48ddf0cb825c111d4d8b9adef572c0e1",
+        "head": "467c42baf8c5350235b61e1b84c6caec8fd8f35f",
+        "file_count": 1,
+        "areas": {
+          "ratatui-widgets": 1
+        },
+        "url": "https://github.com/ratatui/ratatui/compare/bd1ac6091aa1ea8d4e7b603c347ac8a3b57ff31c...467c42baf8c5350235b61e1b84c6caec8fd8f35f"
+      },
+      "pr": {
+        "created_at": "2026-10-09T23:46:17Z",
+        "closed_at": "2026-11-22T16:02:21Z",
+        "merged_at": "2026-11-22T16:02:21Z",
+        "merged": true,
+        "base_name": "main",
+        "observed_base": "bd1ac6091aa1ea8d4e7b603c347ac8a3b57ff31c",
+        "observed_head": "467c42baf8c5350235b61e1b84c6caec8fd8f35f",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/ratatui/ratatui/compare/bd1ac6091aa1ea8d4e7b603c347ac8a3b57ff31c...467c42baf8c5350235b61e1b84c6caec8fd8f35f",
+        "base": "bd1ac6091aa1ea8d4e7b603c347ac8a3b57ff31c",
+        "head": "467c42baf8c5350235b61e1b84c6caec8fd8f35f",
+        "merge_base": "d1ef782b48ddf0cb825c111d4d8b9adef572c0e1",
+        "status": "diverged",
+        "ahead_by": 2,
+        "behind_by": 106,
+        "file_count": 1,
+        "listed_files": 1,
+        "possibly_truncated": false,
+        "areas": {
+          "ratatui-widgets": 1
+        },
+        "listed_shared_with_official": 1,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-10T00:13:11Z",
+        "url": "https://github.com/ratatui/ratatui/pull/2824#pullrequestreview-5476531141",
+        "commit": "a8ffdcd322d5b70328b6182b882eb535085e81ea",
+        "state": "COMMENTED"
+      },
+      "review_compare": {
+        "url": "https://github.com/ratatui/ratatui/compare/bd1ac6091aa1ea8d4e7b603c347ac8a3b57ff31c...a8ffdcd322d5b70328b6182b882eb535085e81ea",
+        "base": "bd1ac6091aa1ea8d4e7b603c347ac8a3b57ff31c",
+        "head": "a8ffdcd322d5b70328b6182b882eb535085e81ea",
+        "merge_base": "91dc40fae41d802a9683f799eae81ac4f43df313",
+        "status": "diverged",
+        "ahead_by": 1,
+        "behind_by": 119,
+        "file_count": 1,
+        "listed_files": 1,
+        "possibly_truncated": false,
+        "areas": {
+          "ratatui-widgets": 1
+        },
+        "listed_shared_with_official": 1,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "cberner/redb",
+      "number": 1522,
+      "pr_url": "https://github.com/cberner/redb/pull/1522",
+      "official": {
+        "base": "faae67692abc3ff65b3e02db9322baf35d553c60",
+        "merge_base": "faae67692abc3ff65b3e02db9322baf35d553c60",
+        "head": "3c3d05c0508784432ee32af203f70b269e77fee7",
+        "file_count": 3,
+        "areas": {
+          "(root)": 1,
+          "src": 2
+        },
+        "url": "https://github.com/cberner/redb/compare/faae67692abc3ff65b3e02db9322baf35d553c60...3c3d05c0508784432ee32af203f70b269e77fee7"
+      },
+      "pr": {
+        "created_at": "2026-10-03T22:22:34Z",
+        "closed_at": "2026-10-03T22:54:16Z",
+        "merged_at": "2026-10-03T22:54:16Z",
+        "merged": true,
+        "base_name": "master",
+        "observed_base": "faae67692abc3ff65b3e02db9322baf35d553c60",
+        "observed_head": "3c3d05c0508784432ee32af203f70b269e77fee7",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/cberner/redb/compare/faae67692abc3ff65b3e02db9322baf35d553c60...3c3d05c0508784432ee32af203f70b269e77fee7",
+        "base": "faae67692abc3ff65b3e02db9322baf35d553c60",
+        "head": "3c3d05c0508784432ee32af203f70b269e77fee7",
+        "merge_base": "faae67692abc3ff65b3e02db9322baf35d553c60",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 3,
+        "listed_files": 3,
+        "possibly_truncated": false,
+        "areas": {
+          "(root)": 1,
+          "src": 2
+        },
+        "listed_shared_with_official": 3,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": null,
+      "review_compare": {
+        "unavailable": "no complete first human review with commit"
+      }
+    },
+    {
+      "repo": "cberner/redb",
+      "number": 1528,
+      "pr_url": "https://github.com/cberner/redb/pull/1528",
+      "official": {
+        "base": "9ac19280d3544b8e029dadcf47d80401ae987d25",
+        "merge_base": "9ac19280d3544b8e029dadcf47d80401ae987d25",
+        "head": "8a7cfcfcfdcc8a1e1ff6ebf87fd68c564fbb1139",
+        "file_count": 5,
+        "areas": {
+          "(root)": 1,
+          "docs": 1,
+          "src": 3
+        },
+        "url": "https://github.com/cberner/redb/compare/9ac19280d3544b8e029dadcf47d80401ae987d25...8a7cfcfcfdcc8a1e1ff6ebf87fd68c564fbb1139"
+      },
+      "pr": {
+        "created_at": "2026-10-14T03:04:30Z",
+        "closed_at": "2026-10-17T23:03:38Z",
+        "merged_at": "2026-10-17T23:03:38Z",
+        "merged": true,
+        "base_name": "master",
+        "observed_base": "9ac19280d3544b8e029dadcf47d80401ae987d25",
+        "observed_head": "8a7cfcfcfdcc8a1e1ff6ebf87fd68c564fbb1139",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/cberner/redb/compare/9ac19280d3544b8e029dadcf47d80401ae987d25...8a7cfcfcfdcc8a1e1ff6ebf87fd68c564fbb1139",
+        "base": "9ac19280d3544b8e029dadcf47d80401ae987d25",
+        "head": "8a7cfcfcfdcc8a1e1ff6ebf87fd68c564fbb1139",
+        "merge_base": "9ac19280d3544b8e029dadcf47d80401ae987d25",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 5,
+        "listed_files": 5,
+        "possibly_truncated": false,
+        "areas": {
+          "(root)": 1,
+          "docs": 1,
+          "src": 3
+        },
+        "listed_shared_with_official": 5,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": null,
+      "review_compare": {
+        "unavailable": "no complete first human review with commit"
+      }
+    },
+    {
+      "repo": "embassy-rs/embassy",
+      "number": 7223,
+      "pr_url": "https://github.com/embassy-rs/embassy/pull/7223",
+      "official": {
+        "base": "d6825485e038f4553417c0950c15f459765d4973",
+        "merge_base": "d6825485e038f4553417c0950c15f459765d4973",
+        "head": "d24a651e2fa319aa69d393e73f6593bea5af2b6f",
+        "file_count": 5,
+        "areas": {
+          "embassy-usb": 2,
+          "examples": 3
+        },
+        "url": "https://github.com/embassy-rs/embassy/compare/d6825485e038f4553417c0950c15f459765d4973...d24a651e2fa319aa69d393e73f6593bea5af2b6f"
+      },
+      "pr": {
+        "created_at": "2026-10-10T01:07:46Z",
+        "closed_at": "2026-10-10T14:45:42Z",
+        "merged_at": "2026-10-10T14:45:42Z",
+        "merged": true,
+        "base_name": "main",
+        "observed_base": "d6825485e038f4553417c0950c15f459765d4973",
+        "observed_head": "d24a651e2fa319aa69d393e73f6593bea5af2b6f",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/embassy-rs/embassy/compare/d6825485e038f4553417c0950c15f459765d4973...d24a651e2fa319aa69d393e73f6593bea5af2b6f",
+        "base": "d6825485e038f4553417c0950c15f459765d4973",
+        "head": "d24a651e2fa319aa69d393e73f6593bea5af2b6f",
+        "merge_base": "d6825485e038f4553417c0950c15f459765d4973",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 5,
+        "listed_files": 5,
+        "possibly_truncated": false,
+        "areas": {
+          "embassy-usb": 2,
+          "examples": 3
+        },
+        "listed_shared_with_official": 5,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-10T14:07:31Z",
+        "url": "https://github.com/embassy-rs/embassy/pull/7223#pullrequestreview-5479225606",
+        "commit": "d24a651e2fa319aa69d393e73f6593bea5af2b6f",
+        "state": "APPROVED"
+      },
+      "review_compare": {
+        "url": "https://github.com/embassy-rs/embassy/compare/d6825485e038f4553417c0950c15f459765d4973...d24a651e2fa319aa69d393e73f6593bea5af2b6f",
+        "base": "d6825485e038f4553417c0950c15f459765d4973",
+        "head": "d24a651e2fa319aa69d393e73f6593bea5af2b6f",
+        "merge_base": "d6825485e038f4553417c0950c15f459765d4973",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 5,
+        "listed_files": 5,
+        "possibly_truncated": false,
+        "areas": {
+          "embassy-usb": 2,
+          "examples": 3
+        },
+        "listed_shared_with_official": 5,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "embassy-rs/embassy",
+      "number": 7248,
+      "pr_url": "https://github.com/embassy-rs/embassy/pull/7248",
+      "official": {
+        "base": "2863392978810ec86aa6a59f890b2389a77203fa",
+        "merge_base": "2863392978810ec86aa6a59f890b2389a77203fa",
+        "head": "6a0f843cd625fccb3f887d3dfb78dd8be0d2770a",
+        "file_count": 1668,
+        "areas": {
+          "(root)": 6,
+          ".github": 2,
+          ".helix": 1,
+          "cyw43": 15,
+          "cyw43-pio": 3,
+          "docs": 11,
+          "embassy-ambiq": 1,
+          "embassy-boot": 26,
+          "embassy-boot-nrf": 1,
+          "embassy-boot-rp": 1,
+          "embassy-boot-stm32": 2,
+          "embassy-crypto": 9,
+          "embassy-crypto-rustcrypto": 2,
+          "embassy-crypto-stub": 9,
+          "embassy-crypto-test": 3,
+          "embassy-embedded-hal": 5,
+          "embassy-executor": 18,
+          "embassy-executor-macros": 6,
+          "embassy-executor-timer-queue": 2,
+          "embassy-hal-internal": 6,
+          "embassy-imxrt": 8,
+          "embassy-mcxa": 78,
+          "embassy-microchip": 5,
+          "embassy-mspm0": 14,
+          "embassy-net": 7,
+          "embassy-net-adin1110": 6,
+          "embassy-net-driver-channel": 3,
+          "embassy-net-enc28j60": 2,
+          "embassy-net-esp-hosted": 10,
+          "embassy-net-nrf91": 4,
+          "embassy-net-ppp": 2,
+          "embassy-net-tuntap": 2,
+          "embassy-net-wiznet": 3,
+          "embassy-nrf": 44,
+          "embassy-nxp": 10,
+          "embassy-rp": 45,
+          "embassy-stm32": 183,
+          "embassy-stm32-neochrom": 1,
+          "embassy-stm32-wpan": 35,
+          "embassy-sync": 10,
+          "embassy-time": 5,
+          "embassy-time-driver": 4,
+          "embassy-usb": 91,
+          "embassy-usb-dfu": 6,
+          "embassy-usb-driver": 5,
+          "embassy-usb-logger": 2,
+          "embassy-usb-synopsys-otg": 6,
+          "examples": 842,
+          "tests": 106
+        },
+        "url": "https://github.com/embassy-rs/embassy/compare/2863392978810ec86aa6a59f890b2389a77203fa...6a0f843cd625fccb3f887d3dfb78dd8be0d2770a"
+      },
+      "pr": {
+        "created_at": "2026-10-12T22:35:27Z",
+        "closed_at": "2026-11-26T17:40:05Z",
+        "merged_at": null,
+        "merged": false,
+        "base_name": "main",
+        "observed_base": "2863392978810ec86aa6a59f890b2389a77203fa",
+        "observed_head": "6a0f843cd625fccb3f887d3dfb78dd8be0d2770a",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/embassy-rs/embassy/compare/2863392978810ec86aa6a59f890b2389a77203fa...6a0f843cd625fccb3f887d3dfb78dd8be0d2770a",
+        "base": "2863392978810ec86aa6a59f890b2389a77203fa",
+        "head": "6a0f843cd625fccb3f887d3dfb78dd8be0d2770a",
+        "merge_base": "2863392978810ec86aa6a59f890b2389a77203fa",
+        "status": "ahead",
+        "ahead_by": 1088,
+        "behind_by": 0,
+        "file_count": null,
+        "listed_files": 300,
+        "possibly_truncated": true,
+        "areas": {
+          "(root)": 4,
+          ".github": 2,
+          ".helix": 1,
+          "cyw43": 15,
+          "cyw43-pio": 3,
+          "docs": 11,
+          "embassy-ambiq": 1,
+          "embassy-boot": 26,
+          "embassy-boot-nrf": 1,
+          "embassy-boot-rp": 1,
+          "embassy-boot-stm32": 2,
+          "embassy-crypto": 9,
+          "embassy-crypto-rustcrypto": 2,
+          "embassy-crypto-stub": 9,
+          "embassy-crypto-test": 3,
+          "embassy-embedded-hal": 5,
+          "embassy-executor": 18,
+          "embassy-executor-macros": 6,
+          "embassy-executor-timer-queue": 2,
+          "embassy-hal-internal": 6,
+          "embassy-imxrt": 8,
+          "embassy-mcxa": 78,
+          "embassy-microchip": 5,
+          "embassy-mspm0": 14,
+          "embassy-net": 7,
+          "embassy-net-adin1110": 6,
+          "embassy-net-driver-channel": 3,
+          "embassy-net-enc28j60": 2,
+          "embassy-net-esp-hosted": 10,
+          "embassy-net-nrf91": 4,
+          "embassy-net-ppp": 2,
+          "embassy-net-tuntap": 2,
+          "embassy-net-wiznet": 3,
+          "embassy-nrf": 29
+        },
+        "listed_shared_with_official": 300,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": null
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-13T14:55:34Z",
+        "url": "https://github.com/embassy-rs/embassy/pull/7248#pullrequestreview-5505485559",
+        "commit": "7d565ac67545f4533268dc629f99c56045a7a905",
+        "state": "COMMENTED"
+      },
+      "review_compare": {
+        "url": "https://github.com/embassy-rs/embassy/compare/2863392978810ec86aa6a59f890b2389a77203fa...7d565ac67545f4533268dc629f99c56045a7a905",
+        "base": "2863392978810ec86aa6a59f890b2389a77203fa",
+        "head": "7d565ac67545f4533268dc629f99c56045a7a905",
+        "merge_base": "d2207f836d6dccfc09bb6f82c3e4c5945d5183a6",
+        "status": "diverged",
+        "ahead_by": 1,
+        "behind_by": 438,
+        "file_count": 1,
+        "listed_files": 1,
+        "possibly_truncated": false,
+        "areas": {
+          "embassy-mcxa": 1
+        },
+        "listed_shared_with_official": 1,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 1667
+      },
+      "current_target_compare": {
+        "url": "https://github.com/embassy-rs/embassy/compare/81c866f661da0733c8bd2dcdc169420f9256dc60...6a0f843cd625fccb3f887d3dfb78dd8be0d2770a",
+        "base": "81c866f661da0733c8bd2dcdc169420f9256dc60",
+        "head": "6a0f843cd625fccb3f887d3dfb78dd8be0d2770a",
+        "merge_base": "2436d8e028692f2addb372bee693e3aa76207fb5",
+        "status": "diverged",
+        "ahead_by": 3,
+        "behind_by": 633,
+        "file_count": 1,
+        "listed_files": 1,
+        "possibly_truncated": false,
+        "areas": {
+          "embassy-mcxa": 1
+        },
+        "target_committed_at": "2026-12-26T22:34:58Z",
+        "target_commit_url": "https://github.com/embassy-rs/embassy/commit/81c866f661da0733c8bd2dcdc169420f9256dc60",
+        "target_url": "https://github.com/embassy-rs/embassy/tree/main",
+        "listed_shared_with_official": 1,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 1667
+      }
+    },
+    {
+      "repo": "apache/arrow-rs",
+      "number": 11315,
+      "pr_url": "https://github.com/apache/arrow-rs/pull/11315",
+      "official": {
+        "base": "007894ef0db0eb3b4dc3226d7b490b1104352231",
+        "merge_base": "007894ef0db0eb3b4dc3226d7b490b1104352231",
+        "head": "9c69874623492525af803f2e3d71191ac5bf28e4",
+        "file_count": 1,
+        "areas": {
+          "arrow-buffer": 1
+        },
+        "url": "https://github.com/apache/arrow-rs/compare/007894ef0db0eb3b4dc3226d7b490b1104352231...9c69874623492525af803f2e3d71191ac5bf28e4"
+      },
+      "pr": {
+        "created_at": "2026-10-01T07:09:33Z",
+        "closed_at": "2026-10-06T03:58:19Z",
+        "merged_at": "2026-10-06T03:58:18Z",
+        "merged": true,
+        "base_name": "main",
+        "observed_base": "007894ef0db0eb3b4dc3226d7b490b1104352231",
+        "observed_head": "9c69874623492525af803f2e3d71191ac5bf28e4",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/apache/arrow-rs/compare/007894ef0db0eb3b4dc3226d7b490b1104352231...9c69874623492525af803f2e3d71191ac5bf28e4",
+        "base": "007894ef0db0eb3b4dc3226d7b490b1104352231",
+        "head": "9c69874623492525af803f2e3d71191ac5bf28e4",
+        "merge_base": "007894ef0db0eb3b4dc3226d7b490b1104352231",
+        "status": "ahead",
+        "ahead_by": 3,
+        "behind_by": 0,
+        "file_count": 1,
+        "listed_files": 1,
+        "possibly_truncated": false,
+        "areas": {
+          "arrow-buffer": 1
+        },
+        "listed_shared_with_official": 1,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-04T07:09:54Z",
+        "url": "https://github.com/apache/arrow-rs/pull/11315#pullrequestreview-5404741318",
+        "commit": "c49cb0910531d1eec064217aceeb302861932c19",
+        "state": "COMMENTED"
+      },
+      "review_compare": {
+        "url": "https://github.com/apache/arrow-rs/compare/007894ef0db0eb3b4dc3226d7b490b1104352231...c49cb0910531d1eec064217aceeb302861932c19",
+        "base": "007894ef0db0eb3b4dc3226d7b490b1104352231",
+        "head": "c49cb0910531d1eec064217aceeb302861932c19",
+        "merge_base": "007894ef0db0eb3b4dc3226d7b490b1104352231",
+        "status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "file_count": 1,
+        "listed_files": 1,
+        "possibly_truncated": false,
+        "areas": {
+          "arrow-buffer": 1
+        },
+        "listed_shared_with_official": 1,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      }
+    },
+    {
+      "repo": "apache/arrow-rs",
+      "number": 11334,
+      "pr_url": "https://github.com/apache/arrow-rs/pull/11334",
+      "official": {
+        "base": "c07655f8e986834f2aebf9de46ba1c02ac58d32a",
+        "merge_base": "c07655f8e986834f2aebf9de46ba1c02ac58d32a",
+        "head": "766206b2b124787a3e47ae43e9d5d434830d1fa9",
+        "file_count": 4,
+        "areas": {
+          "parquet": 4
+        },
+        "url": "https://github.com/apache/arrow-rs/compare/c07655f8e986834f2aebf9de46ba1c02ac58d32a...766206b2b124787a3e47ae43e9d5d434830d1fa9"
+      },
+      "pr": {
+        "created_at": "2026-10-02T06:54:32Z",
+        "closed_at": "2026-10-09T19:57:52Z",
+        "merged_at": "2026-10-09T19:57:52Z",
+        "merged": true,
+        "base_name": "main",
+        "observed_base": "c07655f8e986834f2aebf9de46ba1c02ac58d32a",
+        "observed_head": "766206b2b124787a3e47ae43e9d5d434830d1fa9",
+        "review_pages_complete": true,
+        "author_known": true
+      },
+      "official_compare": {
+        "url": "https://github.com/apache/arrow-rs/compare/c07655f8e986834f2aebf9de46ba1c02ac58d32a...766206b2b124787a3e47ae43e9d5d434830d1fa9",
+        "base": "c07655f8e986834f2aebf9de46ba1c02ac58d32a",
+        "head": "766206b2b124787a3e47ae43e9d5d434830d1fa9",
+        "merge_base": "c07655f8e986834f2aebf9de46ba1c02ac58d32a",
+        "status": "ahead",
+        "ahead_by": 4,
+        "behind_by": 0,
+        "file_count": 4,
+        "listed_files": 4,
+        "possibly_truncated": false,
+        "areas": {
+          "parquet": 4
+        },
+        "listed_shared_with_official": 4,
+        "listed_outside_official": 0,
+        "official_not_in_comparison": 0
+      },
+      "first_human_review": {
+        "submitted_at": "2026-10-09T18:15:54Z",
+        "url": "https://github.com/apache/arrow-rs/pull/11334#pullrequestreview-5473775457",
+        "commit": "da1a9299191a19721377f217344bbb0a129f9311",
+        "state": "APPROVED"
+      },
+      "review_compare": {
+        "url": "https://github.com/apache/arrow-rs/compare/c07655f8e986834f2aebf9de46ba1c02ac58d32a...da1a9299191a19721377f217344bbb0a129f9311",
+        "base": "c07655f8e986834f2aebf9de46ba1c02ac58d32a",
+        "head": "da1a9299191a19721377f217344bbb0a129f9311",
+        "merge_base": "92be67a7f8cce3ee87f4234def067bb067cfd9a1",
+        "status": "diverged",
+        "ahead_by": 6,
+        "behind_by": 10,
+        "file_count": 8,
+        "listed_files": 8,
+        "possibly_truncated": false,
+        "areas": {
+          "parquet": 8
+        },
+        "listed_shared_with_official": 3,
+        "listed_outside_official": 5,
+        "official_not_in_comparison": 1
+      }
+    }
+  ],
+  "size_closed_proxy": {
+    "population": "2026 systematic sample, not all PRs",
+    "p90_lines": 620,
+    "groups": {
+      "at_or_above_p90": {
+        "total": 22,
+        "closed_unmerged": 9,
+        "closed_unmerged_urls": [
+          "https://github.com/apache/datafusion/pull/25959",
+          "https://github.com/apache/datafusion/pull/26020",
+          "https://github.com/apache/datafusion/pull/26098",
+          "https://github.com/apache/datafusion/pull/26112",
+          "https://github.com/rust-lang/cargo/pull/17567",
+          "https://github.com/astral-sh/ruff/pull/29121",
+          "https://github.com/astral-sh/ruff/pull/29247",
+          "https://github.com/embassy-rs/embassy/pull/7248",
+          "https://github.com/apache/arrow-rs/pull/11473"
+        ]
+      },
+      "below_p90": {
+        "total": 194,
+        "closed_unmerged": 22,
+        "closed_unmerged_urls": [
+          "https://github.com/tokio-rs/tokio/pull/8581",
+          "https://github.com/tokio-rs/tokio/pull/8612",
+          "https://github.com/tokio-rs/tokio/pull/8647",
+          "https://github.com/apache/datafusion/pull/26059",
+          "https://github.com/apache/datafusion/pull/26208",
+          "https://github.com/apache/datafusion/pull/26255",
+          "https://github.com/rust-lang/cargo/pull/17561",
+          "https://github.com/rust-lang/cargo/pull/17570",
+          "https://github.com/rust-lang/cargo/pull/17588",
+          "https://github.com/astral-sh/ruff/pull/29210",
+          "https://github.com/astral-sh/ruff/pull/29262",
+          "https://github.com/astral-sh/ruff/pull/29275",
+          "https://github.com/astral-sh/ruff/pull/29285",
+          "https://github.com/astral-sh/ruff/pull/29358",
+          "https://github.com/astral-sh/ruff/pull/29399",
+          "https://github.com/cberner/redb/pull/1526",
+          "https://github.com/embassy-rs/embassy/pull/7244",
+          "https://github.com/embassy-rs/embassy/pull/7255",
+          "https://github.com/apache/arrow-rs/pull/11368",
+          "https://github.com/apache/arrow-rs/pull/11423",
+          "https://github.com/apache/arrow-rs/pull/11488",
+          "https://github.com/apache/arrow-rs/pull/11521"
+        ]
+      }
+    }
+  }
+}
