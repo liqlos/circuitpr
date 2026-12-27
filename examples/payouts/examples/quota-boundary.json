@@ -1,0 +1,5 @@
+[
+  {"node":"limits::allows","inputs":{"requested":{"u32":0},"remaining":{"u32":1}},"outputs":{"result":{"bool":true}}},
+  {"node":"limits::allows","inputs":{"requested":{"u32":1},"remaining":{"u32":1}},"outputs":{"result":{"bool":false}}},
+  {"node":"limits::allows","inputs":{"requested":{"u32":2},"remaining":{"u32":1}},"outputs":{"result":{"bool":false}}}
+]

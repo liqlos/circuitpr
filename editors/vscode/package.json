@@ -1,0 +1,19 @@
+{
+  "name": "circuitpr",
+  "displayName": "CircuitPR",
+  "publisher": "circuitpr",
+  "version": "0.1.0",
+  "description": "Navigate between Rust and CircuitPR diagrams",
+  "engines": {"vscode": "^1.85.0"},
+  "categories": ["Visualization"],
+  "main": "./extension.js",
+  "activationEvents": ["onCommand:circuitpr.show", "onUri"],
+  "contributes": {
+    "commands": [{"command": "circuitpr.show", "title": "CircuitPR: Показать на схеме"}],
+    "menus": {"editor/context": [{"command": "circuitpr.show", "when": "editorLangId == rust && resourceScheme == file", "group": "navigation"}]},
+    "configuration": {"title": "CircuitPR", "properties": {
+      "circuitpr.binary": {"type": "string", "default": "circuit", "description": "Path to the CircuitPR executable."}
+    }}
+  },
+  "scripts": {"test": "node --test test.js", "package": "node package.js"}
+}

@@ -1,0 +1,19 @@
+[package]
+name = "circuit-globs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+anyhow.workspace = true
+globset = "0.4"
+ignore = "0.4"
+regex-automata = { version = "0.4", features = ["dfa-build", "dfa-search", "syntax"] }
+circuit-model.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[dependencies.regex]
+version = "1"

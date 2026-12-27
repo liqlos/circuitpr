@@ -1,0 +1,38 @@
+{
+  "format": 6,
+  "entry": "sum_pairs",
+  "nodes": [
+    {
+      "id": "sum_pairs",
+      "kind": "reduction",
+      "inputs": [{"id": "xs", "type": "slice<u32>"}],
+      "outputs": [{"id": "sum", "type": "u32"}],
+      "implementation": {"mode": "bound", "symbol": "sum_pairs", "file": "src/lib.rs"},
+      "behavior": {
+        "input_bits": 32,
+        "accumulator_bits": 32,
+        "inner_bits": 32,
+        "chunk": 2,
+        "mask": 15,
+        "addition": "wrapping",
+        "tail": true
+      }
+    },
+    {
+      "id": "sum_scalar",
+      "kind": "reduction",
+      "inputs": [{"id": "xs", "type": "slice<u32>"}],
+      "outputs": [{"id": "sum", "type": "u32"}],
+      "implementation": {"mode": "bound", "symbol": "sum_scalar", "file": "src/lib.rs"},
+      "behavior": {
+        "input_bits": 32,
+        "accumulator_bits": 32,
+        "inner_bits": 32,
+        "chunk": 1,
+        "mask": 15,
+        "addition": "wrapping",
+        "tail": true
+      }
+    }
+  ]
+}

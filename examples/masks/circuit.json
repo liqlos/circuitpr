@@ -1,0 +1,11 @@
+{
+  "format": 6,
+  "entry": "ignore",
+  "nodes": [{
+    "id": "ignore",
+    "label": "Фильтр файлов",
+    "kind": "glob",
+    "implementation": {"mode":"bound","symbol":"ignore","file":".gitignore"},
+    "behavior": {"source":"target/\n*.cache\n!important.cache\n","parents":true}
+  }]
+}

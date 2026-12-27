@@ -1,0 +1,9 @@
+{
+  "initial": "pending",
+  "states": ["pending", "sent", "done"],
+  "edges": [
+    {"from": "pending", "to": "sent", "event": "send:key=stable"},
+    {"from": "sent", "to": "done", "event": "ack"}
+  ],
+  "terminal": ["done"]
+}

@@ -1,0 +1,14 @@
+[package]
+name = "circuit-prove"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+circuit-model.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+stacker = "0.1.25"
+
+[dev-dependencies]
+circuit-execute = { path = "../execute" }

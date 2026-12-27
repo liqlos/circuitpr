@@ -1,0 +1,5 @@
+[
+  {"node":"fees::quote","inputs":{"amount":{"u32":4999999}},"outputs":{"fee":{"u32":15000}}},
+  {"node":"fees::quote","inputs":{"amount":{"u32":5000000}},"outputs":{"fee":{"u32":15000}}},
+  {"node":"fees::quote","inputs":{"amount":{"u32":5000001}},"outputs":{"fee":{"u32":10000}}}
+]

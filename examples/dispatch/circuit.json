@@ -1,0 +1,27 @@
+{
+  "format": 6,
+  "entry": "dispatch",
+  "nodes": [
+    {
+      "id": "dispatch",
+      "kind": "protocol",
+      "implementation": {
+        "mode": "bound",
+        "file": "src/lib.rs",
+        "symbol": "step"
+      },
+      "behavior": {
+        "initial": "pending",
+        "states": ["pending", "sent", "retry", "done"],
+        "edges": [
+          {"from": "pending", "event": "send:key=payment", "to": "sent"},
+          {"from": "retry", "event": "send:key=payment", "to": "sent"},
+          {"from": "sent", "event": "ack", "to": "done"},
+          {"from": "sent", "event": "timeout", "to": "retry"}
+        ],
+        "terminal": ["done"]
+      }
+    }
+  ],
+  "required": ["dispatch"]
+}

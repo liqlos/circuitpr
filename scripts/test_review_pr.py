@@ -1,0 +1,45 @@
+import unittest
+
+from unittest.mock import patch
+
+from review_pr import pr_address, sha, reviewed_commit, last_review
+
+
+class PublicPrInputTests(unittest.TestCase):
+    def test_accepts_only_github_pull_urls(self):
+        self.assertEqual(pr_address("https://github.com/cberner/redb/pull/1449"), ("cberner/redb", 1449))
+        for url in ("https://github.com.evil.invalid/a/b/pull/1",
+                    "https://user@github.com/a/b/pull/1",
+                    "https://github.com/a/../pull/1",
+                    "https://github.com/a/b/pull/1?token=x",
+                    "http://github.com/a/b/pull/1"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                pr_address(url)
+
+    @patch("review_pr.api")
+    def test_relocated_comment_keeps_its_original_revision(self, api):
+        api.return_value = dict(original_commit_id="a"*40, commit_id="b"*40,
+            pull_request_url="https://api.github.com/repos/foo/bar/pulls/7",
+            created_at="2026-01-01", path="src/lib.rs")
+        self.assertEqual(reviewed_commit("foo/bar",7,"discussion_r9")[0],"a"*40)
+        with self.assertRaises(ValueError):
+            reviewed_commit("foo/bar",8,"discussion_r9")
+
+    @patch("review_pr.api")
+    def test_latest_formal_review_before_merge_can_have_zero_delta(self, api):
+        pr = {"user":{"id":5}, "merged_at":"2026-07-05", "head":{"sha":"b"*40}}
+        def review(id, day, commit, user=2, kind="User"):
+            return {"user":{"id":user,"type":kind}, "submitted_at":f"2026-07-0{day}",
+                    "id":id,"state":"COMMENTED","commit_id":commit*40}
+        api.side_effect = [[review(i,1,"a") for i in range(100)],
+                           [review(101,2,"b"),review(102,3,"c",user=5),review(103,4,"d",kind="Bot"),review(104,6,"f")]]
+        self.assertEqual(last_review("foo/bar", 7, pr),("b"*40,"2026-07-02","pullrequestreview-101"))
+
+    def test_requires_full_git_sha_from_api(self):
+        with self.assertRaises(ValueError):
+            sha("main")
+        self.assertEqual(sha("a" * 40), "a" * 40)
+
+
+if __name__ == "__main__":
+    unittest.main()

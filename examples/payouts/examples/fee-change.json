@@ -1,0 +1,5 @@
+{
+  "changes": [
+    {"op": "set", "node": "fees::quote", "binding": "upper", "formula": "amount > 5000000"}
+  ]
+}

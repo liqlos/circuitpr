@@ -1,0 +1,344 @@
+{
+  "format": 6,
+  "entry": "run",
+  "nodes": [
+    {
+      "id": "run",
+      "kind": "pure",
+      "label": "Выплата",
+      "inputs": [
+        {
+          "id": "amount",
+          "type": "u32"
+        },
+        {
+          "id": "remaining",
+          "type": "u32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "fee",
+          "type": "u32"
+        },
+        {
+          "id": "sent",
+          "type": "u32"
+        },
+        {
+          "id": "accepted",
+          "type": "bool"
+        },
+        {
+          "id": "left",
+          "type": "u32"
+        }
+      ],
+      "bindings": [
+        {
+          "id": "quote",
+          "op": "call:fees::quote",
+          "args": [
+            "amount"
+          ]
+        },
+        {
+          "id": "fee",
+          "op": "field:0",
+          "args": [
+            "quote"
+          ]
+        },
+        {
+          "id": "net",
+          "op": "field:1",
+          "args": [
+            "quote"
+          ]
+        },
+        {
+          "id": "requested",
+          "op": "call:partner::adjust",
+          "args": [
+            "net"
+          ]
+        },
+        {
+          "id": "accepted",
+          "op": "call:limits::allows",
+          "args": [
+            "requested",
+            "remaining"
+          ]
+        },
+        {
+          "id": "sent",
+          "op": "if",
+          "args": [
+            "accepted",
+            "requested",
+            {
+              "u32": 0
+            }
+          ]
+        },
+        {
+          "id": "left",
+          "op": "sub_exact",
+          "args": [
+            "remaining",
+            "sent"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ref": "fee"
+        },
+        {
+          "ref": "sent"
+        },
+        {
+          "ref": "accepted"
+        },
+        {
+          "ref": "left"
+        }
+      ],
+      "implementation": {
+        "mode": "bound",
+        "symbol": "run",
+        "file": "src/lib.rs"
+      }
+    },
+    {
+      "id": "limits::allows",
+      "kind": "pure",
+      "label": "Проверка квоты",
+      "inputs": [
+        {
+          "id": "requested",
+          "type": "u32"
+        },
+        {
+          "id": "remaining",
+          "type": "u32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "result",
+          "type": "bool"
+        }
+      ],
+      "bindings": [
+        {
+          "id": "result",
+          "op": "le",
+          "args": [
+            "requested",
+            "remaining"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ref": "result"
+        }
+      ],
+      "implementation": {
+        "mode": "bound",
+        "symbol": "limits::allows",
+        "file": "src/limits.rs"
+      }
+    },
+    {
+      "id": "partner::adjust",
+      "kind": "pure",
+      "label": "Удержание партнёра",
+      "inputs": [
+        {
+          "id": "net",
+          "type": "u32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "net",
+          "type": "u32"
+        }
+      ],
+      "results": [
+        {
+          "ref": "net"
+        }
+      ],
+      "implementation": {
+        "mode": "manual",
+        "symbol": "partner::adjust",
+        "file": "src/partner.rs"
+      },
+      "note": "Реализацию пишет партнёр. Сейчас вся сумма проходит без изменений."
+    },
+    {
+      "id": "fees::quote",
+      "kind": "pure",
+      "label": "Расчёт комиссии",
+      "inputs": [
+        {
+          "id": "amount",
+          "type": "u32"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "fee",
+          "type": "u32"
+        },
+        {
+          "id": "net",
+          "type": "u32"
+        }
+      ],
+      "bindings": [
+        {
+          "id": "upper",
+          "op": "ge",
+          "args": [
+            "amount",
+            {
+              "u32": 5000000
+            }
+          ]
+        },
+        {
+          "id": "tariff",
+          "op": "if",
+          "args": [
+            "upper",
+            {
+              "u32": 10000
+            },
+            {
+              "u32": 15000
+            }
+          ]
+        },
+        {
+          "id": "fee",
+          "op": "min",
+          "args": [
+            "amount",
+            "tariff"
+          ]
+        },
+        {
+          "id": "net",
+          "op": "sub_exact",
+          "args": [
+            "amount",
+            "fee"
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ref": "fee"
+        },
+        {
+          "ref": "net"
+        }
+      ],
+      "implementation": {
+        "mode": "bound",
+        "symbol": "fees::quote",
+        "file": "src/fees.rs"
+      },
+      "note": "Суммы в минорных единицах. Комиссия ограничена суммой заявки."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Две заявки",
+      "node": "run",
+      "rows": [
+        {
+          "amount": {
+            "u32": 5000000
+          },
+          "remaining": {
+            "u32": 4990000
+          }
+        },
+        {
+          "amount": {
+            "u32": 20000
+          }
+        }
+      ],
+      "feedback": {
+        "remaining": "left"
+      }
+    },
+    {
+      "name": "На границе тарифа",
+      "node": "fees::quote",
+      "rows": [
+        {
+          "amount": {
+            "u32": 0
+          }
+        },
+        {
+          "amount": {
+            "u32": 14999
+          }
+        },
+        {
+          "amount": {
+            "u32": 15000
+          }
+        },
+        {
+          "amount": {
+            "u32": 4999999
+          }
+        },
+        {
+          "amount": {
+            "u32": 5000000
+          }
+        },
+        {
+          "amount": {
+            "u32": 5000001
+          }
+        },
+        {
+          "amount": {
+            "u32": 4294967295
+          }
+        }
+      ]
+    }
+  ],
+  "required": [
+    "run",
+    "fees::quote"
+  ],
+  "terms": {
+    "accepted": "Одобрено",
+    "amount": "Сумма",
+    "fee": "Комиссия",
+    "left": "Остаток квоты",
+    "limits::allows#result": "Одобрено",
+    "net": "После комиссии",
+    "partner::adjust#net": "К выплате",
+    "remaining": "Доступная квота",
+    "requested": "К выплате",
+    "sent": "Отправлено",
+    "run#step": "Заявка",
+    "tariff": "Тариф",
+    "upper": "Льготный тариф"
+  }
+}

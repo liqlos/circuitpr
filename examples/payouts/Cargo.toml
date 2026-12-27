@@ -1,0 +1,9 @@
+[package]
+name = "payouts"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[profile.release]
+overflow-checks = true

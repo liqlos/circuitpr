@@ -1,0 +1,38 @@
+{
+    "changes": [
+        {
+            "op": "define", "node": "inventory::checkout", "name": "Выдача",
+            "inputs": [
+                {"id":"stock","type":"u32"}, {"id":"requested","type":"u32"},
+                {"id":"enabled","type":"bool"}
+            ],
+            "outputs": [{"id":"remaining","type":"u32"},{"id":"accepted","type":"bool"}],
+            "rules": [
+                {"id":"decision","formula":"call(\"stock::reserve\", stock, requested)"},
+                {"id":"accepted","formula":"enabled && decision.1"},
+                {"id":"remaining","formula":"if(accepted, decision.0, stock)"}
+            ]
+        },
+        {
+            "op": "define", "node": "stock::reserve", "name": "Резерв",
+            "inputs": [{"id":"stock","type":"u32"},{"id":"requested","type":"u32"}],
+            "outputs": [{"id":"remaining","type":"u32"},{"id":"allowed","type":"bool"}],
+            "rules": [
+                {"id":"allowed","formula":"requested <= stock"},
+                {"id":"remaining","formula":"if(allowed, stock - requested, stock)"}
+            ]
+        },
+        {
+            "op": "scenario", "case": {
+                "node":"inventory::checkout", "name":"Последовательные заявки",
+                "rows":[
+                    {"stock":{"u32":10},"requested":{"u32":6},"enabled":{"bool":true}},
+                    {"requested":{"u32":5},"enabled":{"bool":true}},
+                    {"requested":{"u32":4},"enabled":{"bool":true}},
+                    {"requested":{"u32":1},"enabled":{"bool":false}}
+                ],
+                "feedback":{"stock":"remaining"}
+            }
+        }
+    ]
+}
