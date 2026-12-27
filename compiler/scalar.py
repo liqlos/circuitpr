@@ -1,0 +1,305 @@
+"""Compare closed primitive MIR programs exported by circuit-rustc."""
+
+import time
+
+
+def width(ty):
+    if ty == "bool":
+        return 1
+    if ty.startswith(("isize", "usize")):
+        return int(ty[5:])
+    return int(ty[1:])
+
+
+def signed(value, ty):
+    bits = width(ty)
+    if ty.startswith("i") and value & (1 << (bits - 1)):
+        return value - (1 << bits)
+    return value
+
+
+def read(place, locals_):
+    local, fields = place
+    value = locals_[local]
+    for field in fields:
+        value = value[field]
+    if value is None:
+        raise ValueError("uninitialized")
+    return clone(value)
+
+
+def clone(value):
+    return [clone(field) for field in value] if isinstance(value, list) else value
+
+
+def write(place, value, locals_):
+    local, fields = place
+    if not fields:
+        locals_[local] = value
+        return
+    if locals_.get(local) is None:
+        locals_[local] = []
+    dest = locals_[local]
+    for i, field in enumerate(fields):
+        while len(dest) <= field:
+            dest.append(None)
+        if i == len(fields) - 1:
+            dest[field] = value
+        else:
+            if dest[field] is None:
+                dest[field] = []
+            dest = dest[field]
+
+
+def expr(e, locals_):
+    kind = e[0]
+    if kind == "read":
+        return read(e[1], locals_)
+    if kind == "const":
+        return e[1]
+    if kind == "tuple":
+        return [expr(x, locals_) for x in e[1]]
+    if kind == "cast":
+        value = expr(e[2], locals_)
+        if isinstance(e[3], str):
+            value = signed(value, e[3])
+        return value & ((1 << width(e[1])) - 1)
+    if kind == "un":
+        _, op, ty, a = e
+        if op != "Not":
+            raise ValueError(op)
+        return (~expr(a, locals_)) & ((1 << width(ty)) - 1)
+    if kind != "bin":
+        raise ValueError(kind)
+    _, op, ty, a, b = e
+    a, b = expr(a, locals_), expr(b, locals_)
+    bits = width(ty)
+    mask = (1 << bits) - 1
+    sa, sb = signed(a, ty), signed(b, ty) if ty != "bool" else b
+    if op == "Eq":
+        return int(a == b)
+    if op == "Ne":
+        return int(a != b)
+    if op == "Lt":
+        return int(sa < sb)
+    if op == "Le":
+        return int(sa <= sb)
+    if op == "Gt":
+        return int(sa > sb)
+    if op == "Ge":
+        return int(sa >= sb)
+    if op in ("Div", "Rem"):
+        if sb == 0:
+            raise ValueError("division by zero")
+        quotient = abs(sa) // abs(sb) * (-1 if (sa < 0) != (sb < 0) else 1)
+        if ty.startswith("i") and not -(1 << (bits - 1)) <= quotient < (
+            1 << (bits - 1)
+        ):
+            raise ValueError("division overflow")
+        return (quotient if op == "Div" else sa - quotient * sb) & mask
+    if op == "BitXor":
+        return a ^ b
+    if op == "BitAnd":
+        return a & b
+    if op == "BitOr":
+        return a | b
+    if op == "Shl":
+        return (a << (b % bits)) & mask
+    if op == "Shr":
+        return (sa >> (b % bits)) & mask
+    if op in ("Add", "AddWithOverflow"):
+        n = sa + sb
+    elif op in ("Sub", "SubWithOverflow"):
+        n = sa - sb
+    elif op in ("Mul", "MulWithOverflow"):
+        n = sa * sb
+    else:
+        raise ValueError(op)
+    if op.endswith("WithOverflow"):
+        lower, upper = (
+            (-(1 << (bits - 1)), (1 << (bits - 1)) - 1)
+            if ty.startswith("i")
+            else (0, mask)
+        )
+        return [n & mask, int(not lower <= n <= upper)]
+    return n & mask
+
+
+def run(program, args, deadline):
+    blocks = program["blocks"]
+    locals_ = dict(enumerate(args, 1))
+    pc = 0
+    while True:
+        if time.monotonic() >= deadline:
+            raise TimeoutError
+        stmts, term = blocks[pc]
+        for place, value in stmts:
+            write(place, expr(value, locals_), locals_)
+        kind = term[0]
+        if kind == "return":
+            return [] if program["result"] == [] else locals_[0]
+        if kind == "goto":
+            pc = term[1]
+        elif kind == "switch":
+            val = expr(term[1], locals_)
+            pc = next((target for n, target in term[2] if n == val), term[3])
+        elif kind == "assert":
+            if bool(expr(term[1], locals_)) != term[2]:
+                raise ValueError("panic")
+            pc = term[3]
+        else:
+            raise ValueError(kind)
+
+
+def type_key(ty):
+    if isinstance(ty, list):
+        return ("tuple", tuple(map(type_key, ty)))
+    if isinstance(ty, dict):
+        return (
+            "enum",
+            ty["enum"],
+            ty["ref"],
+            tuple(sorted(name for name, _ in ty["variants"])),
+        )
+    return ty
+
+
+def domain(ty):
+    if isinstance(ty, list):
+        total = 1
+        for field in ty:
+            total *= domain(field)
+        return total
+    if isinstance(ty, dict):
+        return len(ty["variants"])
+    return 1 << width(ty)
+
+
+def input_at(ty, index):
+    """Return the logical input and its representation in this revision."""
+    if isinstance(ty, list):
+        logical, raw = [], []
+        for field in ty:
+            size = domain(field)
+            name, value = input_at(field, index % size)
+            logical.append(name)
+            raw.append(value)
+            index //= size
+        return logical, raw
+    if isinstance(ty, dict):
+        name = sorted(name for name, _ in ty["variants"])[index]
+        return name, dict(ty["variants"])[name]
+    return signed(index, ty) if ty.startswith("i") else index, index
+
+
+def encode(ty, logical):
+    if isinstance(ty, list):
+        return [encode(field, value) for field, value in zip(ty, logical)]
+    if isinstance(ty, dict):
+        return dict(ty["variants"])[logical]
+    return logical & ((1 << width(ty)) - 1)
+
+
+def output(ty, value):
+    if isinstance(ty, list):
+        if not isinstance(value, list) or len(ty) != len(value):
+            raise ValueError("invalid tuple")
+        return [output(field, item) for field, item in zip(ty, value, strict=True)]
+    if isinstance(ty, dict):
+        for name, discr in ty["variants"]:
+            if discr == value:
+                return name
+        raise ValueError("invalid enum discriminant")
+    return signed(value, ty)
+
+
+def compare(left, right, seconds=2.0):
+    if not left or not right:
+        return {"status": "unknown", "reason": "unsupported MIR", "checked": 0}
+    if list(map(type_key, left["inputs"])) != list(
+        map(type_key, right["inputs"])
+    ) or type_key(left["result"]) != type_key(right["result"]):
+        return {"status": "unknown", "reason": "different types", "checked": 0}
+    checked = 0
+    deadline = time.monotonic() + seconds
+    try:
+        sizes = [domain(t) for t in left["inputs"]]
+        total = 1
+        for size in sizes:
+            total *= size
+        for index in range(total):
+            if time.monotonic() >= deadline:
+                raise TimeoutError
+            n = index
+            logical, args = [], []
+            for ty, size in zip(left["inputs"], sizes):
+                name, value = input_at(ty, n % size)
+                logical.append(name)
+                args.append(value)
+                n //= size
+            other = [encode(ty, value) for ty, value in zip(right["inputs"], logical)]
+            a = output(left["result"], run(left, args, deadline))
+            b = output(right["result"], run(right, other, deadline))
+            checked += 1
+            if a != b:
+                return {
+                    "status": "different",
+                    "witness": logical,
+                    "left": a,
+                    "right": b,
+                    "checked": checked,
+                }
+        return {"status": "equal", "checked": checked}
+    except (
+        TimeoutError,
+        ValueError,
+        KeyError,
+        IndexError,
+        TypeError,
+        ZeroDivisionError,
+        OverflowError,
+    ) as error:
+        return {
+            "status": "unknown",
+            "reason": type(error).__name__ + ": " + str(error),
+            "checked": checked,
+        }
+
+
+def main():
+    import argparse
+    import json
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("before", type=Path)
+    parser.add_argument("after", type=Path)
+    parser.add_argument("path", help="exact compiler path, e.g. rtc::byte_to_bcd2")
+    parser.add_argument("--seconds", type=float, default=5)
+    args = parser.parse_args()
+
+    def select(file):
+        with file.open() as rows:
+            matches = [
+                r
+                for r in map(json.loads, rows)
+                if r["path"] == args.path and not r["expanded"]
+            ]
+        if len(matches) != 1:
+            parser.error(
+                f"{file}: expected one direct definition, found {len(matches)}"
+            )
+        return matches[0]
+
+    left, right = select(args.before), select(args.after)
+    if any(left[key] != right[key] for key in ("crate", "target")):
+        parser.error("different crates or targets")
+    print(
+        json.dumps(
+            compare(left["program"], right["program"], args.seconds), ensure_ascii=False
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

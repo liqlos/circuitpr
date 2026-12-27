@@ -33,7 +33,21 @@ pub struct Configuration {
     pub no_default_features: bool,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Definition {
+    pub file: PathBuf,
+    pub offset: usize,
+    pub name: String,
+    pub path: String,
+    pub expanded: bool,
+    pub def: String,
+    pub body: String,
+    pub calls: Vec<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Build {
+    #[serde(default)]
+    pub definitions: Option<Vec<Definition>>,
     pub mir: String,
     pub rustc: String,
     pub package: String,
@@ -229,6 +243,12 @@ pub fn compile_until(
     if !config.features.is_empty() {
         command.arg("--features").arg(config.features.join(","));
     }
+    let driver = std::env::var_os("CIRCUIT_RUSTC");
+    if let Some(path) = &driver {
+        command
+            .env("RUSTC_WORKSPACE_WRAPPER", Path::new(path).canonicalize()?)
+            .env("CIRCUIT_FACTS", &run_dir);
+    }
     command.args(["--", &emit]);
     if let Some(checks) = config.overflow_checks {
         command.args([
@@ -319,7 +339,38 @@ pub fn compile_until(
         })
         .filter_map(|p| p.parent().map(Path::to_owned))
         .collect();
+    let definitions = if driver.is_some() {
+        let mut definitions = None;
+        for entry in std::fs::read_dir(&run_dir)? {
+            let path = entry?.path();
+            if path.extension().is_some_and(|e| e == "jsonl")
+                && path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .and_then(|s| s.rsplit_once('-'))
+                    .is_some_and(|(name, _)| name == library.name)
+            {
+                anyhow::ensure!(definitions.is_none(), "ambiguous rustc output");
+                let mut rows = Vec::new();
+                for line in std::fs::read_to_string(path)?.lines() {
+                    let mut row: Definition = serde_json::from_str(line)?;
+                    if let Ok(relative) = row.file.strip_prefix(&project) {
+                        row.file = relative.to_owned();
+                        rows.push(row);
+                    }
+                }
+                definitions = Some(rows);
+            }
+        }
+        Some(
+            definitions
+                .ok_or_else(|| anyhow::anyhow!("missing rustc definitions for {}", library.name))?,
+        )
+    } else {
+        None
+    };
     Ok(Build {
+        definitions,
         dependency_dirs,
         mir: std::fs::read_to_string(&mir_path)?,
         rustc,
@@ -3785,6 +3836,15 @@ pub fn locate(
     file: &str,
     symbol: &str,
 ) -> anyhow::Result<Option<circuit_model::SourceSpan>> {
+    locate_at(source, file, symbol, None)
+}
+
+fn locate_at(
+    source: &str,
+    file: &str,
+    symbol: &str,
+    ident: Option<usize>,
+) -> anyhow::Result<Option<circuit_model::SourceSpan>> {
     fn conditional(attrs: &[syn::Attribute]) -> bool {
         attrs.iter().any(|a| {
             !matches!(
@@ -3859,7 +3919,9 @@ pub fn locate(
     );
     anyhow::ensure!(found.len() <= 1, "ambiguous source symbol {symbol}");
     anyhow::ensure!(
-        !found.first().is_some_and(|(_, guarded)| *guarded),
+        !found
+            .first()
+            .is_some_and(|(span, guarded)| *guarded && Some(span.byte_range().start) != ident),
         "conditional or transformed source declaration for {symbol} requires compiler identity"
     );
     Ok(found.first().map(|(span, _)| {
@@ -3892,9 +3954,18 @@ pub fn parse_with_sources(
 /// Bind a previously extracted MIR schema to explicitly supplied source symbols.
 /// The extraction must have been performed for the corresponding raw MIR entry.
 pub fn bind_sources(
+    result: Extraction,
+    entry: &str,
+    sources: &BTreeMap<String, String>,
+) -> Extraction {
+    bind_at(result, entry, sources, None)
+}
+
+pub fn bind_at(
     mut result: Extraction,
     entry: &str,
     sources: &BTreeMap<String, String>,
+    entry_ident: Option<usize>,
 ) -> Extraction {
     let fail = |message: String| Extraction {
         schema: None,
@@ -3937,7 +4008,12 @@ pub fn bind_sources(
         };
         let source = &sources[*qualified];
         let short = qualified.rsplit("::").next().unwrap_or(qualified);
-        let found = locate(source, qualified, qualified).and_then(|span| {
+        let ident = if qualified.as_str() == entry {
+            entry_ident
+        } else {
+            None
+        };
+        let found = locate_at(source, qualified, qualified, ident).and_then(|span| {
             if span.is_some() || short == qualified.as_str() {
                 Ok(span)
             } else {
@@ -3948,7 +4024,7 @@ pub fn bind_sources(
                     .iter()
                     .any(|item| matches!(item, syn::Item::Fn(f) if f.sig.ident == short));
                 if at_root {
-                    locate(source, qualified, short)
+                    locate_at(source, qualified, short, ident)
                 } else {
                     Ok(None)
                 }

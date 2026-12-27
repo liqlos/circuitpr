@@ -93,6 +93,8 @@ pub struct Compiled {
     pub config: circuit_mir::Configuration,
     pub rustc: String,
     pub mir_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rustc_definitions: Option<usize>,
 }
 
 impl From<&circuit_mir::Build> for Compiled {
@@ -102,7 +104,14 @@ impl From<&circuit_mir::Build> for Compiled {
             target: m.target.clone(),
             config: m.config.clone(),
             rustc: m.rustc.trim().into(),
-            mir_id: fingerprint(&(&m.lib_file, &m.target_name, &m.target, &m.mir)),
+            rustc_definitions: m.definitions.as_ref().map(Vec::len),
+            mir_id: fingerprint(&(
+                &m.lib_file,
+                &m.target_name,
+                &m.target,
+                &m.mir,
+                &m.definitions,
+            )),
         }
     }
 }
@@ -630,6 +639,23 @@ impl<'a> Library<'a> {
             item.crate_root
         );
         let local = item.in_crate();
+        let identity = if let Some(definitions) = &build.definitions {
+            let mut matches = definitions.iter().filter(|d| {
+                !d.expanded
+                    && d.file == Path::new(&item.file)
+                    && d.name == item.name
+                    && (item.span.start..item.span.end).contains(&d.offset)
+                    && (item.owner.is_some() || d.path == local)
+            });
+            let first = matches.next();
+            ensure!(
+                first.is_some() && matches.next().is_none(),
+                "rustc не подтвердил единственное определение {symbol} в выбранной конфигурации"
+            );
+            first.map(|d| d.offset)
+        } else {
+            None
+        };
         let parsed = if item.owner.is_some() {
             index.method_with_records(
                 local,
@@ -640,7 +666,7 @@ impl<'a> Library<'a> {
             )
         } else {
             ensure!(
-                !item.conditional,
+                !item.conditional || identity.is_some(),
                 "Условное объявление {symbol} требует подтверждения по месту определения в сборке"
             );
             let source = files[&item.file]
@@ -665,7 +691,7 @@ impl<'a> Library<'a> {
                     );
                 }
             }
-            circuit_mir::bind_sources(names, local, &sources)
+            circuit_mir::bind_at(names, local, &sources, identity)
         };
         let code = parsed.schema.with_context(|| {
             parsed
