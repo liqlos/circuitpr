@@ -1,71 +1,71 @@
-# CircuitPR на реальных ревью Rust
+# CircuitPR on real Rust reviews
 
-Здесь хранятся воспроизводимые срезы публичных изменений до замечания и после правки, модели поведения, анонимизированные задания и оценки. Каталог можно архивировать вместе с версией анализатора по завершении сравнения. Рабочие копии GitHub API в `.tools/pr-lab` нужны только для повторной сборки выборки.
+This directory contains reproducible slices of public changes before a review comment and after its fix, behavior models, anonymized tasks and scores. Archive it with the analyzer version after the comparison. GitHub API working copies in `.tools/pr-lab` are only needed to rebuild the sample.
 
-## Что считаем наблюдением
+## What counts as evidence
 
-Первичные источники — история обсуждения конкретной строки GitHub PR, точные исходники на родительской ревизии и в ревизии, которую комментировали, последующий изменяющий поведение коммит и тесты проекта. Через `gh api` ищем в активных публичных Rust-проектах комментарии с проверяемым условием («what if», «should», «off by one», «empty», «zero», «round», «overflow», «boundary» и близкие формулировки), затем вручную сверяем хронологию и код. Для математической и прикладной логики берём фактические вызовы Rust, граничные случаи или исчерпываемый домен. Пропускаем замечания о стиле и темы безопасности. Если сборку заменяет извлечение фрагмента, указываем границу вывода.
+Primary sources are the discussion of a specific GitHub PR line, exact source at the parent and commented revision, a later behavior-changing commit, and project tests. Use `gh api` to find comments with checkable conditions in active public Rust projects, including “what if”, “should”, “off by one”, “empty”, “zero”, “round”, “overflow” and “boundary”, then manually check chronology and code. For mathematical and application logic, use actual Rust calls, boundary cases or exhaustive domains. Skip style and security topics. If an extracted fragment replaces a build, state the limit of the inference.
 
-Перед экзаменом фиксируем ожидаемое расхождение по комментарию, воспроизводящий вход и изменение результата после правки. Не включаем ответы, обсуждение или будущую ревизию в задания для ревью. Предпочтение случаям, где обе фазы существуют как проверяемые Git-объекты. Отдельно проверяем, что описание не подменяет факты, а ручная часть модели видна читателю.
+Before the examination, record the expected difference from the comment, a reproducing input and the changed result after the fix. Exclude answers, discussion and future revisions from review tasks. Prefer cases where both phases exist as verifiable Git objects. Check separately that descriptions do not replace facts and that manually specified model parts are visible.
 
-## Проверка восприятия
+## Comprehension experiment
 
-В каждом условии новая сессия GPT-6 Luna Low без контекста разработки и без доступа к соседним материалам по инструкции. Один и тот же нейтральный вопрос, одна версия задачи на сессию. Одна группа видит исходники, другая — модель CircuitPR. Учитываем указание на конкретное поведение, исполнимый пример, пропуск и ложную тревогу после исправления. Отмечаем разницу в объёме контекста, подсказки от примеров, знакомство с публичным кодом и ошибки извлечения. Целенаправленная небольшая выборка помогает отлаживать представление. Она не позволяет оценить эффективность на разработчиках.
+Each condition uses a new GPT-6 Luna Low session without development context or access to adjacent materials by instruction. The neutral question is identical and each session sees one task version. One group sees source, the other the CircuitPR model. Score identification of specific behavior, an executable example, omissions and false alarms after the fix. Record context volume, hints from examples, familiarity with public code and extraction errors. A small purposive sample helps debug the representation. It cannot estimate effectiveness for developers.
 
-## Как проверять архитектурные решения
+## Testing architectural decisions
 
-Вопрос для переноса между проектами — какая часть наблюдения существенна для следующего действия и при каком условии её можно скрыть. В англоязычных первоисточниках по автоматам и верификации ищем «Mealy machine distinguishing sequence», «bisimulation partition refinement», «counterexample guided abstraction refinement», «regression verification». Проверяем предпосылки детерминизма, полноту переходов, эквивалентность продолжений и условия останова. Для чтения схемы ищем эмпирические исследования «code review comprehension», «visualization control flow experiment», «programming examples projection boxes» и проверяем, что именно измеряли у людей. Поиск научных источников — Home Lab Search, проверка публикаций по тексту или аннотации. Первичные артефакты приложений — исходники, обсуждения и тесты GitHub через gh.
+The transfer question is which observations matter to the next action and under what conditions they can be hidden. Search English primary sources on automata and verification for “Mealy machine distinguishing sequence”, “bisimulation partition refinement”, “counterexample guided abstraction refinement” and “regression verification”. Check determinism, transition completeness, continuation equivalence and termination assumptions. For diagram reading, search empirical studies of “code review comprehension”, “visualization control flow experiment” and “programming examples projection boxes” and check what was measured in people. Search scientific sources with Home Lab Search and verify publications by text or abstract. Primary application artifacts are GitHub source, discussions and tests via gh.
 
-Критерий переноса — неизменный алгоритм применяется к другой предметной области с отдельным адаптером. Сверяем с исходной сеткой наблюдений и целенаправленно пробуем опровергнуть объединение состояний. Следим за незамеченными побочными эффектами, паниками, знаковым нулём, пропущенными событиями, изменением следующего вызова, подсказками от формулировок и отличиями в количестве доступной информации. Для UX сравниваем способность предсказать результат, назвать границу проверки и найти нужную правку. Ответы модели служат ранней диагностикой. За перенос на пользователей отвечает отдельный эксперимент с людьми.
+Transfer means applying the unchanged algorithm to another domain with a separate adapter. Compare against the original grid of observations and deliberately try to refute state merging. Watch for unnoticed side effects, panics, signed zero, missing events, changes to subsequent calls, wording hints and differences in available information. For UX, compare prediction of results, identification of verification boundaries and finding the relevant edit. Model responses provide early diagnostics. Transfer to users requires a separate human experiment.
 
-## Сложные изменения
+## Complex changes
 
-Для следующей серии выбираем через gh публичные Rust PR с взаимодействием нескольких функций или модулей. Приоритет у исполнения запросов БД, хранения и ввода-вывода через очереди. Ищем по «join», «partition», «spill», «batch», «flush», «transaction», «descriptor», «queue», «driver», «regression», «order». Источники — первичная рецензия, SHA ревизий, дифф, регрессионный тест и код вызывающей стороны. Основное свидетельство — один и тот же тест на старом и исправленном коде. Различаем пару внутри PR и сравнение исходной базы с объединённым PR. Проверяем размер полного изменения, наблюдаемую цепочку, доступные и пропущенные эффекты, место расхождения, окружение и действительную область соответствия. Предпочитаем штатную сборку на локальных данных, без устройств и удалённых сервисов. Макет устройства, отдельный фрагмент и исходный проект дают разные основания для вывода.
+For the next series, use gh to select public Rust PRs involving multiple functions or modules. Prioritize database query execution, storage and queued I/O. Search for “join”, “partition”, “spill”, “batch”, “flush”, “transaction”, “descriptor”, “queue”, “driver”, “regression” and “order”. Sources include the original review, revision SHAs, diff, regression test and caller code. The strongest evidence is the same test on old and fixed code. Distinguish an in-PR pair from a comparison of the original base and merged PR. Check full change size, observable chain, available and missing effects, divergence location, environment and actual correspondence scope. Prefer a normal local build without devices or remote services. Device mocks, extracted fragments and full source projects support different conclusions.
 
-## Повтор на ошибках со скрытым состоянием
+## Retest of hidden-state errors
 
-Перед повторной оценкой берём два проблемных случая первого опыта (V — положение курсора и N — разбор аргументов) и контроль I с длиной итератора. Сохраняются исходные тексты первой серии. В каждой из восьми независимых сессий Luna Low по три задачи. Для каждого PR есть все восемь сочетаний ревизии, способа представления и наличия восьми наблюдений, по одному ответу в ячейке. На каждом входе показано только исполнение полученной версии. Число и выбор прогонов зафиксированы [скриптом](retest.py), критерий постановки в [задании](retest-brief.txt). Нет документации из будущего коммита, ожидаемых значений или указания, есть ли дефект.
+Before reevaluation, select two problematic first-series cases (V, cursor position, and N, argument parsing) and control I, iterator length. Preserve the original texts. Eight independent Luna Low sessions each receive three tasks. For each PR all eight combinations of revision, representation and presence of eight observations have one response per cell. Each input shows only execution of the received version. The [script](retest.py) fixes count and selection, and the [brief](retest-brief.txt) specifies the task. No future-commit documentation, expected values or indication of a defect is provided.
 
-Основной критерий — локализованы условие и наблюдаемый эффект замечания, приведён исполнимый пример. Частичный ответ объясняет механизм без достаточного воспроизведения. На исправлениях отдельно учитываются повторение исходной претензии и новые жалобы, требующие независимой проверки. Выбор после анализа ошибок и повторное использование материалов не позволяют считать серию новой независимой выборкой PR.
+The main criterion is a localized condition and observable effect with an executable example. Partial answers explain the mechanism without sufficient reproduction. For fixed versions, separately count repetition of the original complaint and new complaints requiring independent checking. Selection after error analysis and reuse of materials prevent treating this as a fresh independent PR sample.
 
-## Что получилось в трёх сериях
+## Results of three series
 
-В [архиве](review-inputs.zip) есть исходные тексты, вопросы и ключи назначения. Чтобы повторить эксперимент вслепую, рецензенту дают один `set-*.txt` и соответствующий `question.txt` без ключа. [Первая серия](reviews.json), [новые проекты](holdout-reviews.json) и [повтор](retest-reviews.json) содержат ответы. `python3 -B pr-lab/scores.py` сверяет каждый ответ с ключом и пересчитывает таблицу. 24 независимых сеанса одной модели дали 104 решения по десяти PR. Это зависимые повторные наблюдения. По пять задач в первой и второй серии, по три в третьей. В столбце «точно» знаменателем служит число показов варианта **до** исправления. У исправленного варианта столько же показов.
+The [archive](review-inputs.zip) contains source texts, questions and assignment keys. For a blind repeat, give the reviewer one `set-*.txt` and the corresponding `question.txt` without the key. The [first series](reviews.json), [new projects](holdout-reviews.json) and [retest](retest-reviews.json) contain responses. Run `python3 -B pr-lab/scores.py` to check responses against the key and recompute the table. Twenty-four independent sessions of one model produced 104 decisions on ten PRs. These are dependent repeated observations. The first two series used five tasks per session, the third three. The denominator for “exact” is the number of exposures to the **before** version. The fixed version has the same number of exposures.
 
-| Серия | Материал | Точно | Частично | Другое замечание на исправленной версии |
+| Series | Material | Exact | Partial | Other comment on fixed version |
 |---|---|---:|---:|---:|
-| Первая | Rust | 9/10 | 1 | 6/10 |
-| Первая | Ветви | 6/10 | 1 | 6/10 |
-| Новые PR | Rust | 3/5 | 1 | 3/5 |
-| Новые PR | Rust и наблюдения | 3/5 | 1 | 3/5 |
-| Новые PR | Ветви | 4/5 | 0 | 4/5 |
-| Новые PR | Ветви и наблюдения | 5/5 | 0 | 3/5 |
-| Повтор | Rust | 2/3 | 0 | 2/3 |
-| Повтор | Rust и наблюдения | 2/3 | 1 | 2/3 |
-| Повтор | Ветви | 3/3 | 0 | 2/3 |
-| Повтор | Ветви и наблюдения | 3/3 | 0 | 2/3 |
+| First | Rust | 9/10 | 1 | 6/10 |
+| First | Branches | 6/10 | 1 | 6/10 |
+| New PRs | Rust | 3/5 | 1 | 3/5 |
+| New PRs | Rust and observations | 3/5 | 1 | 3/5 |
+| New PRs | Branches | 4/5 | 0 | 4/5 |
+| New PRs | Branches and observations | 5/5 | 0 | 3/5 |
+| Retest | Rust | 2/3 | 0 | 2/3 |
+| Retest | Rust and observations | 2/3 | 1 | 2/3 |
+| Retest | Branches | 3/3 | 0 | 2/3 |
+| Retest | Branches and observations | 3/3 | 0 | 2/3 |
 
-В первой серии использованы Tokio, Chrono, Ratatui, coreutils и itertools. Во второй — DataFusion, iced, Ruff, Rapier и Embassy. Входы и адаптеры перечислены в [packets.py](packets.py), [holdout.py](holdout.py) и [retest.py](retest.py). Рецензент читал текст исходников или текстовое представление ветвей, а в отдельных условиях также наблюдения этой версии. Ни один из этих баллов не измеряет качество всей интерактивной галереи. Были разные вопросы и язык, часть фрагментов адаптирована. Прежние публикации могли попасть в обучение модели. В последней серии по одному ответу в ячейке для конкретного PR. Оценщик повтора получил перемешанные ответы без указания формата. В двух ответах были исправлены только неэкранированные кавычки JSON.
+The first series used Tokio, Chrono, Ratatui, coreutils and itertools. The second used DataFusion, iced, Ruff, Rapier and Embassy. Inputs and adapters are listed in [packets.py](packets.py), [holdout.py](holdout.py) and [retest.py](retest.py). Reviewers read source or a textual branch representation, sometimes with observations for that version. These scores do not measure the full interactive gallery. Questions and languages differed, and some fragments were adapted. Public code may have appeared in model training. The last series has one response per cell for each PR. Its evaluator received shuffled answers without format labels. Only unescaped JSON quotes were fixed in two answers.
 
-### Ошибка в выборе эталона
+### An error in selecting the reference
 
-Восемь замечаний на исправленных версиях в повторе проверены отдельно. Четыре указывают на одно и то же [поглощение односимвольного имени файла](sequences/README.md) в обеих версиях `pr`. Сборки обеих ревизий действительно читают stdin там, где GNU pr 9.5 читает файл. Это сохраняющаяся проблема и одно место исправления, а не четыре разных дефекта. В остальных четырёх случаях [тесты Ratatui](viewport/README.md) воспроизводят два эффекта позиционирования при уточнённых предусловиях. В одном ответе неверно назван единственный правильный результат. Часть поведения уже ожидается тестом разработчиков. Факт наблюдения не решает, какое поведение должно быть принято. Для двух первых серий такого разбора всех посторонних замечаний не было.
+Eight comments on fixed versions in the retest were checked separately. Four identify the same [consumption of a one-character filename](sequences/README.md) in both `pr` versions. Builds of both revisions really read stdin where GNU pr 9.5 reads the file. This is one persistent problem and one fix location. In the other four cases, [Ratatui tests](viewport/README.md) reproduce two positioning effects under refined preconditions. One answer incorrectly names the only correct result. Some behavior is already expected by developer tests. Observing it does not decide which behavior should be accepted. The first two series did not receive this complete analysis of other comments.
 
-Счётчик `other` нельзя использовать как число ложных срабатываний. Для оценки нужны раздельные строки про исходную претензию, новые наблюдения, воспроизводимость и решение по контракту. Для интерфейса это означает видимую версию и возможность пройти от вывода к примеру и конкретной операции. Мало назвать блок опасным или показать зелёное совпадение.
+The `other` count cannot be used as a false-positive count. Evaluation needs separate records for the original complaint, new observations, reproducibility and contract decisions. The interface needs a visible version and a path from a conclusion to the example and operation. A dangerous block label or green match alone is insufficient.
 
-## Что переносится между задачами
+## What transfers between tasks
 
-| Наблюдение | Вывод для механизма |
+| Observation | Implication for the mechanism |
 |---|---|
-| [Очередь и статистика JOIN](physical/README.md) | При одинаковом значении ответа важен момент освобождения ресурса. При подстановке константы нужен конкретный вход и физический план. События и значения требуют разных наблюдателей. |
-| [Два дескриптора redb](storage/README.md) | Условие, при котором ветви различаются, можно доказать для всего пространства чисел. Достижимость этого состояния проверяется отдельно через API. |
-| [SD/FAT](driver/README.md) и [I3C](i3c/README.md) | Представление счётчика отделить от факта владения. Для очереди нужно знать, к какой операции относится сигнал, а для файловой системы сверять цепочку выделения и кэш свободного места. |
-| [Ratatui и составные действия](state/README.md) | Сравнение одинакового текущего экрана теряет скрытое состояние. Сравнивать следующий наблюдаемый ответ для каждого допустимого действия и уточнять классы до устойчивости. |
-| [Числа с плавающей точкой](numeric/README.md) | Положительный математический результат может округлиться в ноль. В каждом классе искать противоречие ожидаемому свойству. Успех на конечной сетке относится к сетке. |
-| [Регулярные языки](../ripgrep-lab/README.md) | Отдельные автоматы и разбиение сохраняют локальные выводы в заданной памяти. Объединение требует проверки приоритетов правил. |
+| [Queue and JOIN statistics](physical/README.md) | Resource release timing matters even for equal results. Constant substitution needs a concrete input and physical plan. Events and values need different observers. |
+| [Two redb descriptors](storage/README.md) | The condition distinguishing branches can be proved over the numeric domain. API reachability of that state is a separate question. |
+| [SD/FAT](driver/README.md) and [I3C](i3c/README.md) | Separate a counter representation from ownership. A queue needs the operation associated with a signal; a filesystem needs allocation-chain and free-space-cache checks. |
+| [Ratatui and compound actions](state/README.md) | Equal current screens can hide state. Compare the next observable response for every allowed action and refine classes to stability. |
+| [Floating-point numbers](numeric/README.md) | A positive mathematical result can round to zero. Search each class for a counterexample to the expected property. Success on a finite grid applies to that grid. |
+| [Regular languages](../ripgrep-lab/README.md) | Separate automata and partitioning preserve local conclusions within a memory budget. Combining them requires checking rule priorities. |
 
-### Откуда взяты гипотезы
+### Sources of hypotheses
 
-[CEGAR](https://web.stanford.edu/class/cs357/cegar.pdf) мотивирует проверку различающего пути на полной модели и уточнение представления при ложном контрпримере. [Разбиение состояний](https://arxiv.org/abs/1806.05654) объясняет, зачем при объединении учитывать возможные продолжения. В CircuitPR есть отдельные опыты с этими идеями, общего доказанного редуктора произвольного Rust пока нет.
+[CEGAR](https://web.stanford.edu/class/cs357/cegar.pdf) motivates checking a distinguishing path against the full model and refining the representation for spurious counterexamples. [State partitioning](https://arxiv.org/abs/1806.05654) explains why merging must consider possible continuations. CircuitPR has separate experiments with these ideas. A general proven reducer for arbitrary Rust remains open.
 
-В [контролируемом опыте по декомпозиции правок](https://doi.org/10.7717/peerj-cs.193) разбиение снижало число необоснованных претензий, улучшение поиска дефектов не установлено. [Projection Boxes](https://cseweb.ucsd.edu/~lerner/papers/projection-boxes-chi2020.pdf) даёт основание попробовать значения рядом с программой, [опыт с живыми наблюдениями](https://arxiv.org/abs/2412.06274) показывает выигрыш во времени отладки в условиях авторов. Эти работы не измеряют ревью нашей схемы. В [отдельной подборке](workflow/README.md) описаны современные процессы разработки и проверка гипотез с людьми.
+In the [controlled change decomposition study](https://doi.org/10.7717/peerj-cs.193), decomposition reduced unfounded complaints. Improved defect detection was not established. [Projection Boxes](https://cseweb.ucsd.edu/~lerner/papers/projection-boxes-chi2020.pdf) motivates showing values alongside programs, and [the live observations study](https://arxiv.org/abs/2412.06274) reports a debugging-time benefit under the authors' conditions. These studies do not measure review of our diagrams. The [separate collection](workflow/README.md) covers current development processes and testing hypotheses with people.

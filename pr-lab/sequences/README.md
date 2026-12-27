@@ -1,31 +1,31 @@
-# Два примера для сравнения ревью
+# Two examples for review comparison
 
-Локальный опыт выполняет исходные переходы Rust на семействах входов. Результат в [results.json](results.json) содержит 42 случая окон и 28 случаев разбора аргументов. Запуск из корня проекта через `python3 pr-lab/sequences/run.py` сверяет результат с записью. Для осознанного обновления записи используйте `--write`. Rust и зависимости из Cargo.lock должны быть доступны локально. Скрипт запускает Cargo с `--offline --locked`, создаёт промежуточные файлы в `.tools/pr-lab/utils/sequences`.
+The local experiment executes original Rust transitions over families of inputs. [results.json](results.json) contains 42 window cases and 28 argument-parsing cases. From the root, `python3 pr-lab/sequences/run.py` compares results against the record. Use `--write` to update the record intentionally. Rust and the dependencies in Cargo.lock must be available locally. The script runs Cargo with `--offline --locked` and creates intermediate files in `.tools/pr-lab/utils/sequences`.
 
-## Итератор окон
+## Window iterator
 
-[PR #1086](https://github.com/rust-itertools/itertools/pull/1086), [замечание](https://github.com/rust-itertools/itertools/pull/1086#discussion_r2809014983), [исправляющий коммит](https://github.com/rust-itertools/itertools/commit/6038583b774d8ee4f88872e7806d2d9b7789f01f). База PR `6c2e8f611d1d75ca4033dae2bc64ade8c1ac05e1`, проверенная ревизия `8e4550c5192013651a7b1852bccb5ba932ceebf1`. Файл `src/array_impl.rs`.
+[PR #1086](https://github.com/rust-itertools/itertools/pull/1086), [comment](https://github.com/rust-itertools/itertools/pull/1086#discussion_r2809014983), [fix](https://github.com/rust-itertools/itertools/commit/6038583b774d8ee4f88872e7806d2d9b7789f01f). PR base `6c2e8f611d1d75ca4033dae2bc64ade8c1ac05e1`, reviewed revision `8e4550c5192013651a7b1852bccb5ba932ceebf1`. File `src/array_impl.rs`.
 
-Длины 0…6, ширины 1…6. В каждой паре записаны окна, заявленная длина до и после первого `next`, фактическое число оставшихся окон. После исправления `ExactSizeIterator` удалён. Поэтому в поле `after` записаны `size_hint` и фактическая длина. Старый `len()` после первого окна может быть нулём, хотя следующее окно ещё существует. В проверенных случаях сами последовательности совпали.
+Lengths 0…6 and widths 1…6 are tested. Each pair records windows, the declared length before and after the first `next`, and the actual remaining windows. The fix removes `ExactSizeIterator`, so `after` records `size_hint` and the actual length. Before the fix, `len()` can be zero after the first window while another window still exists. The window sequences agree in the tested cases.
 
-До исправления компилируется точный файл из ревизии. После исправления берутся точные определения `ArrayWindowsInner` и `CircularArrayWindows` из файла, чтобы не зависеть от несвязанного расширения `Itertools`. Полный crate не собирается.
+Before the fix, the exact file from the revision is compiled. Afterward, the exact `ArrayWindowsInner` and `CircularArrayWindows` definitions are taken from the file to avoid an unrelated `Itertools` extension. The full crate is not built.
 
-## Аргументы pr
+## pr arguments
 
-[PR #17705](https://github.com/uutils/coreutils/pull/17705), [замечание](https://github.com/uutils/coreutils/pull/17705#discussion_r5008000652), [исправляющий коммит](https://github.com/uutils/coreutils/commit/348f7202b90c7a65d52e9f011061460dea794b2e). База PR `8945e51b71720e03f81c510a4b7620f894092c88`, проверенная ревизия `3e8225138fa447bc2b4c04a296bfc3f8fccbf27e`. Файл `src/uu/pr/src/pr.rs`. На момент сбора PR открыт.
+[PR #17705](https://github.com/uutils/coreutils/pull/17705), [comment](https://github.com/uutils/coreutils/pull/17705#discussion_r5008000652), [fix](https://github.com/uutils/coreutils/commit/348f7202b90c7a65d52e9f011061460dea794b2e). PR base `8945e51b71720e03f81c510a4b7620f894092c88`, reviewed revision `3e8225138fa447bc2b4c04a296bfc3f8fccbf27e`. File `src/uu/pr/src/pr.rs`. The PR was open when collected.
 
-Исполняются точные `recreate_arguments`, вспомогательные функции разбора и `NumberingMode` из обеих ревизий. Для вызова создаётся сокращённый `clap::Command` с настройками коротких `-n`, `-t`, `-T`, `-h` из исходного `uu_app`. Остальные опции и локализация отсутствуют. Результат отражает переписанные аргументы и выделенные операнды. Он не включает вывод всей программы и поведение файловой системы. Семейство содержит варианты прикреплённой ширины, флага, отдельного `-n` и имени файла, а также отдельные случаи `--` и значения `-h`.
+The exact `recreate_arguments`, parsing helpers and `NumberingMode` from both revisions run. A reduced `clap::Command` uses the original `uu_app` settings for short `-n`, `-t`, `-T` and `-h`. Other options and localization are absent. Results show rewritten arguments and selected operands. Full program output and filesystem behavior are outside this experiment. The family includes attached widths, flags, separate `-n` and file names, plus cases for `--` and the value of `-h`.
 
-Снимки в `sources` получены через GitHub API для указанных ревизий. SHA-256 проверяются перед извлечением. Лицензии исходников находятся рядом. В основном опыте исполняются локальный код и зависимости из Cargo.lock. Скрипты сборки исходных проектов не запускаются.
+Snapshots in `sources` were fetched through the GitHub API at the pinned revisions. SHA-256 is checked before extraction. Source licenses are included. The main experiment runs local code and dependencies from Cargo.lock. Original project build scripts do not run.
 
-### Проверка настоящего CLI
+### Actual CLI check
 
-Отдельный опыт `python3 pr-lab/sequences/check_pr_cli.py` сравнивает `recreate_arguments`, собранный `pr` обеих ревизий и GNU pr. Нужны `gh`, Cargo, GNU pr (`gpr` или путь через `--gnu-pr`) и локальные зависимости Cargo. Если их нет, `--online` разрешает Cargo загрузить зависимости. Исходники CLI загружаются через `gh` в `.tools/pr-lab/utils/pr-cli-check`. Собирается только `uu_pr`, с отключённой отладочной информацией. Между указанными SHA GitHub показывает изменения только в `pr.rs` и тестах, поэтому обе сборки используют одно дерево с соответствующим снимком `pr.rs`. Вывод опыта содержит преобразованные аргументы, код завершения, stdout и stderr для каждого CLI.
+The separate `python3 pr-lab/sequences/check_pr_cli.py` compares `recreate_arguments`, the built `pr` from both revisions and GNU pr. It requires `gh`, Cargo, GNU pr (`gpr` or `--gnu-pr`) and local Cargo dependencies. Use `--online` to allow dependency downloads. The script fetches CLI sources through `gh` into `.tools/pr-lab/utils/pr-cli-check`. Only `uu_pr` is built, with debug information disabled. GitHub shows changes only to `pr.rs` and tests between the pinned SHAs, so both builds use one tree with the corresponding `pr.rs` snapshot. Results include transformed arguments, exit code, stdout and stderr for each CLI.
 
-На GNU pr 9.5 и обеих ревизиях проверены файлы с различимым содержимым и отдельный stdin. Для `-t -n a` обе ревизии оставляют `["-t", "-n", "a"]`. CLI воспринимает `a` как разделитель и читает stdin. GNU читает файл `a` и использует tab. То же наблюдается для `x`. Исправленная регулярная проверка `^[^-]\d*$` принимает односимвольные имена, хотя контракт N требует сохранить обычное имя файла после голого `-n`.
+GNU pr 9.5 and both revisions were tested with files containing distinct text and separate stdin. For `-t -n a`, both revisions retain `["-t", "-n", "a"]`. The CLI treats `a` as a separator and reads stdin. GNU reads file `a` and uses tab. The same happens for `x`. The fixed regex `^[^-]\d*$` accepts single-character names, although contract N requires a normal file name after bare `-n` to be preserved.
 
-Прикреплённый `-na file.txt` во всех трёх CLI использует `a` как разделитель. Это допустимый случай. Для `-n 3` GNU читает файл `3`, обе ревизии используют отдельное `3` как ширину. Контракт N не определяет поддержку отдельной числовой ширины, поэтому это самостоятельное расхождение с GNU. GNU описывает форму `-n[SEP[DIGITS]]` в `--help`.
+For attached `-na file.txt`, all three CLIs use `a` as the separator. For `-n 3`, GNU reads file `3` and both revisions use the separate `3` as width. Contract N does not specify separate numeric widths, so this is an independent difference from GNU. GNU documents `-n[SEP[DIGITS]]` in `--help`.
 
-Для `-n=3 -t -n file.txt` старая версия завершается с ошибкой на `ile.txt`, исправленная читает файл с tab и шириной 5, GNU выводит разделитель `=` и ширину 3. Повторные `-n` контрактом N не определены. Для `-h -n=3 -t file.txt` и `-- -n=3` исправленная версия сохраняет целый аргумент, как GNU, старая делит его на `-n` и `=3`.
+For `-n=3 -t -n file.txt`, the old version fails on `ile.txt`, the fix reads the file with tab and width 5, and GNU uses separator `=` and width 3. Contract N does not define repeated `-n`. For `-h -n=3 -t file.txt` and `-- -n=3`, the fixed version preserves the whole argument like GNU, while the old version splits it into `-n` and `=3`.
 
-Каталог можно архивировать после завершения эксперимента вместе с результатами, версиями исходников и лицензиями. Для проверки записанных результатов достаточно сохранённых снимков.
+Archive this directory after the experiment with results, source revisions and licenses. Saved snapshots suffice to check recorded results.

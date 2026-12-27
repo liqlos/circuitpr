@@ -1,33 +1,33 @@
-# redb · синхронизация аллокатора между транзакциями
+# redb · allocator synchronization across transactions
 
-[PR #1449](https://github.com/cberner/redb/pull/1449) меняет начало транзакции в многопользовательском режиме. [Замечание Codex](https://github.com/cberner/redb/pull/1449#discussion_r3942934914) указывает на случай, когда откат при раскрутке паники оставляет признак восстановления, хотя номер последнего долговечного коммита не меняется. [Автор подтвердил воспроизведение](https://github.com/cberner/redb/pull/1449#discussion_r3942947161). Исправление входит в [78d26c8](https://github.com/cberner/redb/commit/78d26c850d132cffddddb2f4b67ac9c12fc65cd5).
+[PR #1449](https://github.com/cberner/redb/pull/1449) changes transaction startup in multiprocess mode. A [Codex comment](https://github.com/cberner/redb/pull/1449#discussion_r3942934914) identifies a case where rollback during panic unwinding leaves a repair flag although the last durable commit ID is unchanged. The [author confirmed reproduction](https://github.com/cberner/redb/pull/1449#discussion_r3942947161). The fix is in [78d26c8](https://github.com/cberner/redb/commit/78d26c850d132cffddddb2f4b67ac9c12fc65cd5).
 
-Проверенная [ревизия ccd3e2e](https://github.com/cberner/redb/commit/ccd3e2e12f9ebc393ef64a2603460cb4dec82243) и исправленная ревизия принадлежат истории PR после перестановки коммитов. Первая не является предком второй. Прямое сравнение их деревьев содержит изменения в `src/db.rs` и `src/tree_store/page_store/page_manager.rs` (39 добавлений, 11 удалений).
+The reviewed [ccd3e2e](https://github.com/cberner/redb/commit/ccd3e2e12f9ebc393ef64a2603460cb4dec82243) and fixed revisions belong to the reordered PR history. The former is not an ancestor of the latter. A direct tree comparison changes `src/db.rs` and `src/tree_store/page_store/page_manager.rs` with 39 additions and 11 deletions.
 
-## Повторение
+## Reproduce
 
-Из корня CircuitPR выполнить
+From the CircuitPR root run
 
 ```sh
 cargo build -p circuit
 python3 pr-lab/storage/run.py --fetch --prove
 ```
 
-Нужны Git, gh с доступом к GitHub, Rust с edition 2024, закешированный в Cargo пакет libc и Z3 для `--prove`. `--fetch` получает репозиторий в `.tools/pr-lab/storage`. После этого повторный запуск `python3 pr-lab/storage/run.py --prove` использует локальные исходники и Cargo в режиме offline. Каждая ревизия собирается в отдельный каталог target. Скрипт проверяет SHA, чистоту отслеживаемых файлов и хеш файла с проверяемым условием. Сборка выполняется с флагом redb `experimental-multiprocess`, с двумя рабочими потоками Cargo и без отладочных символов. Результаты сохраняются в [results.json](results.json). Для первого скачивания Cargo при отсутствии libc в локальном кеше требуется предварительно получить этот публичный пакет.
+Git, `gh` access to GitHub, Rust supporting edition 2024, the cached libc Cargo package and Z3 for `--prove` are required. `--fetch` obtains the repository in `.tools/pr-lab/storage`. Subsequent `python3 pr-lab/storage/run.py --prove` runs use local sources and offline Cargo. Each revision builds into a separate target directory. The script checks SHA, tracked file cleanliness and the hash of the file containing the condition. It builds with redb's `experimental-multiprocess` feature, two Cargo workers and no debug symbols. Results are in [results.json](results.json). If libc is not cached, obtain that public package before the first offline build.
 
-Публичный API вызывается через [probe.rs](probe.rs). Один процесс открывает два дескриптора одной временной базы в режиме `MultiWriterProcess`. Первый откатывает транзакцию при панике, затем коммитит следующую транзакцию. Второй пытается начать запись. На проверенной ревизии он получает ошибку о том, что последний коммит не записал состояние аллокатора. На исправленной ревизии транзакция начинается и успешно отменяется.
+The public API is exercised by [probe.rs](probe.rs). One process opens two handles to a temporary database in `MultiWriterProcess` mode. The first rolls back a transaction during a panic, then commits another transaction. The second tries to begin a write. On the reviewed revision it gets an error that the last commit did not write allocator state. On the fix it begins and successfully aborts the transaction.
 
-Три контроля проходят в обеих ревизиях. Чистая запись, обычный `abort` и паника с промежуточным коммитом второго дескриптора дают успешный `begin_write`. Опыт использует настоящую библиотеку с двумя дескрипторами в одном процессе. Раздельные процессы и аварийное завершение ОС здесь не проверяются. Сценарий повторяет публичные действия [регрессионного теста redb](https://github.com/cberner/redb/blob/78d26c850d132cffddddb2f4b67ac9c12fc65cd5/src/db.rs#L2680-L2705). Полный набор тестов upstream не запускался. В режиме offline ему не хватило индекса dev-зависимости redb 2.6.
+Three controls pass on both revisions. A clean write, ordinary `abort`, and a panic with an intervening commit by the second handle all yield a successful `begin_write`. This uses the real library with two handles in one process. Separate processes and OS crashes are untested. The scenario follows public actions in the [redb regression test](https://github.com/cberner/redb/blob/78d26c850d132cffddddb2f4b67ac9c12fc65cd5/src/db.rs#L2680-L2705). The full upstream test suite was not run. Offline execution lacked the index for redb 2.6's dev dependency.
 
-## Проверка условия схемой
+## Verify the condition against a schema
 
-При `--prove` скрипт извлекает условие раннего возврата из `TransactionalMemory::reload_for_write`. Для проверки значения идентификаторов и признак восстановления становятся явными аргументами небольшой функции. Независимая схема задаёт перезагрузку при изменившемся ID или установленном признаке восстановления. CircuitPR сравнивает функцию с этой схемой по MIR и проверяет найденный пример на скомпилированном Rust.
+With `--prove`, the script extracts the early-return condition from `TransactionalMemory::reload_for_write`. IDs and the repair flag become explicit arguments to a small function. The independent schema requires reloading when the ID changes or repair is needed. CircuitPR compares the function with the schema using MIR and checks the found example on compiled Rust.
 
-В проверенной версии при равных ID и `needs_repair = true` схема требует перезагрузку, условие Rust возвращает `false`. Скрипт требует точное множество различий `header_id == durable_id && needs_repair` и повторно проверяет запрос SMT. Он невыполним для входов, на которых предикат и фактическое различие расходятся. Это устанавливает обе стороны эквивалентности на всех парах `u64` и обоих значениях флага. В исправленной версии условие совпадает со схемой на всей области. Отчёты лежат в `.tools/pr-lab/storage/proof-review.json`, `predicate-review.json` и `proof-fixed.json`.
+In the reviewed version, when IDs are equal and `needs_repair = true`, the schema requires reload and the Rust condition returns `false`. The script requires the exact difference set `header_id == durable_id && needs_repair` and checks an additional SMT query. It is unsatisfiable for inputs where that predicate and the actual difference disagree. This establishes both directions for all pairs of `u64` and both flag values. The fixed condition matches the schema over the entire domain. Reports live in `.tools/pr-lab/storage/proof-review.json`, `predicate-review.json` and `proof-fixed.json`.
 
-Локальная теорема относится к извлечённому условию с явными аргументами. Она не устанавливает, какие сочетания ID и флага достижимы в живой базе, что блокировка удерживается или что состояние аллокатора записано. Опыт с двумя настоящими дескрипторами подтверждает достижимость важного случая через панику, следующий коммит и попытку второго дескриптора начать запись. Остальные три сценария служат контролями. Полная модель переходов и доказательство инварианта транзакций остаются открытыми.
+The local theorem concerns the extracted condition with explicit arguments. It does not establish which ID and flag combinations are reachable in a live database, whether a lock is held or whether allocator state was written. The two-handle experiment establishes reachability of an important case through panic, a subsequent commit and a write attempt by the other handle. The other three scenarios are controls. A full transition model and proof of the transaction invariant remain open.
 
-Для просмотра синтаксического потока исходного кода
+To inspect syntactic source flow
 
 ```sh
 target/debug/circuit -C .tools/pr-lab/storage/fixed flow \
@@ -38,12 +38,12 @@ target/debug/circuit -C .tools/pr-lab/storage/fixed flow \
   --before-entry 'src/db.rs#sync_to_peer_commit'
 ```
 
-Поток отображает исходные ветви и вызовы. Полная проверка соответствия этих функций остаётся открытой. У функций есть операции ввода-вывода, блокировки и изменение состояния, а метод структуры пока не извлекается в проверяемую модель. `verify` для обоих помощников сообщает OPEN.
+Flow displays source branches and calls. Full correspondence verification for these functions remains open. They perform I/O, locking and state changes, and the method is not yet extracted into a checkable model. `verify` reports OPEN for both helpers.
 
-## Что следует обобщить
+## Generalization
 
-Условия по версии коммита и состоянию локального дескриптора различаются. Равенство ID позволяет пропустить загрузку только при отсутствии локального признака восстановления. Для модели переходов нужны как минимум ID долговечного коммита, ID дескриптора, признак восстановления и наличие записи состояния аллокатора. Действия включают начало записи, откат, панику, коммит и открытие записи другим дескриптором.
+Commit version and local handle state are distinct conditions. Equal IDs permit skipping a reload only when the local repair flag is absent. A transition model needs at least the durable commit ID, handle ID, repair flag and presence of a written allocator state. Actions include beginning a write, rollback, panic, commit and a write attempt by another handle.
 
-Класс состояний по одному ID объединяет два различимых продолжения. Проверка короткой последовательности выше обнаруживает это различие. Для объединения состояний нужно проверить одинаковые наблюдаемые ответы и классы последующих состояний для каждого допустимого действия. Одношаговая проверка условия полезна для локализации. Доказательство поведения всей транзакции требует модели эффектов и инварианта для переходов между дескрипторами. Наблюдаемое завершение сценария и объяснение привязаны к конкретным ревизиям.
+A state class keyed only by ID merges two distinguishable continuations. The short sequence above exposes the difference. Before merging states, check equal observable responses and successor classes for every allowed action. One-step condition checks help localize the issue. Whole-transaction behavior requires an effects model and an invariant across handles. The observed scenario and explanation apply to the specified revisions.
 
-Исходники redb распространяются по MIT или Apache 2.0. Локальные рабочие копии служат для повторения опыта. После завершения исследования их можно архивировать вместе с отчётами.
+redb uses MIT or Apache 2.0. Local checkouts support reproduction and can be archived with the reports after the research.

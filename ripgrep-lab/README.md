@@ -1,152 +1,152 @@
-# CircuitPR на ripgrep · где растёт число состояний
+# CircuitPR on ripgrep
 
-**Найдено два разных источника роста.** В реальном наборе правил попытка отслеживать все совпадения одним автоматом превысила бюджет на переходе от 104 к 105 правилам. Все 234 правила удалось обработать блоками с суммарным размером автоматов 1,94 МиБ. В отдельном стресс-тесте даже одно правило потребовало 131 073 состояния при чтении слева направо. Чтение той же строки с конца уменьшило число до 19. Для полного набора из 234 правил смена направления сама по себе не помогла.
+Two sources of state growth emerged. On a real rule set, tracking all matches in one automaton exceeded the budget between 104 and 105 rules. All 234 rules could be processed in blocks totaling 1.94 MiB. In a stress test, even one rule required 131,073 states left to right and only 19 in reverse. Reversing the full set of 234 rules did not suffice.
 
-Это эксперимент по выбору способа проверки. Полный детерминированный конечный автомат (ДКА) намеренно строит наш анализатор. Сам ripgrep использует несколько стратегий обработки шаблонов. Превышение лимита относится к анализатору.
+The experiment studies verification strategies. Our analyzer deliberately constructs the full deterministic finite automaton (DFA). ripgrep itself uses several pattern-processing strategies. The analyzer is what exceeds the limit.
 
-[Программа эксперимента](lab.rs) · [Загрузка и сборка](run.py) · [Результаты запусков](results.txt)
+[Experiment](lab.rs) · [Download and build](run.py) · [Results](results.txt)
 
-## 1. Настоящая правка и её последствия
+## 1. A real change and its consequences
 
-Взяли [ошибку #2745](https://github.com/BurntSushi/ripgrep/issues/2745), [исправление](https://github.com/BurntSushi/ripgrep/commit/41d3959a80570725e8c7ac887099721718ee4bc4) и его [непосредственного родителя](https://github.com/BurntSushi/ripgrep/tree/5cc1d69c51d154b135e2581fbee8908ae306c9e3). Обе ревизии собрали с исходными `Cargo.lock`. В `globset` и `ignore` прошли все библиотечные тесты, 304 + 203 до и 307 + 204 после. На обеих версиях запускается и штатный `rg --files`.
+We used [issue #2745](https://github.com/BurntSushi/ripgrep/issues/2745), its [fix](https://github.com/BurntSushi/ripgrep/commit/41d3959a80570725e8c7ac887099721718ee4bc4) and the [immediate parent](https://github.com/BurntSushi/ripgrep/tree/5cc1d69c51d154b135e2581fbee8908ae306c9e3). Both revisions were built with their original `Cargo.lock`. All library tests in `globset` and `ignore` passed, 304 + 203 before and 307 + 204 after. The stock `rg --files` also ran on both.
 
-В исходном отчёте пользователь попытался исключать имена с нежелательными символами с помощью одной строки в корневом `.gitignore`.
+The original report tried to exclude names with unwanted characters using one root `.gitignore` line.
 
 ~~~text
 *[\<\>\:\"\/\\\|\?\*]*
 ~~~
 
-В [разборе правила](https://github.com/BurntSushi/ripgrep/blob/41d3959a80570725e8c7ac887099721718ee4bc4/crates/ignore/src/gitignore.rs#L531-L555) есть буквальный `/`, поэтому к нему не добавляют `**/`. В [генераторе регулярного выражения](https://github.com/BurntSushi/ripgrep/blob/41d3959a80570725e8c7ac887099721718ee4bc4/crates/globset/src/glob.rs#L746-L793) с включённым `literal_separator` обе звёздочки останавливаются на разделителе пути. До изменения класс символов между ними мог поглотить сам разделитель. После изменения он этого не может.
+The [rule parser](https://github.com/BurntSushi/ripgrep/blob/41d3959a80570725e8c7ac887099721718ee4bc4/crates/ignore/src/gitignore.rs#L531-L555) sees a literal `/` and does not prepend `**/`. In the [regex generator](https://github.com/BurntSushi/ripgrep/blob/41d3959a80570725e8c7ac887099721718ee4bc4/crates/globset/src/glob.rs#L746-L793), with `literal_separator` enabled, both stars stop at a path separator. Before the change the character class between them could consume the separator itself.
 
-### Что показать в PR
+### What to show in the PR
 
 ~~~text
-Вход                        До                После
-foo.txt                     виден             виден
-oops?.txt                   исключён          исключён
-a/a                         исключён          виден
-folder/bar.txt              исключён          виден
-folder/sub/deep.txt         исключён          виден
-folder/a?.txt               исключён          виден
+Input                       Before            After
+foo.txt                     visible           visible
+oops?.txt                   excluded          excluded
+a/a                         excluded          visible
+folder/bar.txt              excluded          visible
+folder/sub/deep.txt         excluded          visible
+folder/a?.txt               excluded          visible
 ~~~
 
-Результат снят с двух собранных бинарников на одной файловой структуре. Для `folder/sub/deep.txt` прямое совпадение с полным путём ложно в обеих версиях. Старая версия исключает каталог `folder/sub`, поэтому обход до файла не доходит. Для `folder/a?.txt` важно другое. Правило по-прежнему привязано к корню. Разработчику, желающему искать запрещённые символы на любой глубине, нужно отдельно оценить это поведение. Верификатору достаточно точно показать его.
+These results come from the two built binaries on the same filesystem. For `folder/sub/deep.txt`, the full path does not directly match in either version. The old version excludes `folder/sub`, so traversal never reaches the file. For `folder/a?.txt`, the rule remains rooted. A developer wanting to find forbidden characters at any depth needs to assess that behavior separately. The verifier should accurately expose it.
 
-### От бесконечного множества путей к 26 состояниям
+### From infinitely many paths to 26 states
 
-Модель написана вручную независимо от генератора выражений. Область — относительные Unix-пути из непустых компонентов без NUL, `.` и `..`, без завершающего разделителя. Для прямой проверки пути обозначим через `s` число разделителей, через `bad` наличие одного из остальных символов класса, а через `bad₁` наличие такого символа в первом компоненте.
+The model was written independently of the expression generator. Its domain is relative Unix paths with nonempty components, excluding NUL, `.`, `..` and trailing separators. Let `s` count separators, `bad` indicate any other character in the class, and `bad₁` indicate such a character in the first component.
 
-| Наблюдение | До | После |
+| Observation | Before | After |
 |---|---|---|
-| Сам путь совпал с правилом | `(s = 0 ∧ bad) ∨ s = 1` | `s = 0 ∧ bad` |
-| Совпал путь или один из родителей | `bad₁ ∨ s ≥ 1` | `bad₁` |
+| Path directly matches | `(s = 0 ∧ bad) ∨ s = 1` | `s = 0 ∧ bad` |
+| Path or an ancestor matches | `bad₁ ∨ s ≥ 1` | `bad₁` |
 
-Из двух ревизий забрали выражения непосредственно между разбором правила и добавлением в `GlobSet`. В [обходе состояний](lab.rs#L123) одновременно продвигаются два ДКА, счётчик разделителей с насыщением на двух, признаки запрещённых символов, состояние текущего компонента и результаты на родителях. Если кортеж совпал, все допустимые продолжения будут иметь те же переходы и результаты. Поэтому второй раз раскрывать его не требуется. На каждом допустимом окончании проверяются все четыре клетки таблицы.
+Expressions were taken from both revisions between parsing and insertion into `GlobSet`. The [state traversal](lab.rs#L123) advances two DFAs, a separator counter saturating at two, forbidden-character flags, current component state and ancestor results together. Equal tuples have identical transitions and results for all valid continuations. At each valid ending the four table cells are checked.
 
-- Обход замкнулся на **26 состояниях**. Кратчайшее различие по числу байтов — `a/a`. Его воспроизвели на настоящих бинарниках.
-- Для каждого состояния проверили все допустимые продолжения на один байт, всего 6 612 переходов. У четырёх групп байтов (разделитель, точка, запрещённые, остальные) проверили совпадение **следующего кортежа** внутри группы. Можно оставить 86 переходов. В этом запуске все 6 612 уже просмотрены для обоснования группировки.
-- Отдельно вызвали [нативные методы](lab.rs#L75) `matched` и `matched_path_or_any_parents` на всех 1 107 052 допустимых путях длиной до 9 над символами `a b ? . /` в каждой ревизии. Расхождений с таблицей нет. Прямое решение изменилось для 527 940 путей, с учётом родителей — для 310 628. Частота в этом искусственном наборе ничего не говорит о распространённости ошибки в проектах.
+- The traversal closed at **26 states**. The shortest byte-level difference, `a/a`, was reproduced on the binaries.
+- All valid one-byte continuations were checked, 6,612 transitions in total. Four byte groups (separator, dot, forbidden, other) were checked for identical **next tuples** within each group. This permits 86 transitions. All 6,612 were inspected to justify grouping.
+- The [native methods](lab.rs#L75) `matched` and `matched_path_or_any_parents` were called on all 1,107,052 valid paths up to length 9 over `a b ? . /` in each revision. No table discrepancy was found. Direct decisions changed for 527,940 paths and ancestor-aware decisions for 310,628. These artificial frequencies say nothing about prevalence in projects.
 
-**Граница вывода.** Обход охватывает произвольную длину для извлечённых выражений и явно заданной модели родителей. Доверяем переводу выражений в ДКА. Оптимизированный выбор стратегии `GlobSet`, разбор исходных шаблонов, обход файловой системы и поведение всех конфигураций Rust этим обходом не доказаны. Для них есть нативные прогоны и контрольные примеры. Проверялось конкретное правило из отчёта, не весь язык шаблонов.
+The traversal covers arbitrary lengths for the extracted expressions and explicit ancestor model. It trusts translation to DFAs. Optimized `GlobSet` strategy selection, pattern parsing, filesystem traversal and all Rust configurations remain outside this proof. Native runs and control cases cover selected instances. The claim concerns the specific reported rule.
 
-## 2. Где ломается единый автомат
+## 2. Where the combined automaton fails
 
-Использованы [собственный .gitignore ripgrep](https://github.com/BurntSushi/ripgrep/blob/41d3959a80570725e8c7ac887099721718ee4bc4/.gitignore), [правила rust-lang/rust](https://github.com/rust-lang/rust/blob/087137af9877bea8fb2762d1d50d3930e220acb5/.gitignore) и [шаблон Visual Studio](https://github.com/github/gitignore/blob/2dd7806f98e9d52e8568c52afe126c0721f38dcf/VisualStudio.gitignore). Последний служит крупным внешним входом для Rust-библиотеки. Все три исходных набора дали одинаковые последовательности выражений и флагов на обеих ревизиях. Для измерения роста намеренно построили их целиком. При повторном анализе этой правки достаточно проверить сохранность порядка, флагов, выражений и зависимостей общей реализации.
+We used [ripgrep's .gitignore](https://github.com/BurntSushi/ripgrep/blob/41d3959a80570725e8c7ac887099721718ee4bc4/.gitignore), [rust-lang/rust rules](https://github.com/rust-lang/rust/blob/087137af9877bea8fb2762d1d50d3930e220acb5/.gitignore) and the [Visual Studio template](https://github.com/github/gitignore/blob/2dd7806f98e9d52e8568c52afe126c0721f38dcf/VisualStudio.gitignore). The last is a large external input. All three sets produced identical expression and flag sequences in both revisions. Full automata were deliberately built to measure growth. Reanalysis can instead check preservation of order, flags, expressions and shared implementation dependencies.
 
-В `regex-automata 0.4.18` заданы `MatchKind::All`, привязка к началу, лимит 8 МиБ на плотный ДКА и отдельный лимит 16 МиБ на вспомогательные данные детерминизации. Это выбранные бюджеты эксперимента. Байты ниже — `DFA::memory_usage()` готовых автоматов. Пиковая память процесса будет другой. Время — построение из уже извлечённых выражений. Отдельно считаем состояния, достижимые до сигнала конца входа.
+`regex-automata 0.4.18` uses `MatchKind::All`, start anchoring, an 8 MiB dense DFA limit and a separate 16 MiB determinization workspace limit. These are experiment budgets. Bytes below are `DFA::memory_usage()` for finished automata, excluding peak process memory. Times measure construction from extracted expressions. States reachable before end-of-input are counted separately.
 
-| Набор и число активных правил в исходном порядке | Состояний | Байт | Построение |
+| Set and active rules in original order | States | Bytes | Build |
 |---|---:|---:|---:|
-| ripgrep · все 18 | 314 | 86 092 | 4,5 мс |
-| rust-lang/rust · все 66 | 1 405 | 386 088 | 79,9 мс |
-| VS · 32 | 340 | 98 372 | 13,3 мс |
-| VS · 64 | 4 995 | 2 775 076 | 590 мс |
-| VS · 96 | 10 731 | 6 057 360 | 2,29 с |
-| VS · 104 | 14 439 | 8 137 852 | 3,52 с |
-| VS · 105 | OPEN | превышен лимит ДКА | 3,62 с до остановки |
-| VS · все 234 | OPEN | превышен лимит ДКА | 8,89 с до остановки |
+| ripgrep · all 18 | 314 | 86 092 | 4.5 ms |
+| rust-lang/rust · all 66 | 1 405 | 386 088 | 79.9 ms |
+| VS · 32 | 340 | 98 372 | 13.3 ms |
+| VS · 64 | 4 995 | 2 775 076 | 590 ms |
+| VS · 96 | 10 731 | 6 057 360 | 2.29 s |
+| VS · 104 | 14 439 | 8 137 852 | 3.52 s |
+| VS · 105 | OPEN | DFA limit exceeded | 3.62 s until stop |
+| VS · all 234 | OPEN | DFA limit exceeded | 8.89 s until stop |
 
-На исследованных соседних префиксах границу пересекает [`_TeamCity*`](https://github.com/github/gitignore/blob/2dd7806f98e9d52e8568c52afe126c0721f38dcf/VisualStudio.gitignore#L166). Искали переход двоичным поиском внутри интервала 96…128. Все меньшие префиксы не перебирали. Другая последовательность правил или размер таблиц изменит границу.
+In the adjacent prefixes studied, [`_TeamCity*`](https://github.com/github/gitignore/blob/2dd7806f98e9d52e8568c52afe126c0721f38dcf/VisualStudio.gitignore#L166) crosses the boundary. Binary search covered 96–128. Earlier prefixes were not all enumerated. Different rule order or table sizes change the boundary.
 
-**Почему важно сочетание правил.** В первых 64 правилах одновременно нужно помнить, что мы внутри `bin/`, что имя уже содержало `.received.` и какие окончания ещё могут совпасть. Диагностический прогон без правила №34 `**/[Bb]in/*` дал 2 525 состояний, без №43 `*.received.*` — 2 863, без обоих — 1 459 вместо 4 995. Это измерение влияния. В решении сохранены все правила. Количество правил само по себе плохо предсказывает стоимость.
+The first 64 rules must remember whether a path is inside `bin/`, whether a name contains `.received.` and which suffixes might match. Removing rule 34 `**/[Bb]in/*` diagnostically gave 2,525 states, removing rule 43 `*.received.*` gave 2,863, and removing both gave 1,459 instead of 4,995. The solution retains all rules. Rule count alone poorly predicts cost.
 
-### Как разделить проверку и сохранить приоритет
+### Partitioning while preserving priority
 
-[Код ripgrep](https://github.com/BurntSushi/ripgrep/blob/41d3959a80570725e8c7ac887099721718ee4bc4/crates/ignore/src/gitignore.rs#L271-L292) отдаёт последнее подходящее правило с учётом признака каталога. Делим упорядоченный список на последовательные блоки. Каждый возвращает индексы совпадений. Отбрасываем неприменимые к файлу правила каталогов, берём наибольший исходный индекс и смотрим флаг исключения `!`. Пустое множество означает отсутствие решения. Максимум объединения совпадает с максимумом локальных максимумов, поэтому совместное состояние всех блоков для этого вывода не требуется.
+[ripgrep's code](https://github.com/BurntSushi/ripgrep/blob/41d3959a80570725e8c7ac887099721718ee4bc4/crates/ignore/src/gitignore.rs#L271-L292) returns the last matching rule with directory status considered. Split the ordered list into consecutive blocks. Each returns matching indices. Filter inapplicable directory rules, select the largest original index and inspect its `!` flag. An empty set yields no decision. The maximum of the union equals the maximum of local maxima, so a joint state for all blocks is unnecessary for this result.
 
-1. Для каждого блока [обошли произведение](lab.rs#L199) его ДКА и автоматов отдельных правил этого блока. Для каждого достижимого состояния проверили точное совпадение наборов индексов при завершении строки. Проверены все продолжения по 256 байтам. Оба пути используют одну библиотеку преобразования регулярных выражений. Общая ошибка трансляции может остаться незамеченной.
-2. Для 234 правил в 15 блоках до 16 правил суммарный размер ДКА составил **2 036 156 байт**. Самый большой блок занял 384 560 байт. На построение ушло 191 мс, на сверку с отдельными правилами ещё 167 мс. Суммарно обошли 7 511 состояний локальных произведений. Это не размер полного произведения.
-3. Сверили итоговый выбор `None / Ignore / Whitelist` с [нативным методом](lab.rs#L232) на 473 путях в режимах «файл» и «каталог» для каждого набора. Всего 2 838 сравнений, расхождений нет. Взяты имена из дерева ripgrep и адресные случаи с расширениями, вложенными каталогами и исключениями. Контрольная ошибка «взять первое совпадение» меняет 26 ответов VS и 2 ответа Rust. Пример — `.vscode/extensions.json`.
+1. For each block, [traverse the product](lab.rs#L199) of its DFA and the individual rule automata. Check exact matching index sets at every reachable ending and all 256 byte continuations. Both paths use the same regex translation library, so a shared translation error can remain undetected.
+2. For 234 rules in 15 blocks of up to 16 rules, total DFA size was **2 036 156 bytes**. The largest block used 384 560 bytes. Construction took 191 ms and checking against individual rules 167 ms. Local products totaled 7 511 states.
+3. Compare `None / Ignore / Whitelist` with the [native method](lab.rs#L232) on 473 paths as both files and directories for each set. All 2 838 comparisons agreed. Names came from the ripgrep tree and targeted extension, nested-directory and exception cases. A mutation choosing the first match changed 26 VS and 2 Rust answers, including `.vscode/extensions.json`.
 
-**Что даёт это для PR.** В [дополнительном опыте](lab.rs#L466) добавили строку #2745 к настоящему шаблону VS. Среди 946 пар «путь, признак каталога» у 288 был ровно один разделитель. Из них 135 уже исключены другими правилами, 15 явно разрешены, для 138 нет решения. При добавлении строки в начало итоговый признак игнорирования меняется между версиями в 138 случаях. При добавлении в конец — в 153. Составное решение и источник победившего правила сверены с библиотекой. Это комбинированный сценарий, в оригинальном шаблоне такой строки нет.
+In the [additional experiment](lab.rs#L466), the #2745 line was inserted into the real VS template. Of 946 path/directory pairs, 288 had one separator. Of these, 135 were already ignored by other rules, 15 explicitly allowed and 138 undecided. Inserting the line first changed the final ignore decision between revisions in 138 cases, and inserting it last changed 153. The composed result and winning rule were checked against the library. This is a combined scenario, absent from the original template.
 
-### Какой размер блока выбрать
+### Choosing block size
 
-Медианы трёх запусков на всех 234 правилах. Последний столбец — сбор всех совпадений по блокам для 473 путей, повторённых 20 раз. Это цена повторных запросов к экспериментальному представлению. Она исключает файловую систему и применение приоритетов.
+Medians of three runs on all 234 rules. The last column collects all matches for 473 paths repeated 20 times, excluding filesystem and priority application costs.
 
-| Правил в блоке | Суммарно байт | Построение, мс | Проверка блоков, мс | 9 460 запросов, мс |
+| Rules per block | Total bytes | Build, ms | Check blocks, ms | 9 460 queries, ms |
 |---:|---:|---:|---:|---:|
-| 1 | 678 328 | 10,2 | неприменимо | 69,2 |
-| 4 | 941 948 | 27,6 | 44,1 | 16,8 |
-| 8 | 1 313 100 | 62,4 | 67,1 | 7,8 |
-| 16 | 2 036 156 | 193,1 | 173,7 | 3,5 |
-| 32 | 3 857 472 | 807,4 | 553,1 | 1,8 |
+| 1 | 678 328 | 10.2 | n/a | 69.2 |
+| 4 | 941 948 | 27.6 | 44.1 | 16.8 |
+| 8 | 1 313 100 | 62.4 | 67.1 | 7.8 |
+| 16 | 2 036 156 | 193.1 | 173.7 | 3.5 |
+| 32 | 3 857 472 | 807.4 | 553.1 | 1.8 |
 
-Для разовой проверки изменения начинать с отдельных затронутых правил. При тысячах повторных запросов объединять часто используемые правила. Плата за больший блок — более дорогие построение и повторная проверка. Ширина 16 демонстрирует работоспособность, единого оптимума здесь нет. Для новых проектов выбирать по замерам затрат на построение, проверку и ожидаемое число обращений.
+For one-off verification start with affected individual rules. For thousands of queries group frequently used rules. Larger blocks cost more to build and recheck. Width 16 demonstrates feasibility. Choose for new projects using measured construction, checking and expected query costs.
 
-## 3. Когда взрывается одно правило
+## 3. Growth in one rule
 
-Контролируемое семейство шаблонов `*a` и затем `k` знаков `?` подано в реальный `GlobBuilder` с `literal_separator(true)`. Это специально сконструированная нагрузка. Смысл — в имени без `/` байт на расстоянии `k` от последнего должен быть `a`. Слева направо до конца входа неизвестно, какой из последних `k+1` байтов решит исход. Любые две разные строки из `a` и `b` длины `k+1` можно различить, дописав столько символов, чтобы различающийся байт оказался проверяемым. Отсюда не менее `2^(k+1)` различимых состояний однопроходного ДКА для этого направления.
+A controlled family of `*a` followed by `k` question marks was passed to the real `GlobBuilder` with `literal_separator(true)`. In a name without `/`, the byte at distance `k` from the last must be `a`. Reading forward, the decisive byte among the last `k+1` is unknown until end-of-input. Any two distinct strings over `a,b` of length `k+1` can be distinguished by appending enough characters to expose the differing byte. Thus at least `2^(k+1)` distinguishable one-pass DFA states are required in that direction.
 
-| k | Слева направо | Справа налево |
+| k | Left to right | Right to left |
 |---:|---:|---:|
 | 4 | 33 | 7 |
 | 8 | 513 | 11 |
 | 12 | 8 193 | 15 |
 | 16 | 131 073 | 19 |
-| 17 | OPEN при 8 МиБ | 20 |
-| 20 | OPEN при 8 МиБ | 23 |
-| 256 | не запускали | 259 |
+| 17 | OPEN at 8 MiB | 20 |
+| 20 | OPEN at 8 MiB | 23 |
+| 256 | not run | 259 |
 
-Здесь состояния достижимы по алфавиту `a,b` до конца входа. Обратный автомат собран из того же выражения с `reverse(true)`. [Независимая модель](lab.rs#L353) отсчитывает `k` байтов, проверяет следующий, отвергает любой разделитель и слишком короткий ввод. С ней сверены все переходы обратного автомата по 256 байтам для каждого проверенного `k`. Есть дополнительные прогоны обычного `GlobMatcher` на конкретных строках. Перевод выражения в обратный автомат остаётся частью доверенной реализации.
+States here are reachable over `a,b` before end-of-input. The reverse automaton was built from the same expression with `reverse(true)`. The [independent model](lab.rs#L353) counts `k` bytes, checks the next, and rejects separators or short inputs. All reverse transitions over 256 bytes were checked for each tested `k`. Additional concrete cases ran through stock `GlobMatcher`. Translation to the reverse automaton remains trusted.
 
-При наличии произвольного доступа к имени можно начать с конца. Для однонаправленного потока требуется обосновать буферизацию или другой алгоритм. Нижняя граница на число состояний явного ДКА не означает экспоненциальной памяти любого алгоритма. Например, кольцевой буфер хранит только последние `k+1` байтов и признак разделителя. На реальном наборе VS даже обратный общий автомат превысил те же 8 МиБ.
+Random access allows starting at the end. A one-way stream needs justified buffering or another algorithm. The explicit DFA lower bound does not imply exponential memory for every algorithm. A ring buffer can retain the last `k+1` bytes and a separator flag. Even reversing the full real VS automaton exceeded 8 MiB.
 
-## 4. Что перенести в CircuitPR
+## 4. Implications for CircuitPR
 
-1. **Начать с наблюдения.** Для #2745 отдельно запросить прямое совпадение, решение с предками и фактическую выдачу. В PR показать кратчайший различающий путь и первый каталог, где остановился обход.
-2. **Повторно использовать общее поведение.** Если порядок и флаги правил сохранены, сравнивать изменившиеся предикаты. Для каждой найденной разницы выяснять, может ли более приоритетное правило её скрыть. Изменившийся механизм выбора победителя проверять отдельно.
-3. **При росте произведения искать способ собрать ответ из частей.** Для приоритетов подходит максимум индексов с фильтрацией по типу. Для другого оператора понадобится собственное обоснование. Внутри одного сложного правила менять направление или представление.
-4. **После исчерпания бюджета показать, что осталось.** Например, «234 правила разделены на 15 блоков. Совпадения блоков сверены полностью на уровне выражений. Вызовы Rust проверены на 946 входах. Для всех строк остаётся проверить выбор оптимизированной стратегии». Нельзя присваивать всей программе статус доказанного соответствия.
+1. Start with the observation. For #2745, query direct matching, ancestor-aware decisions and actual listing separately. Show the shortest distinguishing path and first directory where traversal stops.
+2. Reuse shared behavior. When order and flags are unchanged, compare changed predicates and check whether higher-priority rules mask each difference. Check a changed winner-selection mechanism separately.
+3. When the product grows, look for a justified way to compose results. Priority uses the maximum index after type filtering. Other operators need their own justification. Change direction or representation for a complex individual rule.
+4. After exhausting the budget, show what remains. For example, 234 rules were split into 15 blocks, block matches checked fully at the expression level, and Rust calls checked on 946 inputs. Optimized strategy selection still needs checking for all strings. Do not assign the entire program a proven status.
 
-Следующий наиболее полезный контроль — автоматически сверять выбор специализированного пути `GlobSet` (литерал, расширение, basename, regex) с исходным выражением по отдельности и воспроизводить найденные различия на штатном Rust. Этот слой пока связывает доказательство и исполняемый код через испытания.
+The next useful check is to compare each specialized `GlobSet` path (literal, extension, basename, regex) against the original expression and reproduce differences in stock Rust. This layer currently connects proof and executable code through tests.
 
-## Воспроизведение
+## Reproduction
 
-На Unix с Python 3, GitHub CLI с доступом к публичным репозиториям, `tar`, Cargo и Rust 1.96+ из этой папки выполнить `python3 -u run.py`. Для первого запуска нужен доступ к GitHub и crates.io. Версии закреплены в [run.py](run.py). Среда сохранённого прогона — macOS arm64, rustc 1.100.1. Время зависит от машины. Значения вне таблицы медиан — отдельные измерения. `OPEN` при достижении лимита ожидаем в контрольных опытах. Неожиданное расхождение останавливает проверяющий код.
+On Unix with Python 3, GitHub CLI access to public repositories, `tar`, Cargo and Rust 1.96+, run `python3 -u run.py` here. Initial setup needs GitHub and crates.io. Versions are pinned in [run.py](run.py). The saved run used macOS arm64 and rustc 1.100.1. Timing varies by machine. Values outside the median table are individual measurements. `OPEN` at the limit is expected in control experiments. Unexpected discrepancies stop the checker.
 
-Штатные тесты и CLI выполняются из неизменённых исходников. Для доступа к промежуточным выражениям [отдельная копия](run.py#L77) библиотеки `ignore` печатает выражение и два флага при включённой трассировке. Вызовы её API для сравнений идут без печати. Утилита проверки использует дополнительные возможности `regex-automata` для построения плотных ДКА. Общего импортёра Rust, генератора кода или UI CircuitPR в этом опыте нет.
+Stock tests and CLI run on unchanged sources. A [separate copy](run.py#L77) of `ignore` prints the expression and two flags when tracing is enabled. API comparisons run without printing. The checker uses additional `regex-automata` features to build dense DFAs. This experiment has no general Rust importer, generator or CircuitPR UI.
 
-В папке `work/` остаются два архива и дерева исходников, сборки, извлечённые выражения, тестовые пути и промежуточные логи. Их можно убрать после изучения эксперимента — сценарий создаст их заново. Для повторения нужны `run.py` и `lab.rs`. Для сравнения сохранить также `results.txt` и этот отчёт. Всю папку эксперимента можно архивировать после переноса выводов в проект и завершения повторных измерений.
+`work/` holds two archives and source trees, builds, extracted expressions, test paths and intermediate logs. These can be removed after inspection and regenerated by the script. Reproduction needs `run.py` and `lab.rs`. Keep `results.txt` and this report for comparison. Archive the experiment after its conclusions have been transferred and repeat measurements are complete.
 
-## 5. Проверка исходного Rust в CircuitPR
+## 5. Checking original Rust in CircuitPR
 
-[Воспроизводимый опыт](../tests/ripgrep.rs) использует локальные деревья `work/base` и `work/head`. Запуск из корня CircuitPR
+The [reproducible experiment](../tests/ripgrep.rs) uses local `work/base` and `work/head` trees. From the CircuitPR root run
 
 ~~~sh
 cargo test -p circuit --test ripgrep -- --ignored
 ~~~
 
-Нужны оба дерева, `rustc` и Z3. При явном запуске отсутствие дерева или решателя приводит к ошибке. Путь к решателю можно задать через `CIRCUIT_Z3`. Сетевые запросы и сборка Cargo-проектов ripgrep в этом опыте не выполняются.
+Both trees, `rustc` and Z3 are required. Explicit execution fails if a tree or solver is missing. Set `CIRCUIT_Z3` for the solver path. This experiment makes no network requests and does not build the ripgrep Cargo projects.
 
-### Разрешённые байты имени группы
+### Allowed group-name bytes
 
-В обеих ревизиях приватная функция `matcher::interpolate::is_valid_cap_letter` принимает `&u8`. Независимая схема задаёт три диапазона ASCII и символ подчёркивания. CircuitPR извлекает тело из исходника, сравнивает его со схемой через Z3 и получает `PROVED` для обеих ревизий. Затем тест компилирует точный фрагмент функции отдельно через `rustc` и сравнивает результаты исходника, схемы и извлечения на всех 256 байтах. Сигнатура с неизменяемой ссылкой представлена в схеме значением байта.
+In both revisions the private `matcher::interpolate::is_valid_cap_letter` accepts `&u8`. An independent model specifies three ASCII ranges and underscore. CircuitPR extracts the body, compares it with the model using Z3 and returns `PROVED` for both revisions. The test separately compiles the exact function fragment using `rustc` and compares source, model and extraction on all 256 bytes. The immutable reference is represented by a byte value in the model.
 
-В контрольной копии подчёркивание заменено на дефис. Проверка возвращает `REFUTED` с воспроизведённым различием. Отдельно скомпилированный изменённый фрагмент совпадает с извлечением на всех 256 байтах. Два отличающихся входа — `-` и `_`. Исходники ripgrep остаются неизменными.
+In the control copy underscore is replaced by hyphen. Verification returns `REFUTED` with a reproduced difference. The separately compiled mutation agrees with extraction on all 256 bytes. The two differing inputs are `-` and `_`. Original ripgrep sources remain unchanged.
 
-### Где заканчивается доказательство
+### Where the proof ends
 
-`find_cap_ref` в том же файле последовательно проверяет префикс, скобки и имя, а затем разбирает номер группы. Извлечение оставляет функцию непрозрачной. Первая граница — параметр `&[u8]` и возвращаемый `Option<CaptureRef>`. Дальше нужны индексирование с проверками границ, цикл с `get`, преобразование UTF-8 и разбор числа. Верификация одного предиката не доказывает корректность всего разбора.
+`find_cap_ref` in the same file checks a prefix, brackets and name, then parses the group number. Extraction leaves the function opaque. The first boundary is its `&[u8]` parameter and `Option<CaptureRef>` return. Further work requires bounds-checked indexing, a `get` loop, UTF-8 conversion and number parsing. Verifying one predicate does not establish the entire parser.
 
-Для проверки этого участка тест отдельно компилирует точные исходные определения `CaptureRef`, `Ref`, `find_cap_ref` и `is_valid_cap_letter` и сравнивает результат с независимым разбором. Проверены 131 593 входа, включая все двухбайтовые строки, все сочетания двух байтов после `$`, скобочные случаи и границы `u32`. Это конечная выборка для парсера. Доказательства на всех длинах пока нет. Оба нативных запуска используют изолированные фрагменты и не подтверждают поведение полной сборки ripgrep.
+The test separately compiles the exact `CaptureRef`, `Ref`, `find_cap_ref` and `is_valid_cap_letter` definitions and compares them with an independent parser. It checks 131 593 inputs, including all two-byte strings, all two-byte combinations after `$`, bracket cases and `u32` boundaries. This is a finite sample. There is no proof for all lengths yet. Both native runs use isolated fragments and do not establish behavior of the full ripgrep build.

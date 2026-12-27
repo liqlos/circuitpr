@@ -1,36 +1,30 @@
-# Числовые классы на двух реальных PR
+# Numeric classes on two real PRs
 
-Здесь проверяется, какие входы можно объединить для поиска различий между двумя реализациями. `run.py` компилирует исходные вычисления через небольшие адаптеры и проверяет каждое предложенное объединение на конечной сетке. `samples.json` содержит результаты, контрольные примеры и контрпримеры объединений. После исследования каталог можно архивировать вместе с исходными срезами.
+This experiment checks which inputs can be grouped when searching for differences between implementations. `run.py` compiles the original computations through small adapters and checks each proposed grouping on a finite grid. `samples.json` contains results, controls and counterexamples to groupings. Archive with source excerpts after research.
 
-Запуск из корня проекта
-
-```sh
-python3 pr-lab/numeric/run.py
-```
-
-Нужны Python 3 и `rustc` с поддержкой edition 2024. Сеть и сборка upstream не нужны. Новый файл можно получить через `--output путь/к/новому.json`. Скрипт использует закреплённые исходники и адаптеры из [DataFusion](../query/README.md) и [Rapier](../engine/README.md). Исходный метод DataFusion проверяется по SHA-256, обёртки Rapier также проверяются по SHA-256. Происхождение и лицензии описаны рядом с исходниками.
+Run from the root with `python3 pr-lab/numeric/run.py`. Python 3 and a `rustc` supporting edition 2024 are required. No network or upstream build is needed. Use `--output /path/to/new.json` for a new file. The script uses pinned sources and adapters from [DataFusion](../query/README.md) and [Rapier](../engine/README.md), checking SHA-256 for the DataFusion method and Rapier wrappers. Provenance and licenses are next to the sources.
 
 ## DataFusion
 
-В [PR #28780](https://github.com/apache/datafusion/pull/28780#discussion_r5062296089) результат подстановки SUM зависит от точности статистики, наличия ненулевых значений и знака нуля. Например, при неизвестных счётчиках и точной сумме `+0.0` обе версии отказываются от подстановки. При `-0.0` проверенная версия возвращает литерал, исправленная отказывается. Сравнение чисел считает эти нули равными, а используемый адаптер `ScalarValue` сравнивает их биты.
+In [PR #28780](https://github.com/apache/datafusion/pull/28780#discussion_r5062296089), SUM substitution depends on statistics precision, presence of non-null values and the sign of zero. With unknown counts and an exact sum of `+0.0`, both versions decline substitution. For `-0.0`, the reviewed version returns a literal and the fix declines. Numeric comparison treats the zeros as equal, while the `ScalarValue` adapter compares their bits.
 
-На 2930 допустимых комбинациях обнаружено 22 расхождения проверенной версии с независимым контрактом, у исправленной 0. Грубая группировка даёт 86 классов и одно неверное объединение. Классификатор с учётом раннего отказа, типа, состояния счётчиков и знака нуля даёт 12 классов и ни одного неверного объединения на этой сетке. Это позволяет выбрать 12 представителей для этой проверки после подтверждения классов. Проверяется форма результата и факт расхождения с контрактом, включая битовое различие нулей. Значение ненулевого литерала внутри класса может меняться.
+Of 2930 valid combinations, 22 reviewed results differ from the independent contract and zero fixed results do. Coarse grouping yields 86 classes and one invalid merge. A classifier accounting for early rejection, type, count state and zero sign yields 12 classes without invalid merges on this grid. After validation, 12 representatives suffice for this check. The checked property is result form and whether it differs from the contract, including zero bits. Nonzero literal values can vary within a class.
 
-Неизвестный счётчик, приблизительный счётчик и точный ноль хранятся раздельно во входе. Для данного решения неизвестное и приблизительное могут попадать в один класс. Для другой операции такое объединение нужно проверить заново. Сетка охватывает `f64`, `i64`, NULL, точную, приблизительную и отсутствующую сумму, счётчики 0, 1, 2, 3, 8 и неизвестную или приблизительную статистику. Исключены противоречивые точные счётчики. NaN и бесконечности не проверены.
+Unknown, approximate and exact zero counts remain distinct inputs. Unknown and approximate can share a class for this decision. Check that grouping again for other operations. The grid covers `f64`, `i64`, NULL, exact, approximate and absent sums, counts 0, 1, 2, 3, 8, and unknown or approximate statistics. Contradictory exact counts are excluded. NaN and infinities are untested.
 
 ## Rapier
 
-В [PR #114](https://github.com/dimforge/rapier/pull/114#discussion_r578411687) проверенная ветка отскока пропускала вклад расстояния в правую часть ограничения. При относительной скорости −4, расстоянии 0.125, коэффициенте восстановления 0.5, нулевом импульсе и обратном шаге 8 получаются −6 и −5. При расстоянии 0 обе версии дают −6.
+In [PR #114](https://github.com/dimforge/rapier/pull/114#discussion_r578411687), the reviewed bouncing branch omits the distance contribution to the constraint right-hand side. Relative velocity −4, distance 0.125, restitution 0.5, zero impulse and inverse time step 8 yield −6 and −5. At distance zero both yield −6.
 
-На 1260 обычных сочетаниях 360 результатов различаются. Четыре класса по признакам отскока и положительного расстояния сохраняют факт различия на этой сетке. Ещё 72 входа проверяют округление. На одном из них положительное субнормальное расстояние добавляется к большой по модулю скорости и исчезает при округлении `f32`. Грубая группировка объединяет случаи с разным результатом проверки. Проверка близости вклада к шагу представления числа возвращается к конкретным входам для неоднозначных случаев. Получается 22 класса без конфликтов на 1332 входах. Для сравнения, полное различение битовых входов даёт 1320 классов.
+On 1260 ordinary combinations, 360 results differ. Four classes based on bounce and positive distance preserve the difference property on this grid. Another 72 inputs test rounding. In one case a positive subnormal distance disappears when added to a large velocity in `f32`. Coarse grouping merges cases with different results. Checking the contribution against the representation spacing falls back to concrete inputs for ambiguous cases. This yields 22 classes without conflicts on 1332 inputs. Full bitwise input distinction yields 1320 classes.
 
-Используются двумерные векторы с фиксированной нормалью и `inv_dt = 8`. Независимый контракт вычисляет правую часть с округлением после каждой операции `f32`. Исправленная версия совпала с ним по числовому значению на всей сетке. Опыт не проверяет полный решатель контактов, достижимость всех комбинаций, SIMD и другие значения шага времени.
+The experiment uses 2D vectors with a fixed normal and `inv_dt = 8`. The independent contract rounds each `f32` operation. The fixed version matches numerically on the grid. The full contact solver, reachability of all combinations, SIMD and other time steps are outside the experiment.
 
-## Как перенести подход в CircuitPR
+## Applying the approach
 
-1. Указать наблюдаемое свойство и правила сравнения. Для SUM важны отказ, NULL, литерал и биты нуля. Для контакта важен результат арифметики при выбранной точности.
-2. Выделить кандидаты классов из условий программы, типов и контракта. Сохранить значения по обе стороны границ, неизвестные данные и особые представления чисел.
-3. Проверить, что внутри каждого класса выбранное свойство одинаково. В опыте это исчерпывающая проверка конечной сетки. В рабочем режиме для полного класса нужна отдельная проверка решателем или доказанное правило переноса.
-4. При конфликте разделить класс. Если подтвердить разделение в пределах бюджета нельзя, оставить конкретные примеры и показать непроверенную область. Возврат к примерам сохраняет возможность ревью, но не даёт гарантии для остальных входов.
+1. Specify the observation and equality rules. SUM needs rejection, NULL, literal and zero bits. Contacts need arithmetic results at the chosen precision.
+2. Derive candidate classes from program conditions, types and the contract. Preserve boundary neighbors, unknown data and special numeric representations.
+3. Check that the property is constant within each class. This experiment exhaustively checks a finite grid. A full class needs a solver check or proven transfer rule.
+4. Split conflicting classes. If the budget cannot establish the split, retain concrete examples and report the unchecked region. Examples support review and give no guarantee for other inputs.
 
-Проверка классов в этом опыте сама исполняет всю сетку. Число представителей показывает потенциальное сокращение повторных прогонов после валидации, а не измеренное ускорение первого прогона. Ни 12, ни 22 класса не доказаны для всего пространства чисел с плавающей точкой. Сравнение значений также не устанавливает корректность бизнес-логики.
+Class validation here executes the entire grid. Representative counts indicate potential savings on subsequent runs after validation. Neither the 12 nor the 22 classes are proven for the entire floating-point space. Value equality also does not establish business correctness.

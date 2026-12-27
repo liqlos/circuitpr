@@ -1,16 +1,16 @@
-# Iced · позиция окна ввода
+# Iced · input window position
 
-Опыт воспроизводит [замечание в PR #2793](https://github.com/iced-rs/iced/pull/2793#discussion_r1953473792) о вызове IME при выделенном тексте. В [проверенной ревизии](https://github.com/iced-rs/iced/blob/7979125ed793918dd4a0e5a1ddec8d17bffbd5bf/widget/src/text_input.rs#L1318-L1354) запрос находится внутри ветви `Index`. В [следующем коммите](https://github.com/iced-rs/iced/commit/f62529747570144eb3e4822dde514d46a65b86ee) запрос выполняется при фокусе окна и для выделения. PR [влит](https://github.com/iced-rs/iced/pull/2793) 13 февраля 2025 года.
+This experiment reproduces the [PR #2793 comment](https://github.com/iced-rs/iced/pull/2793#discussion_r1953473792) about IME requests for selected text. In the [reviewed revision](https://github.com/iced-rs/iced/blob/7979125ed793918dd4a0e5a1ddec8d17bffbd5bf/widget/src/text_input.rs#L1318-L1354), the request is inside the `Index` branch. In the [next commit](https://github.com/iced-rs/iced/commit/f62529747570144eb3e4822dde514d46a65b86ee), it runs for both cursor and selection when the window has focus. The PR was [merged](https://github.com/iced-rs/iced/pull/2793) on February 13, 2025.
 
-[review.rs](review.rs) и [fixed.rs](fixed.rs) содержат точные ветвления из указанных ревизий с удалённым общим отступом. Внешняя обёртка `TextInput::redraw` создана для опыта. [main.rs](main.rs) предоставляет минимальные состояния окна и курсора, записывает вызовы IME и запроса перерисовки. Индекс выделения для IME повторяет выбор `min(start, end)` из исходного `TextInput::input_method`. Полный графический интерфейс и реальный оконный менеджер не запускаются. Расположение и поведение нативного окна за границами опыта.
+[review.rs](review.rs) and [fixed.rs](fixed.rs) contain the exact branches from those revisions, with common indentation removed. The outer `TextInput::redraw` wrapper was created for the experiment. [main.rs](main.rs) supplies minimal window and cursor states and records IME and redraw requests. The selection index uses the same `min(start, end)` choice as the original `TextInput::input_method`. No full GUI or real window manager runs. Native window placement and behavior are outside this experiment.
 
 ```sh
 python3 pr-lab/browser/run.py
 python3 pr-lab/browser/run.py --verify-source
 ```
 
-Первая команда компилирует локальные снимки через rustc в очищенном окружении и сверяет [результаты](results.tsv). Вторая дополнительно проверяет SHA-256 исходных файлов GitHub и точное совпадение извлечённых ветвлений. При отсутствии кэша использует `gh api`. Кэш исходников и временные сборки находятся в `.tools/pr-lab/browser`. `--fetch` обновляет кэш с проверкой хешей. Лицензия исходников сохранена в [LICENSE](LICENSE).
+The first command compiles the local snapshots with rustc in a clean environment and checks [results](results.tsv). The second also checks SHA-256 hashes of the GitHub source files and exact equality of the extracted branches. It uses `gh api` when the cache is absent. Source caches and temporary builds live in `.tools/pr-lab/browser`. `--fetch` refreshes the cache with hash verification. The source license is in [LICENSE](LICENSE).
 
-Для задания сравнения доступны `review.rs#TextInput::redraw` и `fixed.rs#TextInput::redraw` с разными версиями одного участка. Нейтральный контракт для обеих версий — при перерисовке сфокусированного окна обновлять сведения IME для курсора и выделения. Мигание курсора планируется только для одиночного индекса. При отсутствии фокуса вызовов нет.
+For comparison, use `review.rs#TextInput::redraw` and `fixed.rs#TextInput::redraw`. The neutral contract updates IME information for both the cursor and selection when redrawing a focused window. Cursor blinking is scheduled only for a single index. An unfocused window makes no calls.
 
-Каталог можно архивировать вместе с оценками, сохранив снимки, результаты и лицензию.
+This directory can be archived with the evaluations, keeping snapshots, results and license.

@@ -1,35 +1,35 @@
-# SD/MMC · жизненный цикл кластеров
+# SD/MMC · cluster lifecycle
 
-[PR #256](https://github.com/rust-embedded-community/embedded-sdmmc-rs/pull/256) меняет управление FAT-цепочками в настоящем драйвере. В PR девять файлов и шесть коммитов. Автор обнаружил утечки при удалении и неверный счётчик после усечения. [Обсуждение](https://github.com/rust-embedded-community/embedded-sdmmc-rs/pull/256#discussion_r4238455013) отдельно поднимает различие между освобождением всей цепочки и отсечением хвоста. Исходная база [a124253](https://github.com/rust-embedded-community/embedded-sdmmc-rs/commit/a1242532fc450a5a27a0262dfefffbdb4d4457e4), исправление [e340414](https://github.com/rust-embedded-community/embedded-sdmmc-rs/commit/e340414fd84627ae1b918d629708b359fbd60cf2). Эти версии показывают базу и итог PR. Они не являются парой «строка до и после замечания».
+[PR #256](https://github.com/rust-embedded-community/embedded-sdmmc-rs/pull/256) changes FAT-chain management in a real driver. It spans nine files and six commits. The author found leaks on deletion and an incorrect count after truncation. The [discussion](https://github.com/rust-embedded-community/embedded-sdmmc-rs/pull/256#discussion_r4238455013) distinguishes freeing a whole chain from detaching its tail. The [base a124253](https://github.com/rust-embedded-community/embedded-sdmmc-rs/commit/a1242532fc450a5a27a0262dfefffbdb4d4457e4) and [fix e340414](https://github.com/rust-embedded-community/embedded-sdmmc-rs/commit/e340414fd84627ae1b918d629708b359fbd60cf2) represent the PR base and result. They do not represent a single line before and after a comment.
 
-## Воспроизведение
+## Reproduce
 
-Из корня проекта выполнить
+From the project root run
 
 ```sh
 python3 pr-lab/driver/run.py --upstream
 python3 pr-lab/driver/chain_model.py
 ```
 
-Первый запуск требует Python 3 с `tarfile` data filter, Rust 1.87 или новее, `gh` и доступ к GitHub и crates.io. Исходники скачиваются через `gh api` по закреплённым SHA, содержимое деревьев сверяется с SHA-256. Для повторного запуска без сети использовать `--offline --upstream`. Зависимости закреплены в [Cargo.lock](Cargo.lock). Для вывода [таблицы](results.json) в новый файл добавить `--output путь`. Рабочие копии, кеш Cargo и отдельные target каждой версии лежат в `.tools/pr-lab/driver/`. Раздельные target нужны, чтобы Cargo не переиспользовал артефакт одноимённого пакета другой ревизии. Сборка получает очищенное окружение без пользовательских токенов.
+The first run requires Python 3 with the `tarfile` data filter, Rust 1.87 or newer, `gh`, and access to GitHub and crates.io. Sources are fetched by pinned SHA through `gh api` and tree contents checked with SHA-256. For an offline rerun use `--offline --upstream`. Dependencies are pinned in [Cargo.lock](Cargo.lock). Add `--output PATH` to write the [table](results.json) to a new file. Checkouts, Cargo cache and separate target directories live in `.tools/pr-lab/driver/`. Separate targets prevent Cargo from reusing artifacts of a same-named package from another revision. Builds receive a clean environment without user tokens.
 
-[Проверка](probe.rs) компилирует полную библиотеку каждой версии. Она использует штатный RAM BlockDevice и FAT32 образ upstream, пишет 8192 байт, удаляет файл, снова пишет и открывает его с усечением. После закрытия тома проверяются отдельно FSInfo и свободные записи FAT. Фикс проходит, база падает на проверке. Штатный тест `truncate_counts_every_freed_cluster` запускается с `--upstream`. RAM-образ занимает около 512 МиБ, версии исполняются последовательно.
+The [probe](probe.rs) builds the full library for each version. It uses the upstream RAM BlockDevice and FAT32 image, writes 8192 bytes, deletes the file, writes again and opens it with truncation. After closing the volume, FSInfo and free FAT entries are checked separately. The fix passes and the base fails. The upstream `truncate_counts_every_freed_cluster` test runs with `--upstream`. The RAM image takes about 512 MiB and versions run sequentially.
 
-В [таблице](results.json) после удаления база сохраняет 81459 свободных кластеров, исправление возвращает 81461. После усечения на базе FAT содержит 81458 свободных кластеров, FSInfo сообщает 81457. В исправлении оба значения равны 81460. Для файла в два кластера усечение сохраняет первый кластер. Проверка относится к данному образу и последовательности действий. Она не проверяет электрический интерфейс SD, реальную устойчивость записи и произвольные повреждённые тома.
+In the [table](results.json), after deletion the base retains 81459 free clusters and the fix returns 81461. After truncation the base FAT contains 81458 free clusters while FSInfo reports 81457. In the fix both are 81460. Truncating a two-cluster file preserves the first cluster. This check covers the given image and sequence. It does not test the electrical SD interface, actual write durability or arbitrary damaged volumes.
 
-## Архитектура проверки
+## Verification architecture
 
-Состояние модели содержит корневую ссылку каталога, связи выделенных кластеров и известный либо неизвестный счётчик свободных кластеров. Для каждой операции важны переходы состояния и наблюдаемые эффекты.
+The model state contains the directory root reference, links between allocated clusters and a known or unknown free-cluster count. State transitions and observable effects matter for each operation.
 
-* Удаление убирает ссылку каталога и освобождает всю цепочку.
-* Усечение отсоединяет хвост, обновляет длину и освобождает хвост. Первый кластер остаётся закреплён за файлом.
-* Достижимая из каталога цепочка не содержит свободных кластеров. Если счётчик известен, он соответствует числу свободных записей FAT. Если значение недостоверно, модель допускает неизвестный счётчик.
-* Сбой между действиями может оставить недостижимые выделенные кластеры. Порядок операций и допустимые последствия отказа задаются отдельно. Для гарантии сохранности при отключении питания нужны сведения о кэше, атомарности секторов и порядке фактических записей.
+* Deletion removes the directory reference and frees the entire chain.
+* Truncation detaches the tail, updates the length and frees the tail. The first cluster remains allocated to the file.
+* A chain reachable from the directory contains no free clusters. A known count matches the number of free FAT entries. An unreliable count may be unknown.
+* Failure between actions can leave unreachable allocated clusters. Operation order and permitted failure consequences are specified separately. A power-loss durability guarantee requires information about caching, sector atomicity and actual write order.
 
-[chain_model.py](chain_model.py) перебирает конечные цепочки длины 1–4 и сбой перед каждым действием. Он проверяет достижимость и счётчик на 56 префиксах. В 38 префиксах остаются недостижимые выделенные кластеры. Это модель порядка действий, её атомарные шаги и число исходов не являются результатами испытания физического устройства. Модель не охватывает длину записи каталога, буферизацию и прерывание между отдельными записями сектора.
+[chain_model.py](chain_model.py) enumerates finite chains of length 1–4 and failure before each action. It checks reachability and the count over 56 prefixes. In 38 prefixes unreachable allocated clusters remain. These are steps and outcomes of an ordering model. Directory entry length, buffering and interruption between individual sector writes are outside its scope.
 
-## Представление в CircuitPR
+## CircuitPR representation
 
-Общий селектор `embedded-sdmmc/src/volume_mgr.rs#VolumeManager::delete_entry_in_dir`. Для базы следующий метод `embedded-sdmmc/src/fat/volume.rs#FatVolume::truncate_cluster_chain`, для исправления `#FatVolume::free_cluster_chain`. Команда `circuit flow` показывает ветви этих методов и изменения строк. Методные вызовы, изменения буфера и запись на устройство остаются синтаксическими наблюдениями. `inspect --entry` для этих generic-методов возвращает ноль функций, поэтому редактируемая скалярная схема и доказательство соответствия для этого драйвера пока открыты.
+The shared selector is `embedded-sdmmc/src/volume_mgr.rs#VolumeManager::delete_entry_in_dir`. The next method is `embedded-sdmmc/src/fat/volume.rs#FatVolume::truncate_cluster_chain` for the base and `#FatVolume::free_cluster_chain` for the fix. `circuit flow` shows branches and changed lines. Method calls, buffer changes and device writes remain syntactic observations. `inspect --entry` returns zero functions for these generic methods, so an editable scalar schema and correspondence proof remain open.
 
-Исходники и образ распространяются под лицензиями upstream MIT/Apache-2.0. Каталог хранит проверку и результаты для воспроизведения. Его можно архивировать вместе с исследованием.
+Sources and image use upstream MIT/Apache-2.0 licenses. Archive this directory with the research when the experiment is no longer needed.

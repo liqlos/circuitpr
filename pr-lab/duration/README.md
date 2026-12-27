@@ -1,27 +1,27 @@
-# Chrono · граница наносекунд
+# Chrono · nanosecond boundary
 
-Узкий пример для проверки представления числового условия. Содержит сборку трёх версий конструктора и таблицу результатов [results.tsv](results.tsv). Каталог можно архивировать вместе с результатами слепого сравнения.
+This small example tests the representation of a numeric condition. It builds three constructor versions and records [results](results.tsv). Archive it with the blind comparison results.
 
-## Источники
+## Sources
 
-* [PR #1337](https://github.com/chronotope/chrono/pull/1337) добавил конструктор `Duration::new`.
-* [Замечание](https://github.com/chronotope/chrono/pull/1337#discussion_r1475695141) указывает на расхождение между описанием и сравнением. Комментарий оставлен 2 февраля 2024 года, после слияния PR 1 февраля.
-* [Ревизия замечания](https://github.com/chronotope/chrono/blob/addcf663c0a6732b06516c43098b675431990ced/src/duration.rs#L81-L94) содержит `nanos > 1_000_000_000`. В [непосредственном родителе исправления](https://github.com/chronotope/chrono/blob/f8488762482f1ef01c5bedf20ffaa7f8666bf09e/src/duration.rs#L81-L94) тело конструктора совпадает после изменения видимости с `pub(crate)` на `pub`.
-* [Коммит исправления](https://github.com/chronotope/chrono/commit/ae695a412ce8682639b461b3a521579729379e4e) заменяет `>` на `>=`.
+* [PR #1337](https://github.com/chronotope/chrono/pull/1337) added `Duration::new`.
+* The [comment](https://github.com/chronotope/chrono/pull/1337#discussion_r1475695141) identifies a mismatch between the description and comparison. It was posted on February 2, 2024, after the February 1 merge.
+* The [reviewed revision](https://github.com/chronotope/chrono/blob/addcf663c0a6732b06516c43098b675431990ced/src/duration.rs#L81-L94) contains `nanos > 1_000_000_000`. The [fix's immediate parent](https://github.com/chronotope/chrono/blob/f8488762482f1ef01c5bedf20ffaa7f8666bf09e/src/duration.rs#L81-L94) has the same constructor body after visibility changed from `pub(crate)` to `pub`.
+* The [fix commit](https://github.com/chronotope/chrono/commit/ae695a412ce8682639b461b3a521579729379e4e) replaces `>` with `>=`.
 
-При `secs=0` и `nanos=1_000_000_000` исходная версия возвращает `Some` с наносекундами за допустимой границей. Исправленная версия возвращает `None`. Для соседних значений 999 999 999 и 1 000 000 001 ответы совпадают.
+With `secs=0` and `nanos=1_000_000_000`, the original returns `Some` with an out-of-range nanosecond value. The fix returns `None`. Results agree for the adjacent values 999 999 999 and 1 000 000 001.
 
-## Воспроизведение
+## Reproduce
 
-Из корня проекта выполнить `python3 pr-lab/duration/run.py`. Скрипт использует сырые файлы из `.tools/pr-lab/time/chrono-duration-<SHA>.rs`. Если файлов нет, он получает их через `gh api`. Аргумент `--fetch` повторно загружает исходники. `--output NEW.tsv` создаёт новый TSV.
+Run `python3 pr-lab/duration/run.py` from the root. The script uses raw files in `.tools/pr-lab/time/chrono-duration-<SHA>.rs`, fetching missing files via `gh api`. `--fetch` downloads them again. `--output NEW.tsv` creates a new TSV.
 
-Скрипт извлекает точные объявления структуры, констант и конструктора из каждой версии. Обёртка внутри модуля вызывает исходный конструктор с его исходной видимостью и возвращает поля результата. Три независимых модуля компилируются `rustc`. Таблица содержит 121 пару с границами секунд и наносекунд, включая крайние значения типов. Различаются шесть строк. Хеши исходников проверяются перед извлечением.
+The script extracts exact struct, constant and constructor declarations from each version. A wrapper inside the module calls the original constructor with its original visibility and returns the result fields. Rustc compiles three independent modules. The table contains 121 pairs at second and nanosecond boundaries, including type extremes. Six rows differ. Source hashes are checked before extraction.
 
-Это изолированное исполнение исходного конструктора с его константами. Полная сборка Chrono и поведение других методов здесь не проверяются. Исходники Chrono распространяются под MIT или Apache 2.0.
+This executes the original constructor and constants in isolation. It does not test a full Chrono build or other methods. Chrono sources use MIT or Apache 2.0.
 
-## Проверка схемы и области различий
+## Verify the schema and difference region
 
-Соберите CLI и запустите проверку из корня проекта
+Build the CLI and run from the root
 
 ```sh
 export PATH="$PWD/.tools/bin:$PATH"
@@ -31,11 +31,11 @@ cargo build -p circuit
 python3 pr-lab/duration/prove.py
 ```
 
-Скрипт строит независимую схему нормализованного диапазона из границ миллисекунд, извлекает вычисление обёртки из rustc MIR с `verify --mir --release --native` и сравнивает их для всех пар `i64 × u32`. Нативный запуск подтверждает найденный вход на собранной обёртке. Для версий замечания и его непосредственного родителя проверка требует одну полностью покрытую область различий с включительными границами
+The script builds an independent schema for the normalized range from millisecond bounds, extracts the wrapper's computation from rustc MIR with `verify --mir --release --native` and compares all `i64 × u32` pairs. Native execution confirms the found input on the compiled wrapper. For the reviewed revision and its immediate parent, the check requires one fully covered difference region with inclusive bounds
 
 * `secs ∈ [-9223372036854776, 9223372036854774]`
 * `nanos = 1000000000`
 
-На исправленной версии результаты и возможность паники совпадают со схемой. Полнота области означает, что SMT-проверка исключила различия вне прямоугольника и подтвердила различия в каждой его точке. Это утверждение относится к поддержанному извлечённому вычислению и заданному контракту. Полная библиотека Chrono и другие методы не входят в проверку.
+For the fixed revision, results and panic behavior match the schema. Completeness means the SMT check excludes differences outside the rectangle and confirms them at every point inside. This claim applies to the supported extracted computation and specified contract. The full Chrono library and other methods are outside the check.
 
-На Apple M1 Pro (arm64), rustc 1.100.1 и Z3 4.15.4 один запуск занял 1,81 с после сборки CLI, включая подготовку и компиляцию трёх проектов. Время проверки составило 163, 166 и 30 мс соответственно, число запросов к решателю — 16, 16 и 3. Время зависит от машины и состояния кешей.
+On an Apple M1 Pro (arm64), rustc 1.100.1 and Z3 4.15.4, one run took 1.81 s after building the CLI, including preparation and compilation of three projects. Verification took 163, 166 and 30 ms with 16, 16 and 3 solver queries respectively. Timing depends on the machine and cache state.

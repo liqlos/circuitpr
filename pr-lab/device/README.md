@@ -1,32 +1,32 @@
-# Embassy LCD: выбор делителей
+# Embassy LCD: selecting divisors
 
-Пример функциональной логики драйвера STM32. Здесь проверяется вычисление делителей частоты в памяти на обычном Rust. Доступ к устройству, запись регистров и сборка проекта Embassy не выполняются. Каталог хранит воспроизводимый опыт. Его можно архивировать вместе с результатами исследования после завершения сравнения.
+This example checks STM32 driver logic by computing clock divisors in memory using ordinary Rust. It does not access a device, write registers or build Embassy. Archive the reproducible experiment with the research results after comparison.
 
-## Источник
+## Source
 
 - [PR 7287](https://github.com/embassy-rs/embassy/pull/7287)
-- [Замечание к строке](https://github.com/embassy-rs/embassy/pull/7287#discussion_r4318199214) указывает, что `previous_power_of_two(5)` возвращает 7 вместо 4.
-- Проверенная ревизия [2d2e026](https://github.com/embassy-rs/embassy/commit/2d2e026e2fb8f51498b19e7f06ae4f566a4e244e), исправление [c88895b](https://github.com/embassy-rs/embassy/commit/c88895b6bb1bedf7294f71fbbc8a7c0238a843f7). Следующий коммит [294c86b](https://github.com/embassy-rs/embassy/commit/294c86bff7f8b60ab0438933e12b968d70736e5a) добавляет тест проекта.
-- Селектор для обеих ревизий `embassy-stm32/src/lcd.rs#Lcd::new`. В проверенной ревизии также есть `embassy-stm32/src/lcd.rs#previous_power_of_two`, в исправленной функция удалена.
+- The [line comment](https://github.com/embassy-rs/embassy/pull/7287#discussion_r4318199214) reports that `previous_power_of_two(5)` returns 7 instead of 4.
+- [Reviewed revision 2d2e026](https://github.com/embassy-rs/embassy/commit/2d2e026e2fb8f51498b19e7f06ae4f566a4e244e), [fix c88895b](https://github.com/embassy-rs/embassy/commit/c88895b6bb1bedf7294f71fbbc8a7c0238a843f7). The [next commit 294c86b](https://github.com/embassy-rs/embassy/commit/294c86bff7f8b60ab0438933e12b968d70736e5a) adds a project test.
+- Both revisions use selector `embassy-stm32/src/lcd.rs#Lcd::new`. The reviewed revision also contains `embassy-stm32/src/lcd.rs#previous_power_of_two`, which was removed in the fix.
 
-Нейтральный контракт опыта состоит в выборе минимальной достижимой целочисленной частоты кадров, не меньшей целевой, при заданной частоте входного такта и коэффициенте duty. Проверяется только частотная часть выбора. Это контракт экспериментальной модели в явно указанном диапазоне, его нельзя автоматически переносить на все допустимые режимы LCD.
+The neutral contract selects the smallest achievable integer frame rate at least as large as the target, given an input clock and duty factor. Only frequency selection is checked. The experimental contract applies to the specified range and does not automatically cover every LCD mode.
 
-## Запуск
+## Run
 
-Нужны Python 3, `gh` с доступом к GitHub и современный `rustc`. Из корня проекта выполнить `python3 pr-lab/device/run.py`. При отсутствии кеша скрипт получает два файла через `gh api` и проверяет SHA-256. Исходники кешируются в `.tools/pr-lab/device/`. Скрипт извлекает исходную функцию и циклы выбора из соответствующих файлов, оборачивает их минимальными типами и компилирует напрямую через `rustc` с проверкой переполнений. Временный исполняемый файл создаётся в кеше и удаляется после запуска. Скрипты сборки зависимостей не запускаются.
+With Python 3, `gh` access to GitHub and a recent `rustc`, run `python3 pr-lab/device/run.py` from the root. If needed, it fetches two files through `gh api` and checks SHA-256. Sources are cached in `.tools/pr-lab/device/`. The script extracts the original function and selection loops, wraps them in minimal types and compiles directly with overflow checks. The temporary executable is removed after running. Dependency build scripts do not run.
 
-Независимый перебор рассматривает значения prescaler 0–15 и делитель 16–30, как в цикле исследуемых ревизий. Входной такт 32768 Гц, целевая частота 20–64, duty 1, 2, 3, 4, 8. Сравнивается частота, поскольку несколько пар могут давать одинаковый результат. В этой сетке 27 из 225 результатов проверенной ревизии расходятся с перебором, исправленной — 0.
+Independent enumeration considers prescalers 0–15 and divisors 16–30, as in the reviewed loops. The clock is 32768 Hz, target frequencies 20–64 and duty values 1, 2, 3, 4, 8. It compares frequencies because multiple pairs can produce the same result. In this grid, 27 of 225 reviewed results differ from enumeration, and none of the fixed results do.
 
-Пример расхождения при цели 20 и duty 1. Проверенная версия выбирает prescaler 0 и div 14, получая 1092, исправленная выбирает prescaler 6 и div 9, получая 20. Контрольный пример при цели 20 и duty 2 даёт prescaler 5, div 9 и 20 в обеих версиях.
+At target 20 and duty 1, the reviewed version selects prescaler 0 and div 14, producing 1092. The fixed version selects prescaler 6 and div 9, producing 20. The control at target 20 and duty 2 yields prescaler 5, div 9 and 20 in both versions.
 
-Перебор не включает код div 15, поскольку обе ревизии используют `0..0xF`. Поведение на нуле, крайних значениях `u32`, фактические ограничения и частоты железа не проверяются. Набор не измеряет качество модели CircuitPR или способность ревьюера найти ошибку. Для слепого сравнения следует выдавать одинаковый нейтральный контракт и только одну ревизию на сессию, скрывая это описание, результаты и обсуждение PR.
+Enumeration excludes div code 15 because both revisions use `0..0xF`. Zero, extreme `u32` values and actual hardware constraints and clocks are untested. The dataset does not measure CircuitPR model quality or reviewer detection ability. For blind comparison, provide the same neutral contract and one revision per session, hiding this description, results and PR discussion.
 
-## Проверка восприятия
+## Perception check
 
-Контрольная задача проверяет, не заявляет ли ревьюер об ошибке при цели 20 и duty 2. Для проблемной задачи полезен конкретный воспроизводящий вход и объяснение выбранных делителей. Сравнение кода и схемы должно отдельно учитывать, что извлечение не моделирует работу периферии и что открытый PR мог встречаться модели в обучающих данных.
+The control checks whether the reviewer falsely reports a defect at target 20 and duty 2. A useful finding on the problem case gives a reproducible input and explains the chosen divisors. Account for the lack of peripheral modeling and the possibility that the model encountered the public PR in training.
 
-## Проверка ответов ревьюеров
+## Checking reviewer responses
 
-После слепой серии скрипт отдельно воспроизводит семь предложенных примеров при duty 1. Для clock 32768 и цели 41 минимальная частота равна 42, комбинация (5,9) даёт 40. Для clock 1000 и цели 20 обе версии находят 20, хотя helper в одной из итераций действительно ошибается. Детектор нашёл механизм, конкретный пример не воспроизводит изменение результата.
+After the blind series the script separately reproduces seven proposed examples at duty 1. For clock 32768 and target 41, the minimum frequency is 42, while pair (5,9) gives 40. For clock 1000 and target 20 both versions find 20, although the helper is wrong in one iteration. The detector found the mechanism, but its example does not reproduce a changed result.
 
-На исправленной версии все четыре рецензента независимо заметили другое ограничение вычисления. Вне исходной сетки, например при clock 1048576 и цели 1, побеждает недопустимый prescaler 16, результат отклоняется в конце. Перебор допустимых пар находит частоту 1 при (15,1). Это наблюдение в задаче с положительными целыми частотами. Допустимость таких тактов и цели 1 на конкретном устройстве не установлена. Проверка в скрипте отдельно выводит эти примеры и не подменяет ими исходные 225 измерений.
+All four reviewers independently noticed another limitation in the fixed version. Outside the original grid, for example at clock 1048576 and target 1, an invalid prescaler 16 wins and the result is rejected at the end. Enumeration finds frequency 1 at (15,1). This observation concerns positive integer frequencies. Whether such clocks and target 1 are valid on a particular device is unknown. The script prints these examples separately from the original 225 measurements.

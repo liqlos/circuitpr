@@ -1,19 +1,19 @@
-# DataFusion: статистики SUM
+# DataFusion: SUM statistics
 
-Материал для слепого сравнения представлений изменения SQL агрегата. `sources/` содержит точные снимки `datafusion/functions-aggregate/src/sum.rs`; `harness.rs` и `run.py` исполняют извлечённый без изменений метод `Sum::value_from_stats` с небольшим адаптером типов. `results.tsv` содержит входы, результаты обеих версий и независимый ожидаемый результат. Архивировать после завершения сравнения; снимки нужны для повторения опыта. Лицензия и уведомления лежат рядом.
+Material for blind comparison of a SQL aggregate change. `sources/` holds exact snapshots of `datafusion/functions-aggregate/src/sum.rs`. `harness.rs` and `run.py` execute the unmodified extracted `Sum::value_from_stats` method with a small type adapter. `results.tsv` contains inputs, results from both versions and an independent expectation. Archive after comparison, keeping snapshots for reproduction. Licenses and notices are included.
 
-## Контракт для независимого ревью
+## Independent review contract
 
-Метод пытается заменить SUM литералом по статистике столбца. Он возвращает значение только когда имеющихся точных данных достаточно; `None` означает отказ от замены. Для пустого входа и входа без ненулевых значений SQL SUM возвращает NULL. Для непустого набора с ненулевыми значениями результат может быть нулём.
+The method attempts to replace SUM with a literal using column statistics. It returns a value only when exact information suffices. `None` declines substitution. SQL SUM returns NULL for empty or all-null input. A nonempty set with non-null values can sum to zero.
 
-Селектор: `datafusion/functions-aggregate/src/sum.rs#Sum::value_from_stats`.
+Selector: `datafusion/functions-aggregate/src/sum.rs#Sum::value_from_stats`.
 
-## Эталон и происхождение
+## Reference and provenance
 
-[PR #28780](https://github.com/apache/datafusion/pull/28780), [inline review](https://github.com/apache/datafusion/pull/28780#discussion_r5062296089). На 27 декабря 2026 PR открыт; это исправление в истории PR, не подтверждённый релиз. [Проверенная версия](https://github.com/apache/datafusion/blob/9ebc2891e8028b2ec99147628027cefe7c73abbe/datafusion/functions-aggregate/src/sum.rs), [исправление](https://github.com/apache/datafusion/commit/e8a83fa47e19757525c58cc33c02bd9b6f77ab2c). В проверенной версии сравнение `ScalarValue` различает биты `-0.0` и `+0.0`. При неизвестном числе ненулевых значений статистика `-0.0` ошибочно принимается за доказательство наличия значения. Например, при `sum_value = Exact(Float64(-0.0))`, неизвестных `num_rows` и `null_count`, метод возвращает литерал `-0.0` вместо отказа от подстановки. Исправление нормализует ноль перед сравнением; при неизвестных счётчиках возвращается `None`, и вычисление остаётся исполнителю. При доказанном отсутствии значений возвращается `Some` с типизированным NULL.
+[PR #28780](https://github.com/apache/datafusion/pull/28780), [inline review](https://github.com/apache/datafusion/pull/28780#discussion_r5062296089). On December 27, 2026, the PR was open. The fix is in PR history, with no confirmed release. [Reviewed version](https://github.com/apache/datafusion/blob/9ebc2891e8028b2ec99147628027cefe7c73abbe/datafusion/functions-aggregate/src/sum.rs), [fix](https://github.com/apache/datafusion/commit/e8a83fa47e19757525c58cc33c02bd9b6f77ab2c). In the reviewed version, `ScalarValue` comparison distinguishes the bits of `-0.0` and `+0.0`. With an unknown non-null count, a statistic of `-0.0` is incorrectly treated as evidence of a value. For `sum_value = Exact(Float64(-0.0))` and unknown `num_rows` and `null_count`, the method returns literal `-0.0` instead of declining substitution. The fix normalizes zero before comparison. With unknown counts it returns `None` and leaves computation to the executor. Proven absence returns `Some` with a typed NULL.
 
-## Повторение и границы
+## Reproduce and scope
 
-Запуск: `python3 pr-lab/query/run.py` (Python 3 и Rust с поддержкой edition 2024). Дополнительный TSV в новый файл: `python3 pr-lab/query/run.py --output /путь/к/новому.tsv`. Сетевые запросы и сборка DataFusion не нужны. Скрипт проверяет хеши снимков, извлекает метод и компилирует его через `rustc` с очищенным окружением. Прогон: 278 допустимых комбинаций, 14 расхождений проверенной версии и 0 исправленной с независимым оракулом.
+Run `python3 pr-lab/query/run.py` with Python 3 and Rust supporting edition 2024. To write a new TSV use `python3 pr-lab/query/run.py --output /path/to/new.tsv`. No network or DataFusion build is needed. The script checks snapshot hashes, extracts the method and compiles it with `rustc` in a clean environment. The run covers 278 valid combinations, with 14 reviewed-version differences and zero fixed-version differences against the independent oracle.
 
-Это опыт над реальным методом с ручными адаптерами `ScalarValue`, выражений, типов и `Precision`, включая побитовое сравнение и нормализацию нуля. Он не проверяет интеграцию с планировщиком, получение статистики реальным провайдером или все типы DataFusion. Неизвестные и неточные счётчики представлены отдельно; невозможные сочетания точных счётчиков исключены. Полные оригинальные тесты и реализация доступны по ссылкам выше.
+This experiment uses manual adapters for `ScalarValue`, expressions, types and `Precision`, including bitwise comparison and zero normalization. Planner integration, statistics from real providers and all DataFusion types are outside the test. Unknown and inexact counts are represented separately, and impossible combinations of exact counts are excluded. Original tests and implementation are available through the links above.

@@ -1,21 +1,21 @@
-# Rapier · предсказание контакта
+# Rapier · contact prediction
 
-В [PR #114](https://github.com/dimforge/rapier/pull/114) [замечание](https://github.com/dimforge/rapier/pull/114#discussion_r578411687) указало на пропущенный член предсказания для отскакивающего контакта. [Следующий исправляющий коммит](https://github.com/dimforge/rapier/commit/5e7eedc3fdf74b49ecd999b003570bf352ee3f11) включает его в обоих случаях. PR принят 18 февраля 2021 года.
+In [PR #114](https://github.com/dimforge/rapier/pull/114), a [comment](https://github.com/dimforge/rapier/pull/114#discussion_r578411687) identified a missing prediction term for bouncing contacts. The [next fix](https://github.com/dimforge/rapier/commit/5e7eedc3fdf74b49ecd999b003570bf352ee3f11) includes it in both cases. The PR was accepted on February 18, 2021.
 
-* [Проверенная версия](https://github.com/dimforge/rapier/blob/f79dcf981e69c70910708839e448d86b003d1d11/src/dynamics/solver/velocity_constraint.rs#L242-L246)
-* [Исправленная версия](https://github.com/dimforge/rapier/blob/5e7eedc3fdf74b49ecd999b003570bf352ee3f11/src/dynamics/solver/velocity_constraint.rs#L242-L245)
-* [Определение is_bouncy](https://github.com/dimforge/rapier/blob/5e7eedc3fdf74b49ecd999b003570bf352ee3f11/src/geometry/contact_pair.rs#L130-L145)
-* База PR `9a15838ad568958273218b678ac22e53bb0a0842`
+* [Reviewed version](https://github.com/dimforge/rapier/blob/f79dcf981e69c70910708839e448d86b003d1d11/src/dynamics/solver/velocity_constraint.rs#L242-L246)
+* [Fixed version](https://github.com/dimforge/rapier/blob/5e7eedc3fdf74b49ecd999b003570bf352ee3f11/src/dynamics/solver/velocity_constraint.rs#L242-L245)
+* [Definition of is_bouncy](https://github.com/dimforge/rapier/blob/5e7eedc3fdf74b49ecd999b003570bf352ee3f11/src/geometry/contact_pair.rs#L130-L145)
+* PR base `9a15838ad568958273218b678ac22e53bb0a0842`
 
-В [review.rs](review.rs) и [fixed.rs](fixed.rs) находятся исходные выражения из `VelocityConstraint::generate` и метод `SolverContact::is_bouncy`. Для эксперимента выражения перенесены в `contact_rhs` с параметрами, а контакт и двумерный вектор заменены небольшими структурами. Тип `Real` выбран как `f32`. Метод `Vector::dot` и вычитание реализованы стендом. Проверка вычисляет только правую часть нормального ограничения. Она не запускает решатель контактов, не подтверждает достижимость всех сочетаний в мире и не проверяет SIMD или варианты точности.
+[review.rs](review.rs) and [fixed.rs](fixed.rs) contain the original expressions from `VelocityConstraint::generate` and the `SolverContact::is_bouncy` method. The experiment moves the expressions into a parameterized `contact_rhs` and replaces contacts and 2D vectors with small structs. `Real` is `f32`. The harness implements `Vector::dot` and subtraction. It checks only the right-hand side of the normal constraint. It does not run the contact solver, establish reachability of every combination in the world, or test SIMD or precision variants.
 
-Контракт правой части задаёт сумму относительной скорости по нормали с коэффициентом восстановления и `max(dist, 0) * inv_dt`. Второе слагаемое учитывается и при отскоке. Вход `vel1=(-4,0), vel2=(0,0), normal=(1,0), dist=0.125, restitution=0.5, impulse=0, inv_dt=8` даёт `-6` до и `-5` после. На сетке из 120 случаев различаются 30 значений.
+The contract sums relative velocity along the normal times the restitution coefficient and `max(dist, 0) * inv_dt`. The second term applies to bouncing contacts too. Input `vel1=(-4,0), vel2=(0,0), normal=(1,0), dist=0.125, restitution=0.5, impulse=0, inv_dt=8` gives `-6` before and `-5` after. On a grid of 120 cases, 30 values differ.
 
 ```sh
 python3 pr-lab/engine/run.py
 python3 pr-lab/engine/run.py --fetch
 ```
 
-При первом запуске скрипт получает исходные файлы через `gh`, проверяет SHA-256 и сравнивает извлечённые выражения с сохранёнными обёртками. Последующие запуски используют кеш в `.tools/pr-lab/engine`. `--fetch` повторно получает исходники для сверки. Для проверки требуется `rustc`. Исходные проекты и их сборочные скрипты не запускаются. `--write-sources` явно перезаписывает обёртки после проверки хешей.
+On first run the script fetches source files through `gh`, verifies SHA-256 and compares extracted expressions with the saved wrappers. Subsequent runs use `.tools/pr-lab/engine`. `--fetch` downloads sources again for comparison. Only `rustc` is required for execution. The original projects and their build scripts do not run. `--write-sources` explicitly overwrites the wrappers after checking hashes.
 
-Исходные фрагменты Rapier распространяются по Apache License 2.0, копия лицензии находится в [LICENSE](LICENSE). Каталог можно архивировать вместе с результатами A/B после проверки стенда.
+The Rapier excerpts use Apache License 2.0, copied in [LICENSE](LICENSE). Archive this directory with the A/B results after validating the harness.
