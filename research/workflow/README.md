@@ -1,6 +1,6 @@
 # Development and review workflows
 
-Which parts of a change can a reviewer trust after the next edit? This collection separates observations about development practice from measurements of CircuitPR. The source review and measurements date to December 2026.
+Research on review work, agent proposals and revision tracking. Sources and measurements date to December 2026.
 
 - [Workload and human studies](#observations) explain the motivation.
 - [Review updates](#review-revisions) and [agent proposals](#agent-proposals-before-a-pr) test how changes reach a reviewer.
@@ -13,7 +13,7 @@ Which parts of a change can a reviewer trust after the next edit? This collectio
 - Use public GitHub histories of mature Rust projects and comparable complete windows. Count human reviews separately from automated replies. Do not infer AI authorship from code style.
 - Prefer primary experiments, field observations and documented surveys for comprehension, trust and productivity. Separate perceived benefit from quality and time.
 - Check official Claude Code, Codex and GitHub documentation for revision binding and review workflows. Search for behavioral diff, executable specification, intent drift, change impact, semantic diff and review since last revision. Product documentation establishes advertised features, not comparative quality.
-- Record the observation, limits, product implication and falsifying experiment. Selection effects, repository mix, seasonality, policy changes and off-platform discussion limit generalization.
+- Selection effects, repository mix, seasonality, policy changes and off-platform discussion limit generalization.
 
 ## Observations
 
@@ -31,7 +31,7 @@ The [GitHub sample](sample.md) covers October 1–14 in 2024, 2025 and 2026 acro
 | Start from intent | [Kiro](https://kiro.dev/docs/specs/) produces requirements, designs and tasks. [Spec Kit](https://github.com/github/spec-kit/blob/571736d35db0f0611f2faf90bc0703f2eb632670/README.md) connects specifications to implementation. | Is drift visible on a later edit? |
 | Present evidence | [Verifair](https://github.com/romanzdk/verifair/blob/f6b76d28ae999e04378020ebad85c82708222346/README.md) accepts diagrams, risks, checks and human responses. [Oversight](https://github.com/MatiDegli/oversight/blob/25fd9c124c93574fe52817c98a0981f8f7526a46/README.md) describes behavior comparisons and before/after tests. | Can the evidence be independently recomputed? |
 
-These are documented features. No comparative product trial or claim of market uniqueness follows.
+These are documented features. No comparative product trial was conducted.
 
 ## Research implications
 
@@ -47,9 +47,9 @@ The linked arXiv versions are preprints. Independent replication and peer review
 
 ## Proposed human study
 
-Compare ordinary PR review with the usual assistant, concise text of equal size and an interactive model. Rotate comparable tasks across participants. Measure time to predict the first divergent branch and its next step, confidently wrong answers and missed issues. Prefer plain text if quality and time are equal.
+Compare ordinary review with an assistant, equal-length text and an interactive model. Rotate tasks across participants. Measure time, missed issues and confidently wrong answers. Prefer plain text if quality and time are equal.
 
-For revisions A→B→C, change a dependency, reformat, revert and rebase. Measure stale claims, repeated reading and incorrect carryover. Any false indication of re-verification invalidates the mechanism. Compare live dialogue to the same final request without history, using equal budgets and tests. Measure interventions, behavior differences, verification time and subsequent voluntary use. Observe experienced developers in their own repositories, separating roles and task types. Model reviewer scores alone cannot establish adoption.
+Test revision tracking with dependency changes, formatting, reverts and rebases. Measure stale claims and repeated reading. Compare dialogue with the same final request without history, using equal budgets and tests. Observe voluntary use in developers’ own repositories. Model scores cannot establish adoption.
 
 ## Review revisions
 

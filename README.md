@@ -1,33 +1,31 @@
 # CircuitPR
 
-**See what a pull request changes in a behavior diagram. Use that diagram to develop the next change with your coding agent.**
+**An AI agent can write a patch faster than you can work out what changed. You still have to decide whether to merge it.**
 
-CircuitPR is a Rust proof of concept. The goal is to reduce how much code you have to hold in your head to understand a change.
+Consider a [Tokio pull request](research/reviews/tokio/README.md). Can a task run after the runtime shuts down? The answer turned on the order of two steps — checking for shutdown and polling the task. Finding that decision across a diff is the work CircuitPR aims to reduce.
 
-## Why keep a diagram?
+CircuitPR explores whether an executable diagram can help you review a PR and guide your AI agent through the next change. **Rust is our first test case.** The idea is language-independent, but the prototype currently works with Rust only.
 
-A hand-drawn diagram needs maintenance. A diagram generated from code can faithfully reproduce a mistake. An AI summary can miss a branch. Even a code generator leaves a question after the first manual edit. Does the implementation still follow the rule?
+## Does this mean rebuilding my app in a low-code editor?
 
-CircuitPR starts from existing Rust or a request to your agent. **You can edit the rule, generate a patch, then change the Rust by hand and check it against the rule again.** CircuitPR checks correspondence for the parts it understands. You decide whether the behavior is right.
+No. Start with an existing PR. CircuitPR builds a view of changed paths and links decisions back to the code. You can close the report without adding anything to the project.
 
-## Review a pull request
+When a rule is worth keeping, your AI agent can turn it into an executable specification. You can change the rule, generate a patch, edit the implementation by hand and check it against the rule again. Your team keeps its source files, IDE and build. You can do the whole review without drawing a block.
 
-Can a task still run after shutdown? In [a Tokio PR](research/reviews/tokio/README.md), the answer depended on whether the runtime checked for shutdown before or after polling the task. CircuitPR can show the changed paths in a local HTML report and take you from a decision to the relevant Rust. You can start without a specification.
+## Two things to ask your AI agent
 
-Give your coding agent this repository and a public Rust PR.
+**Review a public Rust PR**
 
-> Use CircuitPR to review [PR URL]. Show me the changed paths in a diagram and link each decision to the Rust behind it. Find an input or event sequence that makes the difference visible. Separate what you verified from what you inferred.
+> Use CircuitPR to review [PR URL]. Show me the decision that changed, where it lives in Rust and a scenario that would expose the difference. Tell me which parts you could verify.
 
-## Develop through the diagram
+**Develop a feature**
 
-Describe the change in your own words. Your agent can propose an executable rule. Inspect it in the local studio, ask for a revision or edit it yourself.
+> Use CircuitPR to model [desired behavior] in [project]. Show me the diagram and a boundary case before editing code. Once I approve the rule, generate the Rust patch, preserve manual implementations and check the result.
 
-> Use CircuitPR to model this change in [project]: [desired behavior]. Show me the diagram and a boundary case. Once I approve the rule, generate the Rust patch, preserve manual implementations and check the result against the diagram.
+## What can I trust?
 
-## What can I trust today?
+You decide whether the rule is right. A diagram extracted from code can repeat the same mistake. The verifier can establish agreement for selected calculations and state transitions under stated assumptions.
 
-CircuitPR can prove agreement for selected integer and Boolean calculations and state transitions under stated assumptions. A trace can show the order of actions without proving that a path is reachable. An example establishes only what happened on that input.
-
-**The prototype cannot verify arbitrary Rust or guarantee deterministic execution.** Scheduling, cancellation and external services can affect the outcome. An open check means the evidence is incomplete. It tells you neither that the code matches nor that it differs. Whether this approach reduces review effort for people still needs testing.
+A trace alone cannot prove a path is reachable. **The prototype cannot fully verify arbitrary Rust or guarantee deterministic execution.** Scheduling, cancellation and external effects can change outcomes. An open check means the evidence is incomplete.
 
 [Developer guide](docs/GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [Design](docs/design/CircuitPR-v6.md) · [Related tools](research/workflow/README.md#existing-tools) · [Verification results](research/compiler/README.md)

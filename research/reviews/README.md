@@ -15,29 +15,11 @@ Can reviewers predict a behavior change from a textual diagram? Which observatio
 
 ## Method and evidence
 
-Primary sources are the discussion of a specific GitHub PR line, exact source at the parent and commented revision, a later behavior-changing commit, and project tests. We used `gh api` to find comments with checkable conditions in active public Rust projects, including “what if”, “should”, “off by one”, “empty”, “zero”, “round”, “overflow” and “boundary”, then checked chronology and code. For mathematical and application logic, we used actual Rust calls, boundary cases or exhaustive domains. Style and security topics were excluded. Extracted fragments have narrower scope than full builds.
+The cases pair a specific review observation with the source at that revision and a later behavior-changing commit. A fix inside a PR can differ from the change between base and merge. The strongest evidence is the same test on both revisions. A fragment, device mock or finite grid only supports conclusions within that model.
 
-The evaluation records the expected difference, a reproducing input and the result after the fix before examination. Review tasks exclude answers, discussion and future revisions. Both phases should exist as verifiable Git objects. Check descriptions against facts and identify manually specified model parts separately.
+Each GPT-6 Luna Low session received a single revision per task, with the same prompt within a series. Reviewers saw Rust or textual branches, sometimes with execution observations. We withheld the review discussion, future changes and answer key. Exact answers identified a condition and its observable effect with a reproducible example. Partial answers explained the mechanism without sufficient reproduction.
 
-## Comprehension experiment
-
-Each condition used a new GPT-6 Luna Low session without development context or access to adjacent materials by instruction. Within a series the review prompt was held constant. Each reviewer saw one revision per task, either as Rust or as a textual rendering of branches. Some conditions included execution observations. No reviewer used the interactive studio. Scoring considered specific behavior, an executable example, omissions and comments after the fix. Context volume, hints, familiarity with public code and extraction errors can affect the comparison. A small purposive sample helps debug the representation. It cannot estimate effectiveness for developers.
-
-## Testing architectural decisions
-
-The transfer question is which observations matter to the next action and under what conditions they can be hidden. Relevant search terms for automata and verification include “Mealy machine distinguishing sequence”, “bisimulation partition refinement”, “counterexample guided abstraction refinement” and “regression verification”. The analysis checked determinism, transition completeness, continuation equivalence and termination assumptions. For diagram reading, the search covered empirical studies of “code review comprehension”, “visualization control flow experiment” and “programming examples projection boxes”. Application evidence came from GitHub source, discussions and tests via gh.
-
-Transfer applies the unchanged algorithm to another domain with a separate adapter. Comparisons use the original grid and look for counterexamples to state merging. Risks include unnoticed side effects, panics, signed zero, missing events, changes to subsequent calls, wording hints and differences in available information. A UX experiment should compare prediction of results, identification of verification boundaries and finding the relevant edit. Model responses provide early diagnostics. Transfer to users requires a separate human experiment.
-
-## Complex changes
-
-The complex-change studies selected public Rust PRs involving multiple functions or modules, including database query execution, storage and queued I/O. Search terms included “join”, “partition”, “spill”, “batch”, “flush”, “transaction”, “descriptor”, “queue”, “driver”, “regression” and “order”. Sources include the original review, revision SHAs, diff, regression test and caller code. The strongest evidence is the same test on old and fixed code. Distinguish an in-PR pair from a comparison of the original base and merged PR. Check full change size, observable chain, available and missing effects, divergence location, environment and actual correspondence scope. Prefer a normal local build without devices or remote services. Device mocks, extracted fragments and full source projects support different conclusions.
-
-## Retest of hidden-state errors
-
-Before reevaluation, two problematic first-series cases were selected (V, cursor position, and N, argument parsing), alongside control I, iterator length. The original texts were preserved. Eight independent Luna Low sessions each received three tasks. For each PR all eight combinations of revision, representation and presence of eight observations had one response per cell. Each input showed only execution of the received version. The [script](retest.py) fixes count and selection, and the [brief](retest-brief.txt) specifies the task. No future-commit documentation, expected values or indication of a defect is provided.
-
-The main criterion is a localized condition and observable effect with an executable example. Partial answers explain the mechanism without sufficient reproduction. For fixed versions, separately count repetition of the original complaint and new complaints requiring independent checking. Selection after error analysis and reuse of materials prevent treating this as a fresh independent PR sample.
+The retest reused the original cursor and argument cases after errors in the first series, plus an iterator control. Eight sessions covered both revisions, both representations and the presence or absence of eight observations. See the [selection script](retest.py) and [brief](retest-brief.txt). Reuse makes this a diagnostic rather than an independent sample.
 
 ## Results of three series
 

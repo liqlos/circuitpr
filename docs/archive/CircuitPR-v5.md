@@ -4,7 +4,7 @@
 
 This historical design describes a development workflow in which an executable schema and Rust implementation can both be edited. A developer can generate code from a schema, optimize it manually, and continue through the schema. Existing projects can be imported from code. A verifier checks correspondence for the stated build and observations. Humans decide whether the behavior is appropriate.
 
-The central acceptance criterion is a repeatable edit–verify cycle after real changes. A first generation, import, or diagram alone does not establish it. See [v6](CircuitPR-v6.md) for the subsequent design and [the repository README](../../README.md) for the implemented prototype.
+The central acceptance criterion is a repeatable edit–verify cycle after real changes. A first generation, import, or diagram alone does not establish it. See [v6](../design/CircuitPR-v6.md) for the subsequent design and [the repository README](../../README.md) for the implemented prototype.
 
 [Example](#example) · [Language](#language) · [Import](#lift) · [Synchronization](#sync) · [Proof](#proof) · [Loops](#loops) · [Effects](#effects) · [Review](#review) · [Implementation](#build) · [Acceptance](#acceptance) · [Experiments](#lab)
 
