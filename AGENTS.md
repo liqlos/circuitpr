@@ -1,10 +1,17 @@
 # Working on CircuitPR
 
-Match the user's task to one entry point. Read the [repository map](docs/GUIDE.md#repository-map) for more detail. Run commands from the repository root unless a guide specifies otherwise.
+## Resume and record work
 
-- **Review a PR** — follow [the review workflow](docs/GUIDE.md#review-a-pull-request). Start from the changed behavior and link to its implementation. Keep proposed explanations separate from demonstrated outcomes.
-- **Develop through a diagram** — follow [the proposal workflow](docs/GUIDE.md#propose-a-change). Preserve manual blocks, show the preview and check independent examples.
-- **Continue development of CircuitPR** — start with the first unfinished task in [the roadmap](docs/ROADMAP.md). Check the current code and evidence before relying on recorded counts. Update the roadmap when the next task changes.
-- **Work on the verifier** — diagram checks live in [the app](apps/circuit/src/verification) and [Rust libraries](crates). The [rustc driver](compiler/README.md) has a separate build. Run its local tests before the [16-PR measurement](research/compiler/README.md).
+1. Read the newest entry in [the work journal](docs/JOURNAL.md) first. Check the branch, recent commits, working tree and staged and unstaged changes. Verify any referenced outputs before relying on them. Preserve other people's edits.
+2. On “continue”, resume the latest active task at its next unchecked step. If it is blocked, check whether the blocker remains. If complete, follow the [roadmap](docs/ROADMAP.md). A new user request takes priority. Record what it interrupts.
+3. For every project task, **write a checkpoint before starting work**, before a long operation, after a significant decision, result or failure, and before stopping. If the user explicitly requires a read-only session, respect it. The lead agent records delegated results in the same journal.
+4. Prepend a short entry with UTC time, status (active, blocked or complete), objective, branch and starting commit, changed paths, verified results, pending work and the next concrete action. Include the exact command or output location needed to resume. Keep each checkpoint understandable on its own. Never include secrets or raw logs.
+5. Save checkpoints immediately in the working tree. Include them in authorized commits and pushes at meaningful milestones so another clone can recover. State which work is still local. A local checkpoint alone cannot reach another machine. Check Git before repeating a push or a long run.
 
-Humans judge intent. State exactly what was checked, on which inputs and configurations. Missing evidence stays open. Keep documentation in English. Use [the build and test guide](docs/GUIDE.md) for setup. Keep downloaded sources and new measurements under ignored `.tools/` and preserve the tracked baselines. Read historical designs, raw research data and generated HTML only when relevant to the task.
+## Choose the relevant context
+
+- [Review a PR](docs/GUIDE.md#review-a-pull-request) or [propose a change](docs/GUIDE.md#propose-a-change) when using CircuitPR. Preserve manual blocks and preview changes.
+- For implementation, use the [repository map](docs/GUIDE.md#repository-map) and tests near the changed code. Run commands from the root unless documented otherwise.
+- For compiler work, run [local driver checks](compiler/README.md#local-checks) before the [PR matrix](research/compiler/README.md). Preserve tracked baselines. Keep downloaded sources and new measurements under ignored `.tools/`.
+
+Keep documentation in English. Record future priorities in the roadmap and measured results in the relevant experiment. Read only the design sections needed for the task. Humans judge intent. Describe the scope and assumptions of each check. Missing evidence stays open.
