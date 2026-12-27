@@ -1,0 +1,163 @@
+"""Join successful rustc builds to the original PR census. Run from the project root."""
+
+from collections import Counter, defaultdict
+import json
+import os
+import sys
+import re
+from pathlib import Path
+import argparse
+
+root = Path.cwd()
+lab = Path(os.environ.get("CIRCUIT_LAB", root / ".tools/compiler-build"))
+sources = root / ".tools/compiler-sources"
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(root / "compiler"))
+
+
+def read(n, side, which, rows):
+    index = defaultdict(list)
+    directory = sources / str(n) / side
+    lines = {}
+    for i, r in enumerate(rows):
+        if r[which + "_start"]:
+            path = r[which + "_path"]
+            if path not in lines:
+                lines[path] = (directory / path).read_text().splitlines()
+            start = r[which + "_start"] - 1
+            if (
+                "\n".join(lines[path][start : start + 1 + r[which].count("\n")])
+                != r[which]
+            ):
+                raise ValueError(f"{n} {side} {path} does not match review")
+            index[path, r["function"].split("::")[-1].removeprefix("r#")].append(i)
+    result = defaultdict(list)
+    files = {
+        json.dumps(str(directory / path), ensure_ascii=False).encode() for path in lines
+    }
+    filename = re.compile(rb'"file":("(?:[^"\\]|\\.)*")')
+    for success in sorted((lab / str(n)).glob("**/" + side + "/ok")):
+        config = str(success.parent.parent.relative_to(lab / str(n)))
+        for path in success.parent.glob("*.jsonl"):
+            with path.open("rb") as f:
+                for line in f:
+                    match = filename.search(line)
+                    if match is None:
+                        raise ValueError(f"Invalid compiler row: {path}")
+                    if match[1] not in files:
+                        continue
+                    d = json.loads(line)
+                    file = Path(d["file"])
+                    if d["expanded"] or not file.is_relative_to(
+                        sources / str(n) / side
+                    ):
+                        continue
+                    relative = str(file.relative_to(sources / str(n) / side))
+                    for i in index[relative, d["name"].removeprefix("r#")]:
+                        start = rows[i][which + "_start"]
+                        if start <= d["line"] <= start + rows[i][which].count("\n"):
+                            d.pop("mir", None)
+                            result[i, config, d["crate"], d["target"]].append(d)
+    return {key: items[0] for key, items in result.items() if len(items) == 1}
+
+
+def measure(n, rows, seconds):
+    left = read(n, "base", "before", rows)
+    right = read(n, "head", "after", rows)
+    by_row = defaultdict(list)
+    for k in sorted(left.keys() & right.keys()):
+        by_row[k[0]].append((k[1], left[k], right[k]))
+    seen = {k[0] for k in left} | {k[0] for k in right}
+    for i, row in enumerate(rows):
+        pairs = by_row[i]
+        flags = {
+            "paired": bool(pairs),
+            "only_partial": not pairs and i in seen,
+            "unmapped": i not in seen,
+        }
+        verdict = "unknown"
+        evidence = []
+        if pairs:
+            facts = [d for _, a, b in pairs for d in (a, b)]
+            calls = [c for d in facts for c in d["calls"]]
+            flags.update(
+                calls=bool(calls),
+                indirect=any("indirect" in c for c in calls),
+                unresolved=any(not c.get("instance") for c in calls),
+                drops=any(d["drop"] for d in facts),
+                generic=any(d["generic"] for d in facts),
+                async_fn=any("async fn " in row[s] for s in ("before", "after")),
+                matching_hash=all(a["body"] == b["body"] for _, a, b in pairs),
+                no_calls_or_drops=not calls and not any(d["drop"] for d in facts),
+            )
+            for cfg, a, b in pairs:
+                if a.get("program") is None or b.get("program") is None:
+                    continue
+                from scalar import compare
+
+                flags["scalar"] = True
+                comparison = compare(a["program"], b["program"], seconds=seconds)
+                evidence.append(dict(config=cfg, **comparison))
+            if any(e["status"] == "different" for e in evidence):
+                verdict = "different"
+            elif len(evidence) == len(pairs) and all(
+                e["status"] == "equal" for e in evidence
+            ):
+                verdict = "equal"
+        yield dict(
+            number=n,
+            path=row["path"],
+            function=row["function"],
+            configs=[t[0] for t in pairs],
+            metrics=[k for k, v in flags.items() if v],
+            status=verdict,
+            evidence=evidence,
+        )
+
+
+def summary(items):
+    return dict(
+        total=len(items),
+        **Counter(r["status"] for r in items),
+        **Counter(k for r in items for k in r["metrics"]),
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--seconds", type=float, default=5, help="wall time per scalar comparison"
+    )
+    parser.add_argument("--out", type=Path, default=lab / "summary.json")
+    args = parser.parse_args()
+    if not lab.is_dir():
+        parser.error(f"No compiler output at {lab}")
+    census = json.loads((root / ".tools/compiler-sample/rows.json").read_text())
+    sample = json.loads((here / "measured.json").read_text())["rows"]
+    totals = {}
+    details = []
+    for item in sample:
+        n = int(item["url"].split("/")[-1])
+        rows = [r for r in census if r["number"] == n]
+        if any(r["repo"] not in item["url"] for r in rows) or len(rows) != sum(
+            item["scalar"].values()
+        ):
+            raise ValueError(f"Census changed for {n}")
+        results = list(measure(n, rows, args.seconds))
+        totals[n] = summary(results)
+        print(n, totals[n], flush=True)
+        details.extend(results)
+    report = dict(
+        builds=len(list(lab.glob("[0-9]*/**/ok"))),
+        total=summary(details),
+        other_prs=summary([r for r in details if r["number"] != 7248]),
+        prs=totals,
+        results=[r for r in details if r["evidence"]],
+    )
+    print(report["total"])
+    (lab / "details.json").write_text(json.dumps(details, indent=2) + "\n")
+    args.out.write_text(json.dumps(report, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

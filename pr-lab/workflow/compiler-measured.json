@@ -1,0 +1,595 @@
+{
+  "builds": 110,
+  "total": {
+    "total": 2468,
+    "unknown": 2462,
+    "equal": 5,
+    "different": 1,
+    "paired": 1527,
+    "calls": 1218,
+    "drops": 168,
+    "generic": 1083,
+    "matching_hash": 19,
+    "async_fn": 372,
+    "unresolved": 302,
+    "unmapped": 902,
+    "no_calls_or_drops": 304,
+    "only_partial": 39,
+    "indirect": 24,
+    "scalar": 12
+  },
+  "other_prs": {
+    "total": 87,
+    "unknown": 87,
+    "paired": 85,
+    "calls": 78,
+    "drops": 66,
+    "generic": 19,
+    "matching_hash": 16,
+    "async_fn": 21,
+    "unresolved": 3,
+    "unmapped": 2,
+    "no_calls_or_drops": 6
+  },
+  "prs": {
+    "8566": {
+      "total": 1,
+      "unknown": 1,
+      "paired": 1,
+      "calls": 1,
+      "drops": 1
+    },
+    "8587": {
+      "total": 28,
+      "unknown": 28,
+      "paired": 28,
+      "calls": 27,
+      "generic": 6,
+      "matching_hash": 16,
+      "drops": 27,
+      "async_fn": 15
+    },
+    "26085": {
+      "total": 8,
+      "unknown": 8,
+      "paired": 8,
+      "calls": 8,
+      "drops": 8
+    },
+    "26020": {
+      "total": 4,
+      "unknown": 4,
+      "paired": 3,
+      "calls": 3,
+      "unresolved": 2,
+      "drops": 3,
+      "generic": 2,
+      "unmapped": 1
+    },
+    "17573": {
+      "total": 11,
+      "unknown": 11,
+      "paired": 11,
+      "calls": 11,
+      "drops": 11
+    },
+    "17544": {
+      "total": 4,
+      "unknown": 4,
+      "paired": 4,
+      "calls": 4,
+      "drops": 4,
+      "generic": 1
+    },
+    "29275": {
+      "total": 1,
+      "unknown": 1,
+      "paired": 1,
+      "calls": 1,
+      "drops": 1,
+      "generic": 1
+    },
+    "29146": {
+      "total": 2,
+      "unknown": 2,
+      "paired": 2,
+      "calls": 2,
+      "unresolved": 1,
+      "drops": 2,
+      "generic": 1
+    },
+    "2808": {
+      "total": 0
+    },
+    "2824": {
+      "total": 1,
+      "unknown": 1,
+      "paired": 1,
+      "calls": 1,
+      "drops": 1,
+      "generic": 1
+    },
+    "1522": {
+      "total": 1,
+      "unknown": 1,
+      "paired": 1,
+      "calls": 1
+    },
+    "1528": {
+      "total": 7,
+      "unknown": 7,
+      "paired": 7,
+      "calls": 7,
+      "drops": 4
+    },
+    "7223": {
+      "total": 12,
+      "unknown": 12,
+      "paired": 11,
+      "generic": 5,
+      "async_fn": 6,
+      "no_calls_or_drops": 6,
+      "calls": 5,
+      "unmapped": 1
+    },
+    "7248": {
+      "total": 2381,
+      "unknown": 2375,
+      "equal": 5,
+      "different": 1,
+      "unmapped": 900,
+      "paired": 1442,
+      "generic": 1064,
+      "async_fn": 351,
+      "no_calls_or_drops": 298,
+      "calls": 1140,
+      "drops": 102,
+      "unresolved": 299,
+      "only_partial": 39,
+      "indirect": 24,
+      "scalar": 12,
+      "matching_hash": 3
+    },
+    "11315": {
+      "total": 1,
+      "unknown": 1,
+      "paired": 1,
+      "calls": 1
+    },
+    "11334": {
+      "total": 6,
+      "unknown": 6,
+      "paired": 6,
+      "calls": 6,
+      "drops": 4,
+      "generic": 2
+    }
+  },
+  "results": [
+    {
+      "number": 7248,
+      "path": "embassy-mcxa/src/rom/flexspi_nor.rs",
+      "function": "pack_serial_nor_option1",
+      "configs": [
+        "embassy-mcxa/thumbv8m.main-none-eabihf-mcxa5xx"
+      ],
+      "metrics": [
+        "paired",
+        "no_calls_or_drops",
+        "scalar"
+      ],
+      "status": "unknown",
+      "evidence": [
+        {
+          "config": "embassy-mcxa/thumbv8m.main-none-eabihf-mcxa5xx",
+          "status": "unknown",
+          "reason": "different types",
+          "checked": 0
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-mcxa/src/trng.rs",
+      "function": "TrngEntCtl::from",
+      "configs": [
+        "embassy-mcxa/thumbv8m.main-none-eabihf-mcxa256",
+        "embassy-mcxa/thumbv8m.main-none-eabihf-mcxa5xx"
+      ],
+      "metrics": [
+        "paired",
+        "no_calls_or_drops",
+        "scalar"
+      ],
+      "status": "equal",
+      "evidence": [
+        {
+          "config": "embassy-mcxa/thumbv8m.main-none-eabihf-mcxa256",
+          "status": "equal",
+          "checked": 3
+        },
+        {
+          "config": "embassy-mcxa/thumbv8m.main-none-eabihf-mcxa5xx",
+          "status": "equal",
+          "checked": 3
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-stm32/src/adc/mod.rs",
+      "function": "Resolution::bits",
+      "configs": [
+        "embassy-stm32/thumbv7em-none-eabihf-stm32f407vg",
+        "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32u575zi"
+      ],
+      "metrics": [
+        "paired",
+        "no_calls_or_drops",
+        "scalar"
+      ],
+      "status": "equal",
+      "evidence": [
+        {
+          "config": "embassy-stm32/thumbv7em-none-eabihf-stm32f407vg",
+          "status": "equal",
+          "checked": 4
+        },
+        {
+          "config": "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+          "status": "equal",
+          "checked": 5
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+          "status": "equal",
+          "checked": 4
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+          "status": "equal",
+          "checked": 4
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32u575zi",
+          "status": "equal",
+          "checked": 5
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-stm32/src/adc/v3.rs",
+      "function": "to_res",
+      "configs": [
+        "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32u575zi"
+      ],
+      "metrics": [
+        "paired",
+        "calls",
+        "scalar"
+      ],
+      "status": "unknown",
+      "evidence": [
+        {
+          "config": "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+          "status": "equal",
+          "checked": 5
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+          "status": "equal",
+          "checked": 4
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+          "status": "equal",
+          "checked": 4
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-stm32/src/flash/mod.rs",
+      "function": "Error::kind",
+      "configs": [
+        "embassy-stm32/thumbv7em-none-eabihf-stm32f407vg",
+        "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32u575zi"
+      ],
+      "metrics": [
+        "paired",
+        "no_calls_or_drops",
+        "scalar"
+      ],
+      "status": "unknown",
+      "evidence": [
+        {
+          "config": "embassy-stm32/thumbv7em-none-eabihf-stm32f407vg",
+          "status": "unknown",
+          "reason": "different types",
+          "checked": 0
+        },
+        {
+          "config": "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+          "status": "unknown",
+          "reason": "different types",
+          "checked": 0
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+          "status": "unknown",
+          "reason": "different types",
+          "checked": 0
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+          "status": "unknown",
+          "reason": "different types",
+          "checked": 0
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32u575zi",
+          "status": "unknown",
+          "reason": "different types",
+          "checked": 0
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-stm32/src/i2c/v1.rs",
+      "function": "Duty::duty",
+      "configs": [
+        "embassy-stm32/thumbv7em-none-eabihf-stm32f407vg"
+      ],
+      "metrics": [
+        "paired",
+        "no_calls_or_drops",
+        "scalar"
+      ],
+      "status": "unknown",
+      "evidence": [
+        {
+          "config": "embassy-stm32/thumbv7em-none-eabihf-stm32f407vg",
+          "status": "unknown",
+          "reason": "different types",
+          "checked": 0
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-stm32/src/ltdc.rs",
+      "function": "PixelFormat::bytes_per_pixel",
+      "configs": [
+        "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any"
+      ],
+      "metrics": [
+        "paired",
+        "no_calls_or_drops",
+        "scalar"
+      ],
+      "status": "equal",
+      "evidence": [
+        {
+          "config": "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+          "status": "equal",
+          "checked": 8
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-stm32/src/rcc/bd.rs",
+      "function": "Lsedrv::from",
+      "configs": [
+        "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32u575zi"
+      ],
+      "metrics": [
+        "paired",
+        "no_calls_or_drops",
+        "scalar"
+      ],
+      "status": "equal",
+      "evidence": [
+        {
+          "config": "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+          "status": "equal",
+          "checked": 4
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+          "status": "equal",
+          "checked": 3
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+          "status": "equal",
+          "checked": 4
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32u575zi",
+          "status": "equal",
+          "checked": 4
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-stm32/src/rtc/mod.rs",
+      "function": "byte_to_bcd2",
+      "configs": [
+        "embassy-stm32/thumbv7em-none-eabihf-stm32f407vg",
+        "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32u575zi"
+      ],
+      "metrics": [
+        "paired",
+        "no_calls_or_drops",
+        "scalar"
+      ],
+      "status": "different",
+      "evidence": [
+        {
+          "config": "embassy-stm32/thumbv7em-none-eabihf-stm32f407vg",
+          "status": "different",
+          "witness": [
+            10
+          ],
+          "left": [
+            1,
+            16
+          ],
+          "right": [
+            1,
+            0
+          ],
+          "checked": 11
+        },
+        {
+          "config": "embassy-stm32/thumbv7em-none-eabihf-stm32h743zi,time,time-driver-any",
+          "status": "different",
+          "witness": [
+            10
+          ],
+          "left": [
+            1,
+            16
+          ],
+          "right": [
+            1,
+            0
+          ],
+          "checked": 11
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+          "status": "different",
+          "witness": [
+            10
+          ],
+          "left": [
+            1,
+            16
+          ],
+          "right": [
+            1,
+            0
+          ],
+          "checked": 11
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+          "status": "different",
+          "witness": [
+            10
+          ],
+          "left": [
+            1,
+            16
+          ],
+          "right": [
+            1,
+            0
+          ],
+          "checked": 11
+        },
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32u575zi",
+          "status": "different",
+          "witness": [
+            10
+          ],
+          "left": [
+            1,
+            16
+          ],
+          "right": [
+            1,
+            0
+          ],
+          "checked": 11
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-stm32/src/usb/usb.rs",
+      "function": "wait_for_out_packet_memory",
+      "configs": [
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32h563zi",
+        "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any"
+      ],
+      "metrics": [
+        "paired",
+        "calls",
+        "scalar"
+      ],
+      "status": "unknown",
+      "evidence": [
+        {
+          "config": "embassy-stm32/thumbv8m.main-none-eabihf-stm32l552ze,dual-bank,time,time-driver-any",
+          "status": "equal",
+          "checked": 1
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-usb-driver/src/lib.rs",
+      "function": "Speed::max_packet_size",
+      "configs": [
+        "embassy-usb-driver/thumbv7em-none-eabihf-default"
+      ],
+      "metrics": [
+        "paired",
+        "no_calls_or_drops",
+        "scalar"
+      ],
+      "status": "unknown",
+      "evidence": [
+        {
+          "config": "embassy-usb-driver/thumbv7em-none-eabihf-default",
+          "status": "unknown",
+          "reason": "different types",
+          "checked": 0
+        }
+      ]
+    },
+    {
+      "number": 7248,
+      "path": "embassy-usb/src/class/msc/scsi.rs",
+      "function": "SenseKey::from_bits",
+      "configs": [
+        "embassy-usb/thumbv7em-none-eabihf-block-device-driver"
+      ],
+      "metrics": [
+        "paired",
+        "no_calls_or_drops",
+        "scalar"
+      ],
+      "status": "equal",
+      "evidence": [
+        {
+          "config": "embassy-usb/thumbv7em-none-eabihf-block-device-driver",
+          "status": "equal",
+          "checked": 256
+        }
+      ]
+    }
+  ]
+}
