@@ -1,16 +1,16 @@
-# Примеры CircuitPR
+# CircuitPR examples
 
-Самодостаточные HTML-отчёты для просмотра в браузере. Открываются с диска. При обновлении сборки их можно пересобрать и архивировать предыдущие версии.
+Self-contained HTML reports open from disk in a browser. They can be regenerated after rebuilding and older versions archived.
 
-- [USB-очередь Embassy](buffer.html) показывает эксперимент с отключённым переключением буфера. Вызов возвращает ожидаемый ответ, а следующее состояние расходится со схемой. Изменение сделано только в контрольной копии.
-- [Внутренние отступы Ratatui](rect-inner.html) сопоставляют неизменённый код с более строгим правилом. Площадь совпадает на всех входах. Положение и размеры могут различаться.
-- [Границы прямоугольника в Ratatui](rect-change.html) показывают, где проявляется замена сложения с насыщением на циклическое в локальной копии. Выберите «Точка внутри» в списке примеров.
-- [Запись в Embassy USB](write-back.html) позволяет пройти шаги сохранения и ожидания. [Контрольная копия](write-back-change.html) показывает, что меняется при удалении `?`. В исходном PR этой ошибки нет.
-- [Tokio и часы RTC](rust-paths.html) показывают реальную перестановку вызовов и изменение двух результатов целочисленной функции. Выбор примера находится в заголовке.
-- [Проверка квоты](quota-risk.html) показывает изменение решения в обе стороны и вход с арифметической паникой.
-- [Изменение комиссии](proposal.html) показывает влияние границы тарифа на следующую выплату.
-- [Выдача со склада](inventory.html) содержит проверку сгенерированного проекта по MIR и результаты четырёх нативных вызовов.
-- [Таймер STM32 в Embassy](watchdog.html) совмещает анализ изменения с [отдельным экспериментом](../pr-lab/watchdog/README.md).
-- [Галерея реальных изменений](pull-requests.html) открывает разборы PR с переходами к коду. Пояснения экспериментатора и исходные замечания отделены от автоматического анализа.
+- [Embassy USB queue](buffer.html) shows an experiment with buffer switching disabled. The call returns the expected answer while the next state differs from the model. The mutation exists only in the control copy.
+- [Ratatui inner margins](rect-inner.html) compare unchanged code to a stricter rule. Area agrees on all inputs. Position and dimensions can differ.
+- [Ratatui rectangle bounds](rect-change.html) show where replacing saturating addition with wrapping addition changes the local copy. Select the point-inside example.
+- [Embassy USB write-back](write-back.html) lets you step through saving and waiting. The [control copy](write-back-change.html) shows the effect of removing `?`. The original PR has no such bug.
+- [Tokio and RTC](rust-paths.html) show a real reordering of calls and a change to two integer-function results. Select an example in the header.
+- [Quota check](quota-risk.html) shows decision changes in both directions and an arithmetic panic input.
+- [Fee change](proposal.html) shows how a fee boundary affects the next payout.
+- [Warehouse dispatch](inventory.html) includes MIR checking of a generated project and four native calls.
+- [Embassy STM32 timer](watchdog.html) combines change analysis with a [separate experiment](../pr-lab/watchdog/README.md).
+- [Real changes gallery](pull-requests.html) opens PR analyses with code navigation. Experimenter explanations and original comments are separate from automatic analysis.
 
-[Запуск и воспроизведение](../README.md)
+[Run and reproduce](../README.md)

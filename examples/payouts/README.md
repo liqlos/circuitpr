@@ -1,14 +1,14 @@
-# Выплата и квота
+# Payout and quota
 
-Пример для двустороннего редактирования. `src/fees.rs` вычисляет комиссию, `src/partner.rs` остаётся под ручным управлением. `circuit.json` задаёт формулы и две последовательности входов. Остаток предыдущей заявки становится квотой следующей. Все суммы заданы целыми числами в минорных единицах.
+An example of two-way editing. `src/fees.rs` calculates fees and `src/partner.rs` remains manually managed. `circuit.json` defines formulas and two input sequences. The previous request's remainder becomes the next request's quota. Amounts are integer minor units.
 
-Запуск из этого каталога через `cargo run --example batch` и `circuit verify --mir`. В студии выберите «Расчёт комиссии», замените ≥ на > и посмотрите изменение судьбы второй заявки. Для эксперимента на рабочей копии используйте `circuit ui --demo` из корня CircuitPR.
+Run `cargo run --example batch` and `circuit verify --mir` from this directory. In Studio select the fee calculation, replace ≥ with > and observe the second request. Use `circuit ui --demo` from the CircuitPR root for a working-copy experiment.
 
-Этот проект одновременно служит интеграционным примером. Архивировать после замены зависимых демонстраций и тестов.
+This project also serves as an integration example. Archive after replacing dependent demonstrations and tests.
 
-## Попросить агента изменить правило
+## Ask an agent to change a rule
 
-Команды ниже запускаются из корня CircuitPR. Входные примеры задают отдельное намерение человека на время предложения. На диске исходного проекта они ничего не меняют.
+Run these commands from the CircuitPR root. Independent examples express the human's intent during proposal generation. They do not modify the project on disk.
 
 ```sh
 C=target/release/circuit
@@ -18,11 +18,11 @@ printf '%s\n' '{"changes":[{"op":"set","node":"fees::quote","binding":"upper","f
   "$C" -C "$P" sync --changes - --brief --expect "$P/examples/fee-boundary.json"
 ```
 
-Если пример уже фиксирует один из двух смыслов правки, одной попытки достаточно. При смене обычной комиссии на 12 000 пример «при сумме 12 001 комиссия 12 000» отличает ограничение `min(сумма, тариф)` от прежней независимой границы в 15 000. В точке 12 000 оба варианта совпадают. Пока выбор не сделан, готового плана нет.
+One attempt suffices if the example already distinguishes the two interpretations. When changing the ordinary fee to 12,000, the example “amount 12,001, fee 12,000” distinguishes a cap of `min(amount, fee)` from the previous independent limit of 15,000. At 12,000 both agree. No plan is ready until the choice is made.
 
-## Что произойдёт при ошибке агента
+## An agent mistake
 
-В испытании маленькая модель предложила снять проверку превышения квоты вместе с изменением поведения на равенстве. Чтобы повторить этот случай, запустите сначала без `--expect`, затем с ним.
+In an experiment a small model removed the over-quota check while changing equality behavior. Reproduce it first without `--expect`, then with it.
 
 ```sh
 wrong='{"changes":[{"op":"set","node":"limits::allows","binding":"result","formula":"if(requested == remaining, false, true)"}]}'
@@ -30,4 +30,4 @@ printf '%s\n' "$wrong" | "$C" -C "$P" sync --changes - --brief
 printf '%s\n' "$wrong" | "$C" -C "$P" sync --changes - --brief --expect "$P/examples/quota-boundary.json"
 ```
 
-Первый вызов показывает два изменения решения и приводит к панике при выплате 15 001 и нулевой квоте. В заявке останется 1 после комиссии, вычитание из нуля выйдет за диапазон `u32`. Во втором вызове пример 2 при остатке 1 расходится с желаемым запретом, код возврата 3. Правка `requested < remaining` удовлетворяет трём заданным случаям. [Данные испытаний с новыми запросами](../../pr-lab/workflow/README.md#что-происходит-с-предложением-агента-до-pr).
+The first call shows two decision changes and causes a panic with a payout of 15,001 and zero quota. A remainder of 1 is left after fees, and subtracting it from zero exceeds the `u32` range. In the second call example 2, with remainder 1, disagrees with the desired rejection, giving exit code 3. `requested < remaining` satisfies the three given cases. See [agent trials](../../pr-lab/workflow/README.md#agent-proposals-before-a-pr).

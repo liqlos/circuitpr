@@ -1,52 +1,60 @@
-# CircuitPR и rustc
+# Rust compiler integration
 
-Драйвер — отдельный Cargo workspace. Обычная сборка CircuitPR и режим чтения текстового MIR работают без rustc-dev. Этот вариант проверен на macOS arm64 с rustc 1.100.1. Интерфейс rustc_private привязан к сборке компилятора. После смены toolchain пересоберите драйвер. Он сравнивает rustc -vV при запуске. RUSTC_BOOTSTRAP действует только для собственного крейта драйвера при сборке.
+The driver is a separate Cargo workspace. The CLI and textual MIR importer build without it. The driver uses unstable `rustc_private` APIs, tested with rustc 1.100.1 on macOS arm64. Install the matching `rustc-dev` component. Rebuild after changing toolchains. The driver checks `rustc -vV` at startup. The build script limits `RUSTC_BOOTSTRAP` to the driver crate.
 
-Из корня проекта для доверенного кода с установленным Z3
+## Local checks
 
-~~~sh
+Run from the repository root. The Python tests compile small fixtures and skip if the driver is missing. Check for skips. The CLI example and native tests require a trusted build and Z3 for symbolic checks.
+
+```sh
 rustup component add rustc-dev
 compiler/build.sh
-cargo build --release --locked
+python3 -B -m unittest discover -s compiler -v
+cargo build --release --locked -p circuit
 export CIRCUIT_RUSTC="$PWD/compiler/target/release/circuit-rustc"
 target/release/circuit -C examples/payouts verify --mir --strict --json
 cargo test --test native -- --include-ignored
-python3 -B -m unittest discover -s compiler
-~~~
+```
 
-С отключённым CIRCUIT_RUSTC действует прежний путь. При включённом драйвере Cargo вызывает его через RUSTC_WORKSPACE_WRAPPER. Отсутствие файла определений завершает сборку ошибкой. В отчёте compiled.rustc_definitions показывает число определений библиотеки. Для входного узла verify проверяет уникальность исходного определения, файл, байтовую позицию имени и для свободной функции путь в крейте. Так можно проверить активную функцию под cfg. Макрорасширения и неоднозначные привязки остаются открытыми. Сравнение с пользовательской схемой по-прежнему использует существующий импорт текстового MIR и решатель. Формат этого текста нестабилен.
+With `CIRCUIT_RUSTC` set, Cargo invokes the driver through `RUSTC_WORKSPACE_WRAPPER`. Missing definition output fails the build. Check `compiled.rustc_definitions` in the report. For the entry node, verification checks a unique definition, source file, byte offset of the name and, for free functions, the crate path. This distinguishes active definitions under `cfg`. Macro expansions and ambiguous matches stay open. Diagram verification still uses the textual MIR importer and solver. Rust does not guarantee a stable format for that text. Unset `CIRCUIT_RUSTC` to use the original path.
 
-## Сравнение реализаций между ревизиями
+## Compare two builds
 
-Для собственного прогона из директории доверенного проекта задайте абсолютные пути к драйверу и новому каталогу фактов. Каждая ревизия требует отдельного каталога сборки, иначе Cargo может пропустить вызов компилятора.
+From a trusted project with the absolute driver path exported, run this separately for each revision. A fresh target directory forces Cargo to invoke rustc.
 
-~~~sh
+```sh
 out=$(mktemp -d)
 CIRCUIT_FACTS="$out" RUSTC_WORKSPACE_WRAPPER="$CIRCUIT_RUSTC" \
   cargo check --locked --lib --target-dir "$out/target"
-~~~
+```
 
-Файлы JSONL нужны только для успешно завершившейся сборки. В after_analysis драйвер читает optimized_mir, типы, DefPathHash, позиции, вызовы и Drop. Попытка разрешить Instance происходит в окружении определения. Успешное разрешение ещё не описывает побочные эффекты. Поле body — диагностический отпечаток. Его совпадение не устанавливает равенство поведения. У async fn эта запись описывает создание Future.
+Use JSONL only from successful builds. Keep each build's fact files together in a separate directory and match Cargo settings and flags across revisions. The single-function CLI in `scalar.py` currently expects every record to have a `path`. It raises `KeyError` on files containing external definitions. Use the [matrix runner](../pr-lab/workflow/README.md#rustc) for those files. To inspect a witness from the checked-in run without rebuilding, run this from the repository root.
 
-Для сравнения двух JSONL из успешных сборок укажите точное поле path. Настройки Cargo и флаги сопоставляет вызывающая сторона. Пример из корня проекта после замера
+```sh
+python3 - <<'PYTHON'
+import json
+with open("pr-lab/workflow/composition.json") as f:
+    rows = json.load(f)["results"]
+print(next(r for r in rows if r["function"] == "byte_to_bcd2")["evidence"][0])
+PYTHON
+```
 
-~~~sh
-dir=.tools/compiler-build/7248/embassy-stm32/thumbv7em-none-eabihf-stm32f407vg
-python3 -B compiler/scalar.py "$dir"/base/*.jsonl "$dir"/head/*.jsonl rtc::byte_to_bcd2
-~~~
+In [after_analysis](src/main.rs), the driver reads optimized MIR, types, DefPathHash, source positions, calls and drops. It attempts to resolve each instance in the definition's environment. Resolution alone says nothing about side effects. The `body` fingerprint helps select candidates. Matching fingerprints cannot establish equality. For an async function the entry describes future construction.
 
-Для замкнутых вычислений поле program получено из типизированного MIR без разбора его печатного представления. В Python вызов scalar.compare(a["program"], b["program"], seconds=5) проверяет возвращаемые значения на конечном домене, в том числе при циклах. Поддержаны булевы и целочисленные значения до 64 бит, кортежи, перечисления без полей и чтение через общую ссылку на такое перечисление. Варианты сопоставляются по имени внутри типа. Проверка не распространяется на ABI и двоичное представление. Результаты действуют при корректном выполнении Rust в данной сборке и зависят от правильности транслятора и интерпретатора.
+The [typed exporter](src/scalar.rs) emits `program` directly from MIR. The [interpreter](scalar.py) compares return values over finite domains, including supported loops. Supported values include booleans, integers up to 64 bits, tuples, fieldless enums and shared reads of such enums. Enum variants correspond by name within a type. This says nothing about ABI or bit representation. Results assume valid Rust execution under this build and a correct translator and interpreter.
 
-* equal требует обхода всего домена.
-* different содержит конкретный общий вход и две версии результата.
-* unknown включает несопоставимые типы, неподдерживаемый MIR, сработавший assert и исчерпание времени. При частичном обходе равенство не присваивается.
+| Status | Evidence |
+| --- | --- |
+| `equal` | Complete traversal of the domain with matching results |
+| `different` | A shared input and two observed results |
+| `unknown` | Incompatible types, unsupported MIR, failed assertion, unfinished traversal or timeout |
 
-[Повторение измерения на реальных PR](../pr-lab/workflow/README.md#rustc). Каталог target можно удалить после работы, сборка воспроизводима.
+## Direct calls and reuse
 
-## Вызовы и повторное использование результатов
+For direct calls without substitutions the driver requests a concrete instance and looks up its MIR. It follows supported bodies recursively, deduplicating by DefPathHash. It emits translatable dependency bodies from crate metadata as separate records marked `external`.
 
-Для прямого вызова драйвер запрашивает конкретный Instance и проверяет доступность MIR. Тела из метаданных зависимости rustc экспортирует отдельными строками с полем external. Драйвер проходит по зависимостям поддержанных тел с устранением повторов по DefPathHash. Для чужого крейта экспортируются только тела, которые переводятся в исполняемое подмножество. Входные файлы для scalar.py должны лежать каждый в собственной папке сборки вместе с остальными JSONL этого запуска.
+[Context.apply](composition.py) evaluates a callee on demand. It caches a normal return under the definition and concrete argument values for one build. Each revision has its own table. Exhausting the caller's domain checks the helper inputs reached during that traversal. A new input still requires evaluation. These tables live in memory for the analysis of a PR. No general contract is inferred or persisted across builds.
 
-Интерпретатор строит граф функции по мере запроса. Ключом служат определение и значения аргументов в одной компиляции. Каждую запись он получает выполнением поддержанного MIR до нормального возврата. При повторном вызове подставляет сохранённое значение. Две ревизии используют независимые таблицы. Проверка на всей конечной области входов вызывающей функции распространяется на все реально достижимые в этом обходе аргументы помощников. Таблицы живут в памяти до завершения анализа PR. Произвольные входы вне проверенных строк требуют собственного вычисления.
+Missing bodies, repeated active obligations, panics and unsupported effects leave the comparison open. The [external summary test](test_scalar.py) compares `u8::abs_diff` against a local calculation on all 256 inputs, exercises reuse, removes a body and changes a result. The separate dependency walk in `obligations` is diagnostic only.
 
-Поддержаны прямые вызовы без параметров подстановки. На пути с неизвестным телом, повторным активным обязательством, паникой или неподдержанным эффектом проверка остаётся открытой. Для проверки работы с импортированным MIR тест test_external_summary_and_changed_helper компилирует вызов u8::abs_diff, сравнивает его с локальным вычислением на 256 входах, проверяет повторное использование, отсутствие тела и изменённый результат.
+The driver target directory can be discarded after the experiment and rebuilt from source.

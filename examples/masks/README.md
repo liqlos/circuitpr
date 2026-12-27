@@ -1,3 +1,3 @@
-# Фильтр файлов
+# File filter
 
-Здесь две независимые записи правила исключения путей. Сверьте .gitignore и схему через `circuit verify`. Исключение для important.cache удобно отключить в одной копии и найти различающий путь. Архивировать вместе с примерами CircuitPR после изменения формата правил.
+Two independent descriptions of path exclusion rules. Compare .gitignore and the model with `circuit verify`. Disable the important.cache exception in one copy to find a distinguishing path. Archive with the CircuitPR examples after the rule format changes.

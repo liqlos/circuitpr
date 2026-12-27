@@ -1,11 +1,11 @@
-# Сумма по парам
+# Pairwise sum
 
-Пример для CircuitPR Studio. Две функции вычисляют сумму младших четырёх битов каждого элемента по модулю 2³². Одна обрабатывает по одному элементу, другая по два и сохраняет последний элемент при нечётной длине.
+A CircuitPR Studio example. Two functions sum the low four bits of each element modulo 2³². One processes single elements, the other pairs and preserves the final element for odd lengths.
 
-- `src/lib.rs` содержит обе реализации и нативные тесты.
-- `circuit.json` связывает функции с моделями сокращения.
-- `Cargo.toml` и `Cargo.lock` позволяют собрать пример самостоятельно.
+- `src/lib.rs` contains both implementations and native tests.
+- `circuit.json` binds the functions to reduction models.
+- `Cargo.toml` and `Cargo.lock` allow a standalone build.
 
-В этой папке выполните `cargo test --locked`. В Studio откройте эту папку и сравните модели `sum_scalar` и `sum_pairs`. Удаление обработки хвоста должно дать контрпример на нечётной длине. Проверка равенства использует Z3 и зависит от корректности перевода ограниченного синтаксиса Rust.
+Run `cargo test --locked` here. Open this directory in Studio and compare `sum_scalar` and `sum_pairs`. Removing the tail handling should produce a counterexample for an odd length. Equality checking uses Z3 and depends on correct translation of the supported Rust subset.
 
-Пример можно архивировать после завершения экспериментов с индукцией по блокам.
+Archive this example after the block induction experiments are complete.

@@ -1,11 +1,11 @@
-# Пример протокола отправки выплаты
+# Payout dispatch protocol
 
-Небольшой самостоятельный Rust-проект демонстрирует переходы отправки, таймаута, повторной отправки с прежним ключом и подтверждения.
+A small standalone Rust project demonstrates sending, timeout, retry with the same key, and acknowledgement.
 
-- `src/lib.rs` содержит чистую функцию `step`. Состояние хранит вызывающая сторона.
-- `circuit.json` связывает функцию с конечным протоколом.
-- `tests/step.rs` проверяет последовательность и отклонение другого ключа.
+- `src/lib.rs` contains the pure `step` function. The caller stores state.
+- `circuit.json` binds the function to a finite protocol.
+- `tests/step.rs` checks the sequence and rejection of a different key.
 
-Выполнить `cargo test --locked` из этой папки. Из корня CircuitPR выполнить `cargo run -p circuit-effects --example protocol -- examples/dispatch` для проверки связанного Rust и модели без исполнения исходника. Повтор может продолжаться бесконечно при последовательных таймаутах. Проверка завершения требует дополнительного условия о среде. Пример моделирует события и не отправляет реальные платежи. Содержимое строки события задаёт значение ключа на уровне модели. Передача реального ключа по сети требует отдельной проверки на границе адаптера.
+Run `cargo test --locked` here. From the CircuitPR root, run `cargo run -p circuit-effects --example protocol -- examples/dispatch` to check the bound Rust and model without executing the source. Repeated timeouts can continue indefinitely. A termination claim needs an additional environment assumption. The example models events and sends no real payments. The event string represents the key in the model. Sending the actual key over the network needs a separate check at the adapter boundary.
 
-Папку можно архивировать после завершения разработки интеграции, сохранив её при необходимости как регрессионный пример.
+Archive this folder after integration development, retaining it as a regression example if needed.
