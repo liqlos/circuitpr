@@ -7,6 +7,7 @@ Self-contained HTML reports open from disk in a browser. They can be regenerated
 - [Ratatui rectangle bounds](rect-change.html) show where replacing saturating addition with wrapping addition changes the local copy. Select the point-inside example.
 - [Embassy USB write-back](write-back.html) lets you step through saving and waiting. The [control copy](write-back-change.html) shows the effect of removing `?`. The original PR has no such bug.
 - [Tokio and RTC](rust-paths.html) show a real reordering of calls and a change to two integer-function results. Select an example in the header.
+- [English preview](quota-review.png) captures the two decision changes in the quota report with translated labels. The inputs, results and warning come from the saved report.
 - [Quota check](quota-risk.html) shows decision changes in both directions and an arithmetic panic input.
 - [Fee change](proposal.html) shows how a fee boundary affects the next payout.
 - [Warehouse dispatch](inventory.html) includes MIR checking of a generated project and four native calls.

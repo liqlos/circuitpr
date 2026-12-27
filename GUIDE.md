@@ -6,6 +6,17 @@ Install Z3 on PATH or point `CIRCUIT_Z3` at the executable. The CLI also checks 
 
 In the [quota example](artifacts/quota-risk.html), the proposed Rust matches the diagram. A request passes with no quota, another fails at exact equality, and a separate input causes checked subtraction to panic. Agreement, policy changes and safety are three different questions.
 
+## Which build do I need?
+
+The [capability table](README.md#what-works-today) separates the running prototype from research goals. Commands below refer to the current CLI. The [v6 design](CircuitPR-v6.md) includes proposed commands and screens.
+
+| Task | Requirements |
+| --- | --- |
+| Read an offline report | A browser. Reports cannot edit the project. |
+| Inspect a local diff without a diagram | The built CLI and Git. Run `./target/release/circuit -C /path/to/repo review --base HEAD --html changes.html` from the CircuitPR root. |
+| Run ordinary `verify --mir` against a diagram | Cargo and rustc on a trusted project, plus Z3 for symbolic checks. **No `rustc-dev` required.** |
+| Bind definitions with the optional driver or compare typed MIR between revisions | [Build the driver](compiler/README.md#local-checks) with matching `rustc-dev`. Only the full PR matrix requires the macOS build script. |
+
 ## Propose a change
 
 Run from the repository root. `-C` selects the project. Request and report paths are relative to the shell's working directory. Use fresh output names.
@@ -67,6 +78,8 @@ circuit -C /path/to/repo run --entry SectorCache::write_back --inputs '["yes","p
 A `trace` node has `behavior.states` with entry index 0. States contain action kinds, labels and transitions by outcome. [An independent USB rule](pr-lab/workflow/real_rust.py) illustrates the format. Comparison ignores numbering and equivalent splits of continuations. Both sides receive the same external outcomes. This checks explicit steps only. It leaves values, feasibility, callee bodies, panic, cancellation and destructors unresolved. An unmodeled macro on a reachable branch leaves it open.
 
 ### Computed values
+
+**Ordinary `verify --mir` works without `rustc-dev`.** It reads Cargo's textual MIR. The [optional compiler driver](compiler/README.md) adds definition checks and provides typed data for the separate revision experiment.
 
 For a trusted Ratatui checkout without a saved model, try the following.
 

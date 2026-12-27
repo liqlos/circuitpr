@@ -1,12 +1,22 @@
 # CircuitPR
 
-CircuitPR is a Rust proof of concept for developing and reviewing software through executable diagrams. Start with a rule and generate a Rust patch, or start with a code change and inspect its behavior as a diagram.
+**Develop and review Rust through executable diagrams.** When an agent writes a patch, you still need to understand which decisions changed and who they affect. CircuitPR is a research prototype for answering those questions.
 
-A developer decides whether the rule is right. The verifier checks whether the implementation follows it. Where supported, it can show a specific input that exposes a mismatch. Unsupported behavior stays open.
+Start from a rule and generate a Rust patch, or start from existing Rust and inspect the behavior it describes. Follow a decision to its implementation. You decide whether the rule is right. CircuitPR checks whether the code follows it and marks unsupported behavior as open.
+
+## One edit, two reversed decisions
+
+A proposed [quota check](examples/payouts/src/limits.rs) changes `requested <= remaining` to `requested != remaining`. With zero quota, a request for **1 now passes** and a request for **0 now fails**. The proposed Rust matches the new rule. A separate payout of 15,001 leaves 1 after fees, so subtracting it from zero panics with checked arithmetic.
+
+![Quota diagram showing both decisions reversing, a matching implementation and a separate arithmetic panic](artifacts/quota-review.png)
+
+*English translation of the saved report. The prototype UI and offline reports are in Russian.*
 
 ## Try it
 
-Open [the quota demo](artifacts/quota-risk.html) locally without installing anything, or build the interactive studio with Rust 1.96+, Node.js 22.12+ and npm. Install Z3 on your PATH for symbolic checks.
+**Read only, no build.** Download [the standalone quota report](artifacts/quota-risk.html) and open the HTML file locally. Select the blue “Both directions” link beside the quota decision (second row) to see the two inputs above. The report cannot change files.
+
+**Edit a rule.** Build the studio with Rust 1.96+, Node.js 22.12+ and npm. Install Z3 on PATH for symbolic checks.
 
 ```sh
 (cd web && npm ci --no-audit --no-fund && npm run build)
@@ -14,12 +24,19 @@ cargo build --locked --release -p circuit
 ./target/release/circuit ui --demo
 ```
 
-The studio runs on localhost. The prototype UI and saved demos are in Russian.
+The studio runs on localhost in a working copy. Once built, it lets you edit rules without rebuilding CircuitPR. Try the [fee boundary edit](examples/payouts/README.md) or [propose a change through an agent](GUIDE.md#propose-a-change).
 
-## Current work
+## What works today
 
-We are testing whether the verifier can follow calls across Rust crates. On [16 pinned pull requests](pr-lab/workflow/composition.json), the compiler experiment established five equal results and one behavioral difference across 2,468 changed function pairs. The rest remain open. This experiment compares revisions. Checking code against a separately written diagram is a different operation.
+| Capability | Status |
+| --- | --- |
+| Generate Rust patches and preserve manual blocks | Working prototype |
+| Extract editable rules from Rust and check them against code | Selected computations, transitions and traces |
+| Compare typed MIR across revisions and reuse concrete callee results within one build | [Compiler experiment](compiler/README.md) |
+| Reuse general proofs across builds or verify arbitrary async and concurrent Rust | [Research goals](ROADMAP.md) |
 
-- [Roadmap and next task](ROADMAP.md) · [Developer guide](GUIDE.md)
-- [Rust compiler integration](compiler/README.md) · [Reproduce the measurements](pr-lab/workflow/README.md#rustc)
-- [Design proposal](CircuitPR-v6.md) · [Review experiments](pr-lab/README.md)
+### What did cross-crate calls add?
+
+**Zero new verdicts** in the [16-PR experiment](pr-lab/workflow/README.md#rustc). Before and after adding composition, the verifier found five equal pairs, one difference and 2,462 open pairs. One PR supplied 2,381 of the 2,468 pairs. This measures automatic comparison of two code revisions. Diagram-to-code verification uses a separate workflow.
+
+[Developer guide](GUIDE.md) · [Roadmap and next task](ROADMAP.md) · [Design proposal](CircuitPR-v6.md) · [Review experiments](pr-lab/README.md)
