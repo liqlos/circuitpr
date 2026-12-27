@@ -2,15 +2,15 @@
 
 **An AI agent can write a patch faster than you can work out what changed. You still have to decide whether to merge it.**
 
-Consider a [Tokio pull request](research/reviews/tokio/README.md). Can a task run after the runtime shuts down? The answer turned on the order of two steps — checking for shutdown and polling the task. Finding that decision across a diff is the work CircuitPR aims to reduce.
+Can `block_on` return a value after a panic shuts down the runtime? In a [Tokio PR](research/reviews/tokio/README.md), a separate Rust experiment showed that it could. Moving the shutdown check before the first poll changed the outcome from returning `42` to panicking. CircuitPR aims to help reviewers spot decisions like this in a large diff.
 
 CircuitPR explores whether an executable diagram can help you review a PR and guide your AI agent through the next change. **Rust is our first test case.** We want to test the approach in other languages. Today the prototype supports Rust only.
 
 ## Does this mean rebuilding my app in a low-code editor?
 
-No. Start with an existing PR. CircuitPR builds a view of changed paths and links decisions back to the code. You can close the report without adding anything to the project.
+No. Start with an existing PR. CircuitPR builds a view of changed paths and links decisions back to the code. You can review the diff without adding a specification to the project.
 
-When a rule is worth keeping, your AI agent can turn it into an executable specification. You can change the rule, generate a patch, edit the implementation by hand and check it against the rule again. Your team keeps its source files, IDE and build. You can do the whole review without drawing a block.
+A generated summary can explain a change. CircuitPR also lets you check an executable rule against the implementation. When a rule is worth keeping, your AI agent can turn it into an executable specification. You can change the rule, generate a patch, edit the implementation by hand and check it against the rule again. Your team keeps its source files, IDE and build. You can do the whole review without drawing a block.
 
 ## Two things to ask your AI agent
 

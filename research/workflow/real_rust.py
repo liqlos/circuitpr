@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess as sp
 import tarfile
 from tempfile import TemporaryDirectory
@@ -705,9 +706,17 @@ if __name__ == "__main__":
     parser.add_argument("--datafusion", type=Path, help="DataFusion source tree at 30bea7d1, for the date_trunc excerpt")
     args = parser.parse_args()
     BIN = args.bin.resolve()
-    os.environ.setdefault("CIRCUIT_Z3", str(ROOT / ".tools/bin/z3"))
+    if "CIRCUIT_Z3" not in os.environ:
+        bundled = ROOT / ".tools/bin/z3"
+        z3 = str(bundled) if bundled.is_file() else shutil.which("z3")
+        if not z3:
+            parser.error("Install Z3 on PATH or set CIRCUIT_Z3")
+        os.environ["CIRCUIT_Z3"] = z3
     if args.html:
-        args.html.mkdir(parents=True, exist_ok=True)
+        try:
+            args.html.mkdir(parents=True)
+        except FileExistsError:
+            parser.error(f"HTML output directory already exists: {args.html}")
     with TemporaryDirectory() as folder:
         tmp = Path(folder)
         reports = [reorder(tmp), arithmetic(tmp)]

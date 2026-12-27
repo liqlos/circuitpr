@@ -4,6 +4,8 @@
 
 # 6. Loops, large input spaces, and open regions
 
+<a id="section-6-1"></a>
+
 ## 6.1. Align work already performed
 
 In [KestRel, §§5.3–5.4](https://arxiv.org/pdf/2404.08106#page=19), difficult examples included skipped iterations and loop unrolling into blocks. They required synthesizing new conditions. Finding an invariant was difficult even after alignment.
@@ -27,6 +29,8 @@ Choose alignment points from data flow and several traces. Propose a relation `R
 
 On failure, try another grouping of steps, refine the invariant using the spurious witness, and use library operation contracts. These transformations occur in the proof model without editing source. [Kani](https://model-checking.github.io/kani/reference/experimental/loop-contracts.html) independently checks some invariants and decreases measures. Check support for the specific loop and modified memory in the installed version. Exporting a `loop_invariant` attribute alone proves nothing.
 
+<a id="section-6-2"></a>
+
 ## 6.2. Reduce uncertainty while preserving the original question
 
 If the entire domain `D` cannot be proved in one query, retain a partition by meaningful conditions. Each part has its own result. Separate a final partial block, requests after timeout, or values where precision can be lost. Check coverage of `D`, disjointness, and nonemptiness of the listed parts for a valid partition. Avoid duplicating proofs for shared dependencies.
@@ -35,11 +39,13 @@ If the entire domain `D` cannot be proved in one query, retain a partition by me
 D = proven regions ∪ regions with proven differences ∪ remainder
 ~~~
 
-For a deterministic pair one reproduced difference refutes general equality but characterizes only one point. For a nondeterministic pair use the incompatible-history requirement from §5.4. To claim a difference over an interval, prove it throughout the interval and check both boundaries.
+For a deterministic pair one reproduced difference refutes general equality but characterizes only one point. For a nondeterministic pair use the incompatible-history requirement from [§5.4](verification.md#section-5-4). To claim a difference over an interval, prove it throughout the interval and check both boundaries.
 
 If an external call's result is unknown on the remaining branch, consider all permitted values while preserving dependencies, and try to prove independence of the observation. If dependencies matter, identify the required property of the call and pass a separate task to its implementation or caller.
 
 **Payout example.** The payout amount is determined before provider selection. Even with an unknown send result, the amount formula can be proved if sending cannot affect its calculation. The claim that a second attempt cannot debit again requires the provider contract and proof that the key survives retries. Both tasks remain in the report.
+
+<a id="section-6-3"></a>
 
 ## 6.3. Searching for differences complements proof
 
@@ -51,13 +57,15 @@ For `sum(x & 15)` in wrapping `u8` and `u16` accumulators, both cast to `u16` on
 
 <a id="classes"></a>
 
+<a id="section-6-4"></a>
+
 ## 6.4. Checking an entire input class
 
 **For `quote`, first solve over the whole `u32` domain.** The width of `x` is fixed and its value free. If the difference boundary is unknown, ask the solver for any `x` with different tuples. Here it returns 5 000 000. Exclude that point and query again. `unsat` establishes that there are no other differences in the formulas. For a large domain seek a general condition without enumerating points.
 
 If the hypothesis is that the versions differ exactly at `x = 5 000 000`, check it with one counterexample query. With `unsat` and a correct translation it holds for all inputs. Exhaustive enumeration in the [appendix](appendix.md) independently checks this example in native Rust. Routine PR checks do not require it.
 
-If a single query is too expensive or an explanation is needed, partition the domain. The following combines boundaries of both implementations before and after the §1.2 edit. Quota and other requests remain outside this observation.
+If a single query is too expensive or an explanation is needed, partition the domain. The following combines boundaries of both implementations before and after the [§1.2](example.md#section-1-2) edit. Quota and other requests remain outside this observation.
 
 | Amount `x`, inclusive | `(fee, net)` before | `(fee, net)` after | Input count |
 |---|---|---|---:|
@@ -72,19 +80,21 @@ In the first row the fee varies with each input. The answer to the equality ques
 
 **Algorithm for specification/code pairs and revision comparison**
 
-1. Fix the domain and observations under §5.2. Remove inputs and computations only after proving they cannot influence the result, including failures and termination. For one payout, provider data may be irrelevant. For a second request, the balance after the first and ordering matter.
+1. Fix the domain and observations under [§5.2](verification.md#section-5-2). Remove inputs and computations only after proving they cannot influence the result, including failures and termination. For one payout, provider data may be irrelevant. For a second request, the balance after the first and ordering matter.
 2. Try the general formula first. If necessary split on conditions from **both** sides, possible overflow points, and relations among inputs and state. Extract reachable combinations as needed instead of taking the Cartesian product of all intervals. For quota, the useful boundary is `net ≤ remaining`, which moves with the second parameter.
 3. For candidate `K`, establish reachability. Check `D ∧ K ∧ ¬P`. If unsatisfiable, equality holds in `K`. If there is a witness, replay it. To mark the whole class as different, separately establish unsatisfiability of `D ∧ K ∧ P`. Split mixed regions or leave the remainder open when time runs out.
-4. Check unsatisfiability of `D ∧ ¬(K₁ ∨ … ∨ Kₙ)` and disjointness of summed parts. A change in boundary, type, or observation requires revisiting these grounds. If classes grow rapidly, merge regions with the same proven continuation or use the invariant in §6.1. Failed partitioning does not reduce the original task.
+4. Check unsatisfiability of `D ∧ ¬(K₁ ∨ … ∨ Kₙ)` and disjointness of summed parts. A change in boundary, type, or observation requires revisiting these grounds. If classes grow rapidly, merge regions with the same proven continuation or use the invariant in [§6.1](loops.md#section-6-1). Failed partitioning does not reduce the original task.
 5. Show the region formula, input count when known, and a concrete example. 12 001…14 999 with an example at 14 000 is more useful than 2 999 rows. On Check more, suggest an unexplored region or another kind of error first.
 
-In [Partition-Based Regression Verification, fig. 2 and definition 1](https://mboehme.github.io/paper/ICSE13.pdf#page=2), tests at −1 and 1 cover all paths of both versions but miss another difference at 0. For protocols the domain includes history and environment. For nondeterminism use the relation between sets in §5.2. Comparing two random outcomes is unsuitable.
+In [Partition-Based Regression Verification, fig. 2 and definition 1](https://mboehme.github.io/paper/ICSE13.pdf#page=2), tests at −1 and 1 cover all paths of both versions but miss another difference at 0. For protocols the domain includes history and environment. For nondeterminism use the relation between sets in [§5.2](verification.md#section-5-2). Comparing two random outcomes is unsuitable.
+
+<a id="section-6-5"></a>
 
 ## 6.5. Avoid reanalyzing the entire project for every edit
 
-**Retain common computation.** If the quota rule is unchanged and depends only on amount and balance, represent it by a single unexpanded function `Q(net, remaining)`. Equal arguments produce equal results. This can close unchanged regions immediately. At 5 000 000 amounts differ, so common `Q` alone does not establish equality. Expand the `net ≤ remaining` condition and balance update. Recover the second-request example from §1.3.
+**Retain common computation.** If the quota rule is unchanged and depends only on amount and balance, represent it by a single unexpanded function `Q(net, remaining)`. Equal arguments produce equal results. This can close unchanged regions immediately. At 5 000 000 amounts differ, so common `Q` alone does not establish equality. Expand the `net ≤ remaining` condition and balance update. Recover the second-request example from [§1.3](example.md#section-1-3).
 
-**Check for missing inputs.** If `Q` also reads a daily limit from the database, two calls with the same net and balance can differ. Include state versions, possible errors, read ordering, and effects in the relation, or abandon the reduction. Matching text or names is insufficient. For a changed body, prove the required contract under §9.3.
+**Check for missing inputs.** If `Q` also reads a daily limit from the database, two calls with the same net and balance can differ. Include state versions, possible errors, read ordering, and effects in the relation, or abandon the reduction. Matching text or names is insufficient. For a changed body, prove the required contract under [§9.3](architecture.md#section-9-3).
 
 **Refine at the difference.** Suppose abstract `Q` rejected a request whose amount exactly matched the remaining quota. Check whether this combination can occur in actual code. If `≤` rules out rejection, add precisely that constraint and retry. Until concretization is justified, present the example as a question. If refinement fails to converge, retain the unchecked region and cost.
 

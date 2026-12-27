@@ -1,11 +1,12 @@
 """Measure repeated formal reviews at different commits on the preregistered subset."""
+import argparse
 import collections
 import datetime as dt
 import json
 from pathlib import Path
 import statistics
 
-from sample import ACTOR, RATE, API, OUT, actor, instant
+from sample import output_directory, ACTOR, RATE, API, OUT, actor, instant
 
 
 def select():
@@ -88,12 +89,17 @@ def evaluate(row, data):
 
 
 def main():
+    global OUT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input-dir", type=Path, default=OUT, help="Directory containing the sample inputs")
+    args = output_directory(parser)
+    OUT = args.input_dir
     api = API()
     results = []
     for repo, year, rows in select():
         results.extend(evaluate(row, data) for row, data in fetch(api, repo, rows))
         print(f"{repo} {year}: {len(rows)} PR, {api.calls} calls / cost {api.cost}", flush=True)
-    with (OUT / "rereview-prs.jsonl").open("w") as f:
+    with (args.out_dir / "rereview-prs.jsonl").open("w") as f:
         for r in results:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     summary = []
@@ -104,7 +110,7 @@ def main():
                         "excluded":dict(collections.Counter(r["status"] for r in rs if r["status"] != "complete")),
                         "any_distinct_sha":sum(r["distinct_sha"] for r in valid),
                         "same_reviewer_distinct_sha":sum(r["same_reviewer_distinct_sha"] for r in valid)})
-    (OUT / "rereview-summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+    (args.out_dir / "rereview-summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
 
 
 if __name__ == "__main__":

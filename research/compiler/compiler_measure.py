@@ -75,9 +75,8 @@ def read(n, side, which, rows, valid_builds=None):
                 raise ValueError(f"{n} {side} {path} does not match review")
             index[path, r["function"].split("::")[-1].removeprefix("r#")].append(i)
     result = defaultdict(list)
-    files = {
-        json.dumps(str(directory / path), ensure_ascii=False).encode() for path in lines
-    }
+    marker = f"/.tools/compiler-sources/{n}/{side}/".encode()
+    files = {json.dumps(path, ensure_ascii=False).encode()[1:-1]: path for path in lines}
     filename = re.compile(rb'"file":("(?:[^"\\]|\\.)*")')
     for success in sorted((lab / str(n)).glob("**/" + side + "/ok")):
         if (
@@ -86,6 +85,7 @@ def read(n, side, which, rows, valid_builds=None):
         ):
             continue
         config = str(success.parent.parent.relative_to(lab / str(n)))
+        found_source = False
         for path in success.parent.glob("*.jsonl"):
             with path.open("rb") as f:
                 for line in f:
@@ -94,20 +94,26 @@ def read(n, side, which, rows, valid_builds=None):
                         if b'"external":' in line and "external" in json.loads(line):
                             continue
                         raise ValueError(f"Invalid compiler row: {path}")
-                    if match[1] not in files:
+                    _, separator, suffix = match[1][1:-1].rpartition(marker)
+                    if not separator:
+                        continue
+                    found_source = True
+                    relative = files.get(suffix)
+                    if relative is None:
                         continue
                     d = json.loads(line)
-                    file = Path(d["file"])
-                    if d["expanded"] or not file.is_relative_to(
-                        sources / str(n) / side
-                    ):
+                    if d["expanded"]:
                         continue
-                    relative = str(file.relative_to(sources / str(n) / side))
                     for i in index[relative, d["name"].removeprefix("r#")]:
                         start = rows[i][which + "_start"]
                         if start <= d["line"] <= start + rows[i][which].count("\n"):
                             d.pop("mir", None)
                             result[i, config, d["crate"], d["target"]].append(d)
+        if not found_source:
+            raise ValueError(
+                f"{success.parent}: no source facts under {marker.decode()}. "
+                "Check the archived PR, revision and source layout."
+            )
     return {key: items[0] for key, items in result.items() if len(items) == 1}
 
 

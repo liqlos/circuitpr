@@ -4,6 +4,8 @@
 
 # 9. Implementation and operation
 
+<a id="section-9-1"></a>
+
 ## 9.1. Architectural boundaries
 
 The core and CLI use stable Rust, Edition 2024, and a Cargo workspace. Start with modules. Use a separate process where a special compiler version, external program, or execution isolation is needed. The interface uses TypeScript, React, and Vite, with orthogonal graph routing and persistent layout. Long-running operations also work without a browser.
@@ -20,6 +22,8 @@ The core and CLI use stable Rust, Edition 2024, and a Cargo workspace. Start wit
 **Engine choice.** The first implementation uses SMT-LIB and an existing solver such as Z3 for bit-vector queries. Check the translation of operations on small exhaustive domains and independent boundary examples. Introduce specialized methods for state, loops and protocols when a specific obligation requires them. A custom solver is justified when profiling and comparison identify an obstacle that a different representation or existing engine cannot remove.
 
 `cargo test --workspace` and `cargo clippy --workspace -- -D warnings` should work on a clean Rust machine without manually installing a system solver. Run full verification through a separate explicit task with pinned tool versions and reproducible installation. On machines without the required engine, show which claims remain open. The required CI integration task cannot pass by skipping verification. UI checks include `npm ci && npm run build` and browser user journeys.
+
+<a id="section-9-2"></a>
 
 ## 9.2. Proposed command interface
 
@@ -41,13 +45,15 @@ circuit replay --report report.json --case "$CASE_ID"
 circuit ui
 ~~~
 
-These are separate operations. `BASE` identifies the common revision, `PATCH` the saved proposal, and `RUN_ID` and `CASE_ID` come from the report. `inspect` builds a temporary schema. `lift` saves a proposal, accepts multiple entry points and shows uncovered public paths. `compile` creates a new implementation. `sync` edits an existing one. The proposal contains exact changes and input versions. On `--apply`, show the proposed diff and apply the confirmed set from memory. Changed inputs require another review (§4.2).
+These are separate operations. `BASE` identifies the common revision, `PATCH` the saved proposal, and `RUN_ID` and `CASE_ID` come from the report. `inspect` builds a temporary schema. `lift` saves a proposal, accepts multiple entry points and shows uncovered public paths. `compile` creates a new implementation. `sync` edits an existing one. The proposal contains exact changes and input versions. On `--apply`, show the proposed diff and apply the confirmed set from memory. Changed inputs require another review ([§4.2](editing.md#section-4-2)).
 
-`diff` links verification of both pairs to the schema change. `verify` returns a report even when its budget expires. `--resume` allocates additional time to applicable tasks. `export-kani` writes harnesses, preconditions and supported loop contracts, listing omitted obligations (§6). A successful export establishes file creation only.
+`diff` links verification of both pairs to the schema change. `verify` returns a report even when its budget expires. `--resume` allocates additional time to applicable tasks. `export-kani` writes harnesses, preconditions and supported loop contracts, listing omitted obligations ([§6](loops.md)). A successful export establishes file creation only.
 
 **CI.** Output is informational by default. Highlight new differences, lost guarantees, blocking assumptions or uncovered code in the summary. Each item has an action and source location. Reruns update the same report. Known remaining questions are available through links and in affected blocks. When interactive views are unavailable, provide a text report with stable source links and a reproduction command.
 
 The team may explicitly require particular claims. Success requires confirming each within the requested scope. Distinguish refutation, incompleteness and tool failure. Compare against baseline requirements and show weakened observations, changed assumptions, removed obligations and excluded configurations. A weakened set cannot satisfy the previous requirements.
+
+<a id="section-9-3"></a>
 
 ## 9.3. Budget and reuse
 
@@ -61,11 +67,13 @@ The basis includes work on [caching in Boogie](https://doi.org/10.1007/978-3-319
 
 Generate `Circuit.lock` automatically for reproducible environments. It contains tool versions, translation rules, profiles and selected dependency models. References to individual results and unfinished work belong in local `.circuit-cache/` or CI storage. Trusting a result submitted in a PR requires rechecking it or matching it to a verified CI result. Until then it is a hint.
 
+<a id="section-9-4"></a>
+
 ## 9.4. Everyday team workflow
 
 | Moment | Action and responsibility |
 |---|---|
-| Adoption | The author selects scope and checks proposed rules and bindings. Commit the model, accepted links, shared settings from §2.1, environment versions and required build code. A rerun without edits changes no files |
+| Adoption | The author selects scope and checks proposed rules and bindings. Commit the model, accepted links, shared settings from [§2.1](language.md#section-2-1), environment versions and required build code. A rerun without edits changes no files |
 | Local work | Write, build, test and debug Rust with ordinary tools, without a service or agent. Generated types and adapters are available as source with explicit Cargo dependencies. Avoid hidden generation on every build |
 | Review | The author owns the proposed meaning of the change. The reviewer sees consequences and can respond in the usual PR. An optional suggestion may be declined with a reason. The obligation remains |
 | New contributor | Ordinary project commands suffice after cloning. The latest schema is available on request. Version mismatches, missing tools and unsupported configurations appear alongside the relevant output |

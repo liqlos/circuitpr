@@ -4,6 +4,8 @@
 
 # 7. State, external effects and concurrency
 
+<a id="section-7-1"></a>
+
 ## 7.1. Where to observe an action
 
 In [ReFlex, §§4.5 and 5.3](https://arxiv.org/html/2612.17672), the initial OpenRaft check constructed messages from the engine's intent to send. The actual message was assembled later. Moving the verification boundary exposed a mix of entries from an old term and the commit position of a new one. In another case, actual calling code violated the assumption that persistence always preceded sending.
@@ -14,6 +16,8 @@ An action has operation and attempt IDs, resource, actual data, causal predecess
 
 For generation, use typed interfaces and pass access capabilities only to nodes that need them. A token provides a design constraint. Check the actual build separately for other access paths.
 
+<a id="section-7-2"></a>
+
 ## 7.2. When one schema step spans several actions
 
 Connect the implementation to the automaton through a logical action log used in the proof. For each region prove two things.
@@ -21,11 +25,13 @@ Connect the implementation to the automaton through a logical action log used in
 1. The log reflects actual state changes and messages. Extract verification data independently from the real I/O path.
 2. The entries can be assembled into a permitted automaton history, preserving observable dependencies, unfinished operations, failures and commit order. Count every observable action with its correct multiplicity.
 
-These obligations establish the direction from code to an allowed schema history. If the schema allows two outcomes and code implements only one, this direction may hold. Exact correspondence requires reverse inclusion, and progress requires a separate proof under §5.2.
+These obligations establish the direction from code to an allowed schema history. If the schema allows two outcomes and code implements only one, this direction may hold. Exact correspondence requires reverse inclusion, and progress requires a separate proof under [§5.2](verification.md#section-5-2).
 
 The approach builds on ReFlex. Automatically recovering such links remains a research task. Start with operation keys and data sources, then check grouping rules inferred from successful and failed traces as general claims.
 
 Preserve effect order by default. To reduce permutations, prove that each action preserves the other's availability in the permitted state, both orders lead to related states and produce the same observations, including responses, errors and available continuations. Reordering `ClockRead` and `DbRead(tariff)` at midnight needs separate justification. The name `Read` supplies none.
+
+<a id="section-7-3"></a>
 
 ## 7.3. Double-charge experiment
 
@@ -41,7 +47,7 @@ New → Pending send → Response unknown
 
 A lost response after a charge leaves the local system unaware of the outcome. After restart, reconcile the record against the same payment ID, amount, currency and recipient. Check key lifetime and uniqueness scope, handling of conflicting data, key persistence after a crash and provider reconciliation after expiry. Preventing duplicate charges and guaranteeing completion require different proofs.
 
-**Migration between versions.** Before the update, a worker sent a request with an attempt key and crashed. Simply assigning a new payment key risks another charge. In the §1 scenario, retain old keys, reconcile outcomes with the provider and retry only when safe. Otherwise enter an explicit reconciliation state. Check crashes during migration, repeated migration and simultaneous old and new workers. If an old worker can send after reconciliation, the protocol must exclude the race or explicitly require stopping old senders.
+**Migration between versions.** Before the update, a worker sent a request with an attempt key and crashed. Simply assigning a new payment key risks another charge. In the [§1](example.md) scenario, retain old keys, reconcile outcomes with the provider and retry only when safe. Otherwise enter an explicit reconciliation state. Check crashes during migration, repeated migration and simultaneous old and new workers. If an old worker can send after reconciliation, the protocol must exclude the race or explicitly require stopping old senders.
 
 **Minimal distinguishing example.** Two workers each perform three atomic steps. `R` reads the completion flag, `G` conditionally contacts the provider and `W` conditionally writes the flag. Each worker bases `G/W` on its own `R`. In order `R₁ R₂ G₁ G₂ W₁ W₂`, both send a request. The provider atomically executes the first request for each unseen key.
 
@@ -55,7 +61,7 @@ Changing the key eliminates duplicate charges **in this model**. If the schema p
 
 **Removing repeated orders.** Here two cases suffice. If one worker completes `W` before the other's `R`, the second does not send. There are two such orders. In all remaining orders both read the original flag and both send. Accounting for sender identity leaves four request sequences, `1`, `2`, `1→2`, `2→1`. Swapping worker IDs preserves the rules and both counters. If only request and charge counts are observed, representatives `1` and `1→2` suffice. The appendix checks this grouping against all 20 orders.
 
-For the general case use partial order reduction (POR). When selecting adjacent independent steps, check the conditions in §7.2. Explore alternative orders of dependent steps and provide a representative of each relevant class. [Chalupa et al., pp. 2–3](https://arxiv.org/pdf/1610.01188#page=2) also describe grouping by the write observed by each read under sequential consistency. External charges and their order must appear in our model if observable. Identical local database reads do not guarantee this.
+For the general case use partial order reduction (POR). When selecting adjacent independent steps, check the conditions in [§7.2](effects.md#section-7-2). Explore alternative orders of dependent steps and provide a representative of each relevant class. [Chalupa et al., pp. 2–3](https://arxiv.org/pdf/1610.01188#page=2) also describe grouping by the write observed by each read under sequential consistency. External charges and their order must appear in our model if observable. Identical local database reads do not guarantee this.
 
 **Checking the reduction.** Give one worker the old key algorithm or include sender ID in the report. Renaming workers is no longer justified without a new proof. If time, failure or infinite waiting matters, reestablish preservation of deadlines and progress. Grouping completed traces in the appendix checks the choice of classes. To accelerate search, prune equivalent continuations during exploration and compare with exhaustive search on small finite models.
 
@@ -67,6 +73,8 @@ For the general case use partial order reduction (POR). When selecting adjacent 
 - Move from bounded search to a proof for arbitrary attempts using an invariant over operation ID and stored provider state. Prove independence across IDs or account for shared limits. If progress depends on service availability, state the required fairness condition.
 
 Check real execution records for a consistent model history. If events are missing, identify the steps reconstructed. As [Validating Traces of Distributed Programs Against TLA+ Specifications](https://arxiv.org/abs/2404.16075) shows, checking a finite observation has value of its own. Failure may indicate a code, schema or instrumentation error. Successful replay does not prove all executions.
+
+<a id="section-7-4"></a>
 
 ## 7.4. Check gaps between actions
 

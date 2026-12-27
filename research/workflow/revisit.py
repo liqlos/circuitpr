@@ -55,6 +55,8 @@ def main():
     parser.add_argument("--diverged", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.out and args.out.exists():
+        parser.error(f"Output already exists: {args.out}")
     args.cache.mkdir(parents=True, exist_ok=True)
     cases = json.loads((HERE/"last-review.json").read_text())["pairs"]
     if args.diverged:

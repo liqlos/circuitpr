@@ -4,6 +4,8 @@
 
 # 5. What a verification claim would establish
 
+<a id="section-5-1"></a>
+
 ## 5.1. Independent paths to verification
 
 ~~~text
@@ -20,6 +22,8 @@ The generator does not define model semantics. An erroneous ≥ → > generation
 
 The trust boundary includes operator semantics, links between the model and actual source and I/O, program extraction, translation to formulas, the solver or proof checker, and external contracts. Reports state where checking ends, such as MIR from a specific build. Agreement with a compiled binary on examples increases confidence in translation and does not prove it. The long-term goal for a stable language core is verified semantics preservation, following [Vélus](https://xavierleroy.org/publi/velus-pldi17.pdf).
 
+<a id="section-5-2"></a>
+
 ## 5.2. A behavioral claim
 
 Each check specifies an entry point, build `B`, input and initial-state domain `D`, permitted environment `E`, observations `O`, and the required relation. `Beh(P, x, e, O)` is the set of observable behaviors of program or specification `P` for situation `x` under environment behavior `e`. In interactive systems the environment answers requests according to common rules and history. Different requests need not receive the same response.
@@ -33,6 +37,8 @@ Observations include return values, errors, visible state changes, committed eff
 
 If a new version should replace panic with a typed error, specify an explicit migration relation with permitted outcomes and effect prefixes, for example panic before sending → `Err(Overflow)` without sending. Arbitrary behavior on previously failing inputs is disallowed. Rust undefined behavior needs a separate safety argument. It cannot be treated as a convenient equal outcome.
 
+<a id="section-5-3"></a>
+
 ## 5.3. Checking connections and composing the result
 
 In [PROOF, §4.2 and Limitations](https://arxiv.org/html/2609.06383v1), retention of previously passing tests measures recovery quality. The authors note dependence on coverage. Their static call graph experiment covers individual repositories. In v6 every link, including a queue or RPC, needs an explicit basis for its conclusion. If only tests ran, record that fact.
@@ -44,6 +50,8 @@ In [PROOF, §4.2 and Limitations](https://arxiv.org/html/2609.06383v1), retentio
 5. Check that all reachable effects and outputs are accounted for. When a neighboring region remains unproved, try proving independence of the particular observation, checking a larger region, or justifying a sufficient contract. Show remaining dependencies explicitly.
 
 In [CSEC, §V](https://cse.iitk.ac.in/users/isaha/Publications/Conferences/CDC13.pdf#page=7), component checking included inputs where a lower bound exceeded an upper bound. In CircuitPR check caller reachability for such an input. If reachable, show a path from the entry. Otherwise use a proven invariant. An assumption introduced solely to eliminate a counterexample does not close the check.
+
+<a id="section-5-4"></a>
 
 ## 5.4. From formula to reproducible difference
 
@@ -66,6 +74,8 @@ Definedness, reachability, completeness of translation, and termination are chec
 Minimize an input while rechecking the same difference. Retain the original witness if reduction changes the cause. Call a witness minimal only when minimality has been established. Replay external effects in an isolated environment with recorded responses, without making actual payouts.
 
 **When automation stops.** Return a short task for the next step, such as whether returning from a cancellation handler can perform a send. First refine the call site, reachability conditions, and effect model. Then offer to open the dependency, specify a checkable contract, run another method, or leave the question open. A condition entered by a person becomes a separate obligation. Show budget spent and the remainder of the original task. Do not require the author to write a solver-language invariant immediately.
+
+<a id="section-5-5"></a>
 
 ## 5.5. Rust semantics
 

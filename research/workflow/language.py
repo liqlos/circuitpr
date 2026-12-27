@@ -97,6 +97,8 @@ if __name__ == "__main__":
     parser.add_argument("--native",action="store_true",help="Compile and run accepted examples in disposable copies")
     parser.add_argument("--replies",type=Path,help="JSON list, in the same order as requests.json")
     args = parser.parse_args()
+    if args.out and args.out.exists():
+        parser.error(f"Output already exists: {args.out}")
     rows = []
     cases = json.loads((HERE/"requests.json").read_text())
     if args.replies:

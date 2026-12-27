@@ -12,7 +12,7 @@ The [source census](../workflow/README.md#how-often-does-automated-review-produc
 
 The matrix contains 110 successful builds across 55 configurations and two revisions. Ratatui #2808 remains in the PR denominator with zero pairs. Source definitions must match uniquely by file, line and name in a configuration, crate and target. Pairing by review remains an assumption. Thirty-nine pairs have partial data; 902 have no unique definition on either side.
 
-Of 1,218 matched pairs containing calls, only two had an executable caller with a call on at least one side. One reached comparison. Across the entire cohort, 12 pairs had supported programs on both sides in at least one configuration. Equality requires all found paired configurations to agree. A counterexample in one suffices for difference. Other configurations remain outside the claim.
+Of 1,218 matched pairs containing calls, two had an imported scalar program containing a call on at least one side. This counts call instructions even if execution never reaches them. Only one pair reached comparison. Across the entire cohort, 12 pairs had supported programs on both sides in at least one configuration. Equality requires all found paired configurations to agree. A counterexample in one suffices for difference. Other configurations remain outside the claim.
 
 - Equal functions were `TrngEntCtl::from`, `Resolution::bits`, `PixelFormat::bytes_per_pixel`, `Lsedrv::from` and `SenseKey::from_bits`. The last covers all 256 `u8` values.
 - `byte_to_bcd2` returned (1, 16) and (1, 0) for input 10 in five STM32 configurations.
@@ -36,7 +36,14 @@ bash "$lab/compiler_build.sh" && python3 -B "$lab/compiler_measure.py" --seconds
 
 Use `bash research/compiler/compiler_build.sh --list` to inspect the expected base and head builds. The default measurement rejects missing, incomplete or unexpected build directories. Each expected build needs an `ok` marker and at least one nonempty facts file. Every nonempty JSONL file must end in a newline. This checks build slots, not every possible loss of records inside a file.
 
-For archived builds from a different host, pass the original triple to both `--list aarch64-apple-darwin` and the measurement option `--matrix-host aarch64-apple-darwin` (example for Apple Silicon).
+**Replay archived facts.** Prepare the pinned sources and census as above. Set `CIRCUIT_LAB` to the archive root containing the numbered PR directories. Use the original host triple, for example on an archive from Apple Silicon:
+
+~~~sh
+python3 -B research/compiler/compiler_measure.py --matrix-host aarch64-apple-darwin \
+  --out "$(mktemp -d "$PWD/.tools/replay.XXXXXXXX")/summary.json"
+~~~
+
+The checkout may move. The reader matches paths below `.tools/compiler-sources/<PR>/<base or head>/` and checks the reviewed text against the local sources. It stops if a build has no facts under the expected prefix. Use the archive that corresponds to the report you are comparing. The initial compiler run and the composition run have different dependency data.
 
 **Partial runs.** To investigate a failed build, keep the same exported `CIRCUIT_LAB` and run `python3 -B research/compiler/compiler_measure.py --allow-partial --out "$CIRCUIT_LAB/partial.json"`. Check `matrix.complete` and the lists `missing`, `incomplete` and `extra` in the report. On PRs with missing or incomplete builds, observed differences count but equality stays open. Partial reports are diagnostic only.
 

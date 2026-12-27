@@ -1,11 +1,13 @@
 """Compare final formal human review revisions with observed PR heads."""
+import argparse
 import collections
 import datetime as dt
 import functools
 import json
+from pathlib import Path
 import subprocess
 
-from sample import ACTOR, OUT, actor, instant
+from sample import output_directory, ACTOR, OUT, actor, instant
 
 CALL_LIMIT = 1100
 
@@ -269,6 +271,11 @@ def safe_metadata(api, repo, numbers):
 
 
 def main():
+    global OUT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input-dir", type=Path, default=OUT, help="Directory containing the sample inputs")
+    args = output_directory(parser)
+    OUT = args.input_dir
     api = GitHub()
     rows = inputs()
     groups = collections.defaultdict(list)
@@ -284,7 +291,7 @@ def main():
         print(f"{repo}: {len(group)} PR, {api.calls} API calls", flush=True)
     report = {"captured_at": dt.datetime.now(dt.timezone.utc).isoformat(), "api_calls": api.calls,
               "summary": summary(results), "pairs": results}
-    (OUT / "last-review.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    (args.out_dir / "last-review.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
 
 
 if __name__ == "__main__":

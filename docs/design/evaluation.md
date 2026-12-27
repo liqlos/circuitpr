@@ -6,9 +6,11 @@
 
 <a id="experiments"></a>
 
+<a id="section-10-1"></a>
+
 ## 10.1. Where to start
 
-**Pilot design.** E1–E3 address independent risks and can run in parallel. The most expensive mistakes are building a perfect verifier for an unusable representation, mistaking a successful reconstruction of the past for a useful basis for new development, and proving only insignificant properties. An interactive mockup suffices for the first risk. The other two require working prototypes.
+E1–E3 can run in parallel. An interactive mockup tests usability. Future edits and meaningful proofs require working prototypes.
 
 | Priority | Risk | First action | When to change course |
 |---|---|---|---|
@@ -17,15 +19,15 @@
 | P0 · E3 | Convincing proofs concern only secondary parts | Record the real project's main claims before running checks and check them individually and in composition | All important answers remain open, rely on unconfirmed environments or require unacceptable manual work |
 | P1 · E4 | Maintaining a second representation costs more than it saves after several PRs | Run a series of changes and allow the team to return to its normal process at any time | Total effort rises without quality gains, false bindings appear or developers do not voluntarily return |
 
-Record source revisions, build commands, task selection, success criteria, acceptable quality loss, effort limits and rejection conditions with the plan. The team sets these before seeing results, considering project risk. The numbers below are a proposed pilot design. Pilot observations improve the mechanics and inform the size of the next study.
+Before seeing results, record revisions, builds, task selection, success criteria, acceptable quality loss, effort limits and rejection conditions. The team sets these for its project. The proposed pilot informs the next study’s size.
 
 ### E1. Do people understand and make the change?
 
-Start with a qualitative pilot of 8–12 experienced developers, including people who prefer code and do not use visual editors. Include familiar and unfamiliar modules. Label prepared data honestly in the mockup and link it to real files and correct answers. Count manual schema preparation separately. This experiment estimates usefulness with a good representation. Measure automatic construction speed and maintenance effort in E2–E4.
+Start with 8–12 experienced developers, including code-first users, on familiar and unfamiliar modules. Label prepared data and link it to real files and answers. Count preparation separately. E2–E4 measure automatic construction and maintenance costs.
 
 | Task without a button hint | Observable success | Easily missed error |
 |---|---|---|
-| “Who is affected by the PR and why?” | Find both requests in §1.3, show the remaining quota calculation and the changed line | Report only the first payment |
+| “Who is affected by the PR and why?” | Find both requests in [§1.3](example.md#section-1-3), show the remaining quota calculation and the changed line | Report only the first payment |
 | “Where is the key actually set?” | Follow the wire through the adapter to the actual request field and return to the same step | Show generator code or logging |
 | “Can a second charge be excluded?” | Distinguish two requests from two charges and identify unknown protection lifetime or late delivery | Treat 20 explored orders as a production guarantee |
 | “The schema is unchanged. What does the PR change?” | Find the provider or configuration change outside the schema | Approve after reviewing an empty rule list |
@@ -33,40 +35,42 @@ Start with a qualitative pilot of 8–12 experienced developers, including peopl
 | “Insert your own function and hand work to a colleague” | One author adds a block, the other finds an unconfirmed effect, changes a neighboring tariff and preserves the body | Confuse authorship with an error or assume the signature verifies the block |
 | “Return after a new push” | Find the new change, old comment and current implementation after rebasing | Read the old version as current |
 
-Compare four variants on an ordinary diff. **A** uses familiar tools. **B** adds a good text explanation. **C** presents the same facts and examples through a schema with links. **D** adds checkable conclusions, limitations and replay. Equalize source access, search and time. In a separate comparison provide the same proofs and links as text. This separates the value of the schema from the value of prepared analysis. If a table or text serves the task better, open it first while retaining navigation to the schema.
+Compare **A** familiar tools, **B** text explanation, **C** the same facts and examples in a linked schema, and **D** adds checkable conclusions, limitations and replay to C. Equalize source access, search and time. Also offer the same proofs and links as text to isolate the schema’s contribution. Open text or tables first when they serve the task better.
 
-Assign distinct comparable tasks in balanced order. Nobody reviews one PR twice. Mix correct changes, agreed behavior changes and undeclared consequences. Independently score answers against prepared criteria without knowing the interface variant. Measure time to first correct explanation, incorrect approvals, unjustified objections, unanswered questions, lost context, returns to source and need for hints. Opening code to check a hypothesis is useful.
+Balance task order and never repeat a PR for one participant. Mix correct changes, agreed changes and undeclared consequences. Blind scorers to the interface. Measure time to correct explanation, wrong approvals, unjustified objections, unanswered questions, lost context, source visits and hints.
 
-**Test false confidence separately.** On equally difficult teaching PRs vary the visibility of a limitation on a true local conclusion. Show it beside the result in one case and in an expanded view in another. Add controls where the required conclusion really is proved. Ask participants what was established and what it depends on. Count unsafe approval and unnecessary work stoppage. Do not release a variant that systematically misleads people. Revise wording or layout and test on new tasks.
+**Test false confidence separately.** Vary whether a limitation appears beside a true local result or in an expanded view. Include fully proved controls. Ask what was established and what it depends on. Count unsafe approvals and unnecessary stoppages. Revise misleading wording or layout and retest on new tasks.
 
 ### E2. Does the schema predict the next edit?
 
 1. Take independently developed multi-file Rust projects with history. Hold out entire projects and later periods. When recovering revision `t`, prevent access to later commits, tests and discussions, including for the agent. Save rules and bindings before assigning the task.
-2. Independently prepare the desired change and hidden checks from task materials. Include a new function, behavior-preserving optimization, contract change, manual-code edit and conflict with a parallel branch. For the ambiguous task in §1.4, test both answers from the author.
-3. Compare ordinary IDE work, agent edits to code, schema editing with a local patch and full generation. Use the same model, task context and budget for agent comparisons. Compare the two extreme representations in §3.3 as well. Separate import quality from editor quality by repeating some tasks with independently prepared schemas.
+2. Independently prepare the desired change and hidden checks from task materials. Include a new function, behavior-preserving optimization, contract change, manual-code edit and conflict with a parallel branch. For the ambiguous task in [§1.4](example.md#section-1-4), test both answers from the author.
+3. Compare ordinary IDE work, agent edits to code, schema editing with a local patch and full generation. Use the same model, task context and budget for agent comparisons. Compare the two extreme representations in [§3.3](import.md#section-3-3) as well. Separate import quality from editor quality by repeating some tasks with independently prepared schemas.
 4. Check the build, hidden examples, agreements, unrelated changes and the next edit from the opposite side. The historical patch is one possible answer. Accept other implementations meeting the same requirements. Count a correct clarification question separately from a completed edit.
 
-The primary measure is the fraction of all assigned tasks correctly completed through the second edit. Also track effort to repair bindings, missed and unnecessary questions, code read and reuse of prior decisions. If only manually prepared schemas work, measure where automatic import lost an editable link.
+Measure the fraction of all assigned tasks completed correctly through the second edit. Track binding repair, missed or unnecessary questions, code reading and reuse of decisions. If only prepared schemas work, locate the editable links lost during import.
 
 ### E3. Can important claims be established in the available time?
 
-Before running, list claims with project owners. Record each one's inputs, exclusions, observations, build and importance. Use five classes of problem, arithmetic, reordered collections, transactions and recovery, asynchronous delivery with failures, and concurrency. Each needs a correct version, controlled bug and hidden significant dependency. Add real changes. Compare methods in §10.5 with equal total time and hardware.
+Before running, list claims with project owners. Record each one's inputs, exclusions, observations, build and importance. Use five classes of problem, arithmetic, reordered collections, transactions and recovery, asynchronous delivery with failures, and concurrency. Each needs a correct version, controlled bug and hidden significant dependency. Add real changes. Compare methods in [§10.5](evaluation.md#section-10-5) with equal total time and hardware.
 
 Run 2-second, 30-second and 40-minute checks with cold and warm environments, automatic and human-provided hints. Measure preparation, waiting, useful manual time and memory separately. For each original claim report a complete result, conditional result with hypotheses, reproduced difference, reason for incompleteness or failure. Count cases where the input did not build or the claim could not be expressed. Do not split one simple task into a hundred to improve the metric.
 
-On disagreement inspect extraction → matching → formulation → solving → replay. Supply one correct intermediate result manually and repeat the remainder. If the solver finishes with the correct formulation, improve the preceding stage. If difficulty remains, compare representation, decomposition and proof methods on the same question. Every false positive guarantee requires stopping use of that conclusion and rechecking dependent results.
+On disagreement inspect extraction → matching → formulation → solving → replay. Supply a correct intermediate result to locate the failing stage. If difficulty remains, compare representations and proof methods on the same question. Stop using false guarantees and recheck dependent results.
 
 ### E4. Does collaboration survive real history?
 
-On a selected area perform, for example, 50 consecutive changes without resetting the model to an ideal one after each PR. Preserve human decisions across versions. Add separate controlled cases for missing function merges, conflicting renames, library updates, state migrations or interrupted writes and report them separately. After several edits have another person continue from a clean copy. Perform the exit check in §9.4.
+Run a sequence of changes, for example 50, without resetting the model after each PR. Preserve human decisions. Report controlled cases for missing merges, conflicting renames, dependency updates, migrations and interrupted writes separately. Have another person continue from a clean copy and perform the exit check in [§9.4](architecture.md#section-9-4).
 
-Then run an optional team trial. First collect results without affecting decisions, then provide access and training. After familiarization remove reminders and mandatory demonstrations. Count actual opportunities to choose for each participant. Report eligible PRs, usable reports, people with a subsequent task and voluntary second and later returns separately. Separate authors from reviewers and reading from editing. Automatic panel opening is not a return. Investigate reasons for refusal, including people who never opened a schema.
+Run an optional team trial after collecting results without affecting decisions and providing training. Remove reminders after familiarization. Count eligible PRs, usable reports, subsequent opportunities and voluntary returns. Separate authors from reviewers and reading from editing. Automatic opening does not count. Ask why people decline.
 
-Count total person-minutes for authors, reviewers and maintainers, including setup and schema repair. Report blocking wait and time to merge separately without double counting. Compare against the baseline on comparable tasks. Preselect the primary outcome, acceptable quality degradation and minimum useful gain. Account for repeated observations across people, tasks and projects. Show variation and uncertainty intervals. Insufficient precision leaves the conclusion open.
+Count author, reviewer and maintainer time including setup and repair. Report blocking wait and time to merge separately. Preselect the primary outcome, acceptable quality loss and minimum useful gain. Account for repeated observations across people, tasks and projects. Report variation and uncertainty. Insufficient precision leaves the conclusion open.
+
+<a id="section-10-2"></a>
 
 ## 10.2. End-to-end technical trials
 
-Build the full cycle on `quote` from §1 and the harder retry-payment path from §7. Both use the same language, editor and report. In parallel test the existing project from E2.
+Build the full cycle on `quote` from [§1](example.md) and the harder retry-payment path from [§7](effects.md). Both use the same language, editor and report. In parallel test the existing project from E2.
 
 | Stage | End-to-end behavior | Result that would challenge the approach |
 |---|---|---|
@@ -78,6 +82,8 @@ Build the full cycle on `quote` from §1 and the harder retry-payment path from 
 | 6. Repeated development | Rebuild both sides over a change history, produce meaningful PRs, measure human effort and compare alternatives | Proof requires more manual effort than the schema saves or people miss important changes. Reconsider language and representation |
 
 Stages permit parallel experiments. A stage demonstration is complete only after positive and negative cases pass. An unproved general claim remains `OPEN` even when a weaker test gives a useful intermediate result.
+
+<a id="section-10-3"></a>
 
 ## 10.3. Required tests for false confidence
 
@@ -103,6 +109,8 @@ Introduce mutations individually. Have people independent of the algorithm autho
 | Condition proved only with permanent key storage, lifetime unknown | Main view shows open requirement and missing condition |
 | Manual block rule removed after difference found | Show lost requirement and last checked version. Do not present old difference as a result for the new rule |
 
+<a id="section-10-4"></a>
+
 ## 10.4. Workspace trials
 
 Test in browser, IDE and PR on real file versions. Check navigation mechanics separately from people's understanding of changes in E1.
@@ -122,6 +130,8 @@ Test in browser, IDE and PR on real file versions. Check navigation mechanics se
 
 For interactive operations measure median and 95th percentile from input to visible response, click to source and analysis start to first useful result. For small, typical and largest projects separately count viewport jumps, focus loss, wrong navigation and canceled actions. Compare with ordinary go-to-definition in the same IDE and machine. Verify that solver slowdown does not slow input.
 
+<a id="section-10-5"></a>
+
 ## 10.5. Comparisons and acceptance
 
 Compare the same revisions with equal budget, environment and source access. Separate development on known examples from evaluation on held-out changes. Repeat generative runs and retain variation. Publish the denominator, including failures to build or formulate the task.
@@ -138,6 +148,6 @@ Compare the same revisions with equal budget, environment and source access. Sep
 
 In the [change decomposition experiment](https://arxiv.org/abs/1805.10978), 28 participants produced fewer false comments, with no detected increase in defects found. Reduced visible diff, click counts and subjective ease cannot individually establish benefit.
 
-**Technical acceptance.** Pass all six stages of §10.2 and the tests in §10.3–10.4. Reproduce the cycle on an independently created project, keeping both sides editable after a sequence of changes. `OPEN` on a required proof leaves the task incomplete. Do not improve the result by moving hard examples into exclusions.
+**Technical acceptance.** Pass all six stages of [§10.2](evaluation.md#section-10-2) and the tests in [§10.3](evaluation.md#section-10-3)–[10.4](evaluation.md#section-10-4). Reproduce the cycle on an independently created project, keeping both sides editable after a sequence of changes. `OPEN` on a required proof leaves the task incomplete. Do not improve the result by moving hard examples into exclusions.
 
 **Product acceptance.** Evaluate greenfield design, editing existing code and reviewing PRs separately. For each mode show a quality or total-cost gain within preselected limits on other measures. Demonstrate repeated voluntary use in real work. If only PR review wins, editor value remains unestablished. If proofs are strong but people draw wrong conclusions, revise the interface and repeat E1 before broader adoption.

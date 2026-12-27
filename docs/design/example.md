@@ -13,6 +13,8 @@ Request ─► Payout calculation ─► Quotas and order ─► Decision ─►
                                   queue            outbox                 audit
 ~~~
 
+<a id="section-1-1"></a>
+
 ## 1.1. What the diagram shows
 
 The Payout calculation node opens a rule. All amounts are in minor units of one currency. The threshold belongs to the upper range. The fee cannot exceed the request amount.
@@ -24,7 +26,7 @@ The Payout calculation node opens a rule. All amounts are in minor units of one 
 
 **Without code.** Create `quote` with one input and two outputs in the same units. Enter the two table rows, name the tariff column, and reference it in `fee = min(amount, tariff)`. Enter `net = amount − fee` with exact subtraction. If both rows exclude 5 000 000, the editor shows the uncovered input between them. Clicking it puts that number into the trial run. The author decides where the boundary belongs.
 
-Add a Quota node with 4 990 000 remaining. Connect `net` to the amount to deduct, update the balance on acceptance, and preserve it on rejection. Specify request order. Run the batch in §1.3 and see the balance after each step before connecting a database. Connecting `fee` in place of `net` type-checks. Comparing the connections leaves 4 980 000 instead of zero after the first request. The author chooses the port.
+Add a Quota node with 4 990 000 remaining. Connect `net` to the amount to deduct, update the balance on acceptance, and preserve it on rejection. Specify request order. Run the batch in [§1.3](example.md#section-1-3) and see the balance after each step before connecting a database. Connecting `fee` in place of `net` type-checks. Comparing the connections leaves 4 980 000 instead of zero after the first request. The author chooses the port.
 
 Choose Implement → Rust, select a module, and open the proposed files and exported signature. The unconnected sending step has a visible execution boundary. Build and check the calculation separately. Once a real adapter is connected, rerun the batch with a substituted external provider in a test environment and compare steps up to the actual request. Click the amount field to trace its origin.
 
@@ -43,6 +45,8 @@ pub fn quote(amount: u32) -> (u32, u32) {
 }
 ~~~
 
+<a id="section-1-2"></a>
+
 ## 1.2. One cycle in both directions
 
 1. **Import.** Recover the rule from `quote`, match both outputs, and check all `u32` inputs including zero and the maximum. Show why subtraction is defined. For a new project, start with the table and generate equivalent code.
@@ -50,7 +54,9 @@ pub fn quote(amount: u32) -> (u32, u32) {
 3. **Check before patching.** The old implementation differs from the new diagram on exactly one input. Show the amount, both results, and the branch. The proposed code edit removes the difference and preserves the rest.
 4. **Edit the code.** Extract a tariff function, rename variables, and process requests in pairs. Preserve rules and their IDs when correspondence is proven. Show new bindings, operation order, and costs when observable.
 5. **Change from code.** Raise the lower tariff to 16 000. Propose a local rule change. If the first branch still uses 15 000, subtraction can panic on 15 000…15 999 with overflow checks enabled. Merely changing the tariff label would hide this. The candidate diagram must reflect behavior or show the discrepancy.
-6. **Next diagram edit.** Move confirmation to a single payout key while preserving pending operations from the old version (§7.3). Navigate from the protocol step to the provider request and back without losing the optimization from step 4.
+6. **Next diagram edit.** Move confirmation to a single payout key while preserving pending operations from the old version ([§7.3](effects.md#section-7-3)). Navigate from the protocol step to the provider request and back without losing the optimization from step 4.
+
+<a id="section-1-3"></a>
 
 ## 1.3. The PR after step 3
 
@@ -71,6 +77,8 @@ This is a report mockup. The phrase exactly one requires a separate check of the
 **Batch-level witness.** The quota is 4 990 000. Accept requests in order when the remaining quota covers the full payout. The first amount is 5 000 000 and the second is 20 000. Before the edit, the first consumes the quota and the second is rejected. Afterward, 5 000 remains, enough for the second. Show both requests in the PR. Another recipient gets paid even though the rule for 20 000 did not change.
 
 <a id="ambiguity"></a>
+
+<a id="section-1-4"></a>
 
 ## 1.4. One implementation, two future edits
 
@@ -94,4 +102,4 @@ Inputs 12 001…14 999 differ. Results agree outside that range.
 
 This is a **question about the new edit**. With A already accepted, changing the tariff is unambiguous. Show a choice when a concrete edit has a material unresolved ambiguity. Save the answer in the expression or parameter binding. Defer leaves the project unchanged and allows other work.
 
-**Test.** Import the original function without a hint about `min`. Obtain both alternatives, select each in separate runs, and check 12 000, 12 001, 14 000, 14 999, and 15 000. Reopen and change the tariff to 11 000. The saved binding should work without another question. At 16 000, B requires separate handling of the overflow from §1.2. The [appendix](appendix.md) contains the full calculation for the first edit.
+**Test.** Import the original function without a hint about `min`. Obtain both alternatives, select each in separate runs, and check 12 000, 12 001, 14 000, 14 999, and 15 000. Reopen and change the tariff to 11 000. The saved binding should work without another question. At 16 000, B requires separate handling of the overflow from [§1.2](example.md#section-1-2). The [appendix](appendix.md) contains the full calculation for the first edit.

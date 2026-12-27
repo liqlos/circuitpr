@@ -4,6 +4,8 @@
 
 # 8. Editor, debugging and review
 
+<a id="section-8-1"></a>
+
 ## 8.1. What the user sees first
 
 The task determines the view. A PR opens a list of behavioral changes alongside the normal diff. An IDE opens the selected fragment and nearby links. A new project opens an editable schema. A failed check opens the first difference with its input and both traces. The second panel can be pinned, resized and closed without losing position.
@@ -34,6 +36,8 @@ The mockup groups several changes. Counts refer to categories that may overlap. 
 
 <a id="navigate"></a>
 
+<a id="section-8-2"></a>
+
 ## 8.2. Clicking the schema and navigating back
 
 ~~~text
@@ -54,7 +58,7 @@ The click explains that Rust first checks the lower range. At 5 000 000, `<=` is
 | Action | Opens | When ambiguous |
 |---|---|---|
 | Click block body or press `Enter` | Actual implementation at the selected revision, with matching lines highlighted. PRs offer Before, After and diff | List locations with roles and files. If no body exists, show “Model only” and ways to add one |
-| Click a condition, cell or constant | Definition and uses. In §1 show why schema `≥` corresponds to the opposite Rust branch `<` | For macros show invocation and expansion, indicating where edits are allowed |
+| Click a condition, cell or constant | Definition and uses. In [§1](example.md) show why schema `≥` corresponds to the opposite Rust branch `<` | For macros show invocation and expansion, indicating where edits are allowed |
 | Click a wire or port | Trace the value from source to consumer through transformations, branches and process boundaries. Replay shows values from that run | Show the last established point and how to find the next region |
 | Select Rust in IDE or diff → “Show on schema” | Focus the rule and all uses, retaining the selected comparison side | Offer extraction, manual binding or leaving it outside the schema |
 | `Space` on a node or “Compare” | Actual Rust, reference generation if available, source rule, invariant, events and checker query | Clearly label missing material. A synthesized example is never working code |
@@ -63,6 +67,8 @@ The click explains that Rust first checks the lower range. At 5 000 000, `<=` is
 Clicking the body opens code, a separate arrow expands the group. Dragging a port connects it, dragging a header moves the block. Keep these actions distinct. Zoom preserves the selected point. Large graphs need symbol, rule and effect search, a path from entry and “Return to change”.
 
 <a id="editor"></a>
+
+<a id="section-8-3"></a>
 
 ## 8.3. Editing without requiring a mouse
 
@@ -78,9 +84,11 @@ Clicking the body opens code, a separate arrow expands the group. Dragging a por
 | Set a constraint | Select the point of application, such as `max_retries = 5`. Clarify whether the initial request and attempts after restart count. For “no allocations in the loop”, show covered calls and test measurements separately |
 | Ask an agent | `v` or “Propose change” accepts text, and shows transcribed text first if voice is available. Before generating code, show a translucent schema proposal with added and removed links, values and assumptions. Then offer patch review. All actions work without an LLM |
 | Edit code in IDE | While Rust fails to build, retain the last matched schema with a version label and highlight the unconfirmed region. Once the build succeeds, recalculate affected links while preserving author edits |
-| Undo or redo | Undo whole draft operations, including group moves and bulk pastes. After writing, offer a reverse patch accounting for later edits under §4.2 |
+| Undo or redo | Undo whole draft operations, including group moves and bulk pastes. After writing, offer a reverse patch accounting for later edits under [§4.2](editing.md#section-4-2) |
 
 `j/k` navigates changes, `Esc` closes the current panel and returns focus. Letter shortcuts are disabled in text fields. All actions have named commands, tab navigation and a screen-reader-friendly node list. Visible labels and marker shapes supplement color. Reading a risk must not require targeting a thin line or holding a key.
+
+<a id="section-8-4"></a>
 
 ## 8.4. Schema stability and teamwork
 
@@ -88,6 +96,8 @@ Clicking the body opens code, a separate arrow expands the group. Dragging a por
 - **Size.** Show the source, changed rule, dependent observations and open boundaries first. A collapsed branch reports hidden changes and risks. Clicking “7 more dependencies” shows each with its reason for inclusion. “Whole system” preserves the path. An interrupted analysis shows where it stopped. “Changes only” retains necessary intermediate links.
 - **Discussion.** Bind a comment to a base and revision, node, port or operation ID and, if needed, trace step. Links open that context. After a push show changes since the last review. Transfer discussions automatically only for unambiguous links, retaining the original. Deleted rules remain available in the old version.
 - **Agreement.** “Reviewed”, “Accept patch”, “Approve rule change” and “Proved” have different consequences. A manual team decision on an open question retains a visible reason for the risk. A rerun preserves comments without duplication.
+
+<a id="section-8-5"></a>
 
 ## 8.5. What a result means
 
@@ -118,9 +128,11 @@ Show conclusion, limitation and reason together, including collapsed views, CLI 
 
 A fixed difference triggers rechecking. An old counterexample that no longer triggers establishes only that fact. Show changed boundaries or removed obligations in the baseline comparison. A general “verified” label cannot follow from successful task counts or manual approval.
 
+<a id="section-8-6"></a>
+
 ## 8.6. Live verification and replay
 
 1. Select one conclusion, a node and dependencies, or the whole system. Set a time budget and run. Each task shows method, domain, elapsed time, reused results and reason for waiting. Branches and signatures open at exact lines. Run counts do not measure percentage proved.
 2. “Stop and save” retains completed results, leaves unfinished work open and distinguishes an interrupted query from an unreachable branch. “Continue” restores applicable results and restarts indivisible queries. Reconnect to the same run after connection loss. Do not mix results across revisions.
 3. Click a difference. Choose schema and code or before and after. Follow two tracks to the first observable difference, inspecting input, branches, state, queue, responses and effects. Replay locally or copy the command. An abstract witness without a reachable prefix opens a refinement task.
-4. “Propose fix” explicitly shows which side will change. Preserve original intent by default (§4.1). Apply the reviewed patch, replay the witness, then rerun the affected check. For a manual body, open a proposal in the editor without automatic replacement.
+4. “Propose fix” explicitly shows which side will change. Preserve original intent by default ([§4.1](editing.md#section-4-1)). Apply the reviewed patch, replay the witness, then rerun the affected check. For a manual body, open a proposal in the editor without automatic replacement.

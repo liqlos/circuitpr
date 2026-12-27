@@ -7,10 +7,11 @@ From the repository root, use Rust 1.96+, Node.js 22.12+ and npm. The prototype 
 ```sh
 (cd apps/studio && npm ci --no-audit --no-fund && npm run build)
 cargo build --locked --release -p circuit
-./target/release/circuit ui --demo
 ```
 
-The Rust binary embeds `apps/studio/dist/index.html` at compile time. Rebuild the web bundle before Cargo after UI changes. On macOS, [CircuitPR.command](../scripts/CircuitPR.command) builds a missing binary and launches the demo. The studio listens on `127.0.0.1`, writes demo copies under `.circuit-cache/studio` and stops with Ctrl+C. [Saved HTML reports](demos/README.md) work offline and cannot apply edits. Reports may include project source.
+The Rust binary embeds `apps/studio/dist/index.html` at compile time. Rebuild the web bundle before Cargo after UI changes.
+
+**Optional demo.** Run `./target/release/circuit ui --demo`. On macOS, [CircuitPR.command](../scripts/CircuitPR.command) builds a missing binary and launches the demo. The studio listens on `127.0.0.1`, writes demo copies under `.circuit-cache/studio` and stops with Ctrl+C. [Saved HTML reports](demos/README.md) work offline and cannot apply edits. Reports may include project source.
 
 Install Z3 on PATH or point `CIRCUIT_Z3` at the executable. The CLI also checks beside the binary and in `.tools/bin` under the build root. Version 4.15.4 was used for the experiments. Without Z3, solver-dependent obligations remain open. The demo needs no model, paid API or GitHub account.
 
@@ -34,7 +35,7 @@ out=$(mktemp -d)
 python3 -B scripts/review_pr.py "$PR_URL" --html "$out/review.html"
 ```
 
-Open the new report locally. The script fetches the changed sources in a temporary bare repository without building the upstream project. Use `--since last-review` to focus on changes since the last review. Keep the revision, input and evidence together. A source-level path comparison alone cannot establish feasibility or the behavior of opaque calls.
+Open the new report locally. The script fetches the changed sources in a temporary bare repository without building the upstream project. By default you see the full PR. `--since last-review` starts at the latest submitted review by any visible human account other than the author, before merge. A colleague may have reviewed a newer revision than you did. Use `--since` with your own review URL or commit SHA to select that revision. Keep the revision, input and evidence together. A source-level path comparison alone cannot establish feasibility or the behavior of opaque calls.
 
 ## Propose a change
 
@@ -56,7 +57,7 @@ Use independent examples with `--expect`. A mismatch against the proposed model 
 
 ## Create a project from a model
 
-The [inventory request](../examples/inventory/create.json) connects two functions and carries stock between requests. The [expected results](../examples/inventory/expected.json) supply independent checks.
+The [inventory request](../examples/inventory/create.json) connects two functions and carries stock between requests. The [expected results](../examples/inventory/expected.json) supply independent checks. The `sync --apply` step prompts for confirmation. Inspect the diff before accepting.
 
 ```sh
 bin="$PWD/target/release/circuit"
@@ -69,7 +70,7 @@ mkdir "$out/warehouse"
   --budget 30s --html "$out/check.html"
 ```
 
-Inspect the diff before confirming. Undo with `"$bin" -C "$out/warehouse" sync --undo "$out/plan.json"`. Regenerate the proposal if a touched file changed after review.
+Undo with `"$bin" -C "$out/warehouse" sync --undo "$out/plan.json"`. Regenerate the proposal if a touched file changed after review.
 
 **Use trusted projects for builds and execution.** MIR commands invoke Cargo, including build scripts and dependencies. Native checks also execute the library on examples and discovered witnesses. Those observations apply only to those inputs. Without inputs there is nothing to execute.
 

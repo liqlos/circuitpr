@@ -45,11 +45,9 @@ The linked arXiv versions are preprints. Independent replication and peer review
 - [ADAPT](https://arxiv.org/abs/2611.16114) reports differentiating tests for 383/426 PRs in its best configuration. [ORION](https://arxiv.org/abs/2610.35223) separates preservation from intended change, reporting F1 0.6125 on 154 Python PRs. These metrics are not directly comparable. Humans decide whether a change is desirable.
 - [ARCTIC](https://arxiv.org/abs/2607.29516) prioritizes review regions using inferred intent. Agreement with experts does not establish implementation correspondence.
 
-## Proposed human study
+## Human study
 
-Compare ordinary review with an assistant, equal-length text and an interactive model. Rotate tasks across participants. Measure time, missed issues and confidently wrong answers. Prefer plain text if quality and time are equal.
-
-Test revision tracking with dependency changes, formatting, reverts and rebases. Measure stale claims and repeated reading. Compare dialogue with the same final request without history, using equal budgets and tests. Observe voluntary use in developers’ own repositories. Model scores cannot establish adoption.
+The [evaluation plan](../../docs/design/evaluation.md#e1-do-people-understand-and-make-the-change) defines the comparisons, measures and adoption checks. No human study has established a benefit for CircuitPR yet.
 
 ## Review revisions
 
@@ -85,7 +83,7 @@ Native mode applies each plan in a temporary project and checks compiled outputs
 
 ## How often does automated review produce a formal result?
 
-[Measurement](measured.json) covers 16 [revision pairs](sample.md). Run `python3 -B research/workflow/measure.py --rounds 3 --budget 5s` from the root with the repositories available. Times are medians of three release `review --json` runs, excluding downloads, project builds and browser launch. The range was 41–4,379 ms, with 15 PRs below 382 ms. Parsing and I/O may exceed the verification budget.
+[Measurement](measured.json) covers 16 [revision pairs](sample.md). Run `python3 -B research/workflow/measure.py --rounds 3 --budget 5s` from the root with the repositories available. Add `--out .tools/review-measure.json` to save a new report. Times are medians of three release `review --json` runs, excluding downloads, project builds and browser launch. The range was 41–4,379 ms, with 15 PRs below 382 ms. Parsing and I/O may exceed the verification budget.
 
 There were 1,730 changed paths, 1,432 Rust paths, 2,128 local changes and 2,468 paired functions or methods. These are different units. [Embassy #7248](https://github.com/embassy-rs/embassy/pull/7248) accounts for 2,381 pairs.
 
@@ -100,10 +98,12 @@ Of 2,468 pairs, 2,440 have signature or configuration obstacles and 2,285 have s
 
 ## Full library experiment
 
-[real_rust.py](real_rust.py) builds `ratatui-core` at [the pinned revision](https://github.com/ratatui/ratatui/blob/b599254609911b51b5a187f0600968c229c613bb/ratatui-core/src/layout/rect.rs#L179-L360) offline from a local clone. It requires cached dependencies, Z3 and built binaries.
+[real_rust.py](real_rust.py) builds `ratatui-core` at [the pinned revision](https://github.com/ratatui/ratatui/blob/b599254609911b51b5a187f0600968c229c613bb/ratatui-core/src/layout/rect.rs#L179-L360) offline from a local clone. It requires the pinned Git object in a local Ratatui clone, cached Cargo dependencies, Z3 and built binaries. Clone the repository with `git clone https://github.com/ratatui/ratatui.git .tools/pr-lab/graphics/ratatui` if needed. Fetch dependencies for the pinned revision before the offline run. Set `CIRCUIT_Z3` or put Z3 on PATH.
 
 ~~~sh
-python3 -B research/workflow/real_rust.py --ratatui .tools/pr-lab/graphics/ratatui --html docs/demos
+mkdir -p .tools
+run=$(mktemp -d .tools/workflow-XXXXXX)
+python3 -B research/workflow/real_rust.py --ratatui .tools/pr-lab/graphics/ratatui --html "$run/html"
 ~~~
 
 Eight MIR-imported nodes were checked; overloaded `Add<Offset>` remained open. Twelve independently written rectangle rules matched in dev and release, with 96 matching native observations. The [inner example](../../docs/demos/rect-inner.html) distinguishes full fields from area: for (0,0,65535,20) and margins (32768,1), Rust returns (32768,1,0,18). The full outputs differ from the experimental rule while area agrees. In the [controlled change](../../docs/demos/rect-change.html), wrapping instead of saturating `right` changed it and three callers. Each witness was replayed natively. This was an injected change.
@@ -131,8 +131,10 @@ The translation checks the source `?`, types and transitions in the standard [Op
 The [driver example](../reviews/watchdog/README.md) illustrates a shared intermediate operand. A local difference under that assumption requires a separate reachability check. The timeout threshold depends on build configuration. [Source checkouts](../reviews/physical/README.md) are needed for the checked-arithmetic examples.
 
 ~~~sh
-python3 -B research/workflow/real_rust.py --ratatui .tools/pr-lab/graphics/ratatui \
+mkdir -p .tools
+run=$(mktemp -d .tools/workflow-XXXXXX)
+python3 -B research/workflow/real_rust.py --html "$run/html" --ratatui .tools/pr-lab/graphics/ratatui \
   --datafusion .tools/pr-lab/physical/30bea7d1d35ca950eac81a83a5eaeb74cb0c1ddf
 ~~~
 
-The [write-back report](../../docs/demos/write-back-change.html) illustrates a missing `?` and a divergent action sequence. A matching action graph alone cannot establish values, reachability or cancellation behavior.
+HTML output must be a new directory. Saved reports in `docs/demos` are updated only by explicitly copying reviewed outputs there. The [write-back report](../../docs/demos/write-back-change.html) illustrates a missing `?` and a divergent action sequence. A matching action graph alone cannot establish values, reachability or cancellation behavior.

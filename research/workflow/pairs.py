@@ -378,9 +378,8 @@ def main():
     parser.add_argument("--complete-from", type=Path, help="Fill size placeholders from a previous manifest")
     args = parser.parse_args()
     dest = args.output.resolve()
-    filename = args.manifest or args.complete_from or (OUT / "pairs.json" if not args.only else dest / "pairs-debug.json")
-    source = args.complete_from or args.reuse
-    if filename.exists() and not (source and filename.resolve() == source.resolve()):
+    filename = args.manifest or dest / ("pairs-debug.json" if args.only else "pairs.json")
+    if filename.exists():
         parser.error("manifest already exists; choose a new --manifest")
     dest.mkdir(parents=True, exist_ok=True)
     api = GitHub()

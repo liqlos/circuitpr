@@ -1,12 +1,14 @@
 """Describe pinned PR, first human review, and unmerged target histories."""
+import argparse
 import collections
 import datetime as dt
 import json
+from pathlib import Path
 import math
 import subprocess
 from urllib.parse import quote
 
-from sample import OUT, ACTOR, actor
+from sample import output_directory, OUT, ACTOR, actor
 
 
 def api(args, payload=None):
@@ -152,10 +154,15 @@ def closed_size():
 
 
 def main():
+    global OUT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input-dir", type=Path, default=OUT, help="Directory containing the sample inputs")
+    args = output_directory(parser)
+    OUT = args.input_dir
     pairs = json.loads((OUT / "pairs.json").read_text())
     report = {"captured_at": dt.datetime.now(dt.timezone.utc).isoformat(),
               "pairs": [measure(pair) for pair in pairs], "size_closed_proxy": closed_size()}
-    (OUT / "history.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    (args.out_dir / "history.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
 
 
 if __name__ == "__main__":

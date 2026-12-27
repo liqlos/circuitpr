@@ -45,7 +45,16 @@ Approximately 35 / 48 / 67 sampled PRs were open at their window end. This cover
 
 Source rows with URLs, dates and aggregates are in [sample-prs.jsonl](sample-prs.jsonl), the summary in [sample-summary.json](sample-summary.json), and repository metadata in [sample-repos.json](sample-repos.json). REST size and first-human-review data were independently checked for eight PRs. Original account names are absent.
 
-Repeat collection from the project root with `python3 -B research/workflow/sample.py` and configured `gh auth`. This overwrites result files and requests current data. `--resume` uses the local cache in `.tools/pr-lab/workflow/` and does not refresh already collected PR details. Run `python3 -B research/workflow/rereview.py` for the additional check. GitHub may correct or hide history, and sizes change over time.
+Repeat collection from the root with `gh auth` configured and a new output directory.
+
+~~~sh
+mkdir -p .tools
+run=$(mktemp -d .tools/workflow-XXXXXX)
+python3 -B research/workflow/sample.py --out-dir "$run/sample"
+python3 -B research/workflow/rereview.py --input-dir "$run/sample" --out-dir "$run/rereview"
+~~~
+
+`--resume` uses the local cache in `.tools/pr-lab/workflow/` and does not refresh already collected PR details. GitHub may correct or hide history, and sizes change over time. To publish new results, review and explicitly copy the selected files into this directory.
 
 ## Rereview check results
 
@@ -79,7 +88,7 @@ For comparison count files and distribution by top-level directory, assigning re
 
 ## History check results
 
-[history.json](history.json) stores SHAs, links to PRs, reviews and comparisons, dates and top-level path distributions. Intersections use final rename paths. Run `python3 -B research/workflow/history.py` to recollect and update this file. The current target branch may change between runs.
+[history.json](history.json) stores SHAs, links to PRs, reviews and comparisons, dates and top-level path distributions. Intersections use final rename paths. Run `python3 -B research/workflow/history.py --out-dir .tools/history-replay` to collect into a new directory. It uses the saved sample and pairs by default. The current target branch may change between runs.
 
 Of 16 PRs, 13 have complete comparisons with the first human review. Two redb PRs lack such review. One comparison hit GitHub’s 300-file limit. In 11 of 13 complete comparisons the path set matched the official list, although the merge base differed in some cases. Six of 13 had a different merge base. Official comparisons matched the saved merge base in all 16 cases. Embassy #7248 has 1,668 official files, while first review shows one of those paths. Comparison with the current target branch also shows one file. Tokio #8587 has five official files, while first-review comparison lists 300 paths, two in the official list. The full size is unknown. Arrow #11334 has eight first-review paths versus four official paths, with three shared. Current-branch comparisons were made for three closed unmerged PRs. Two matched the official path sets.
 
@@ -95,7 +104,7 @@ For differing SHAs, distinguish descent, divergence and being behind. Compare tr
 
 ## Last review and head comparison results
 
-[last-review.json](last-review.json) contains dates, review and PR links, SHAs, commit relationships, tree checks and intersections. Run `python3 -B research/workflow/last_review.py` to recollect. The subset contains 263 PRs. Of these, 209 merged within 30 days, 47 did not merge and seven merged later. All 209 observed heads matched the last commit in the PR list.
+[last-review.json](last-review.json) contains dates, review and PR links, SHAs, commit relationships, tree checks and intersections. Run `python3 -B research/workflow/last_review.py --out-dir .tools/last-review-replay` to collect into a new directory using the saved sample and rereviews. The subset contains 263 PRs. Of these, 209 merged within 30 days, 47 did not merge and seven merged later. All 209 observed heads matched the last commit in the PR list.
 
 | Year | Within 30 days | Same SHA | Different SHA | No human review | No SHA | Descendant / diverged | Textual Rust patch in final PR for descendant |
 |---|---:|---:|---:|---:|---:|---:|---:|

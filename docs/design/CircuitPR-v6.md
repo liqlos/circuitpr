@@ -16,19 +16,19 @@ People decide what behavior they want. The vertical checks ask whether code impl
 
 ## Read by question
 
-| Topic | Question |
+| Chapter | Question |
 | --- | --- |
-| [Payout example](example.md) | How can the same implementation support two different future edits? |
-| [Executable rules](language.md) | What does a rule specify, and what remains open for a manual block? |
-| [Import from code](import.md) | How do we recover a useful model when the implementation looks different? |
-| [Editing and synchronization](editing.md) | Which edits are safe to apply after a refactor? |
-| [Verification](verification.md) | Which observations and assumptions define a claim? |
-| [Loops and input classes](loops.md) | How can a check cover more inputs without losing a difference? |
-| [State and concurrency](effects.md) | Which actions are observable across retries, failures and cancellation? |
-| [Review and editing UI](review.md) | What should a reviewer see first, and how do they get back to code? |
-| [Architecture and proposed CLI](architecture.md) | Where are the boundaries between extraction, proofs, editing and CI? |
-| [Evaluation plan](evaluation.md) | Which results would make us reconsider the design? |
-| [Worked checks](appendix.md) | What did the original examples actually establish? |
+| 1. [Payout example](example.md) | How can the same implementation support two different future edits? |
+| 2. [Executable rules](language.md) | What does a rule specify, and what remains open for a manual block? |
+| 3. [Import from code](import.md) | How do we recover a useful model when the implementation looks different? |
+| 4. [Editing and synchronization](editing.md) | Which edits are safe to apply after a refactor? |
+| 5. [Verification](verification.md) | Which observations and assumptions define a claim? |
+| 6. [Loops and input classes](loops.md) | How can a check cover more inputs without losing a difference? |
+| 7. [State and concurrency](effects.md) | Which actions are observable across retries, failures and cancellation? |
+| 8. [Review and editing UI](review.md) | What should a reviewer see first, and how do they get back to code? |
+| 9. [Architecture and proposed CLI](architecture.md) | Where are the boundaries between extraction, proofs, editing and CI? |
+| 10. [Evaluation plan](evaluation.md) | Which results would make us reconsider the design? |
+| [Appendix · Worked checks](appendix.md) | What did the original examples actually establish? |
 
 <a id="principles"></a>
 

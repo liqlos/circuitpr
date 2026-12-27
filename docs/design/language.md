@@ -4,6 +4,8 @@
 
 # 2. Specification language
 
+<a id="section-2-1"></a>
+
 ## 2.1. What the project stores
 
 `circuit.json` is a versioned editable project model with stable IDs. Large projects are divided into modules along ownership boundaries. Each module has one definition, referenced by the others. The model stores types, rules, links, state machines, observable effects, contracts, and entry points. Manually assigned names, groups, and placement survive updates.
@@ -22,9 +24,11 @@ Formulas, tables, and state diagrams edit operations with stable IDs. Textual ch
 
 Project structure and author-pinned groups are shared. Zoom, selection, automatic layout, and open panels remain local. Changing views, zooming, and navigating create no Git diff. Shared placement is saved only when explicitly pinned.
 
+<a id="section-2-2"></a>
+
 ## 2.2. Serialization example
 
-A standalone model of the original calculation from §1. The order of `results` matches positions in the returned tuple. Views reference one definition of the threshold and tariffs.
+A standalone model of the original calculation from [§1](example.md). The order of `results` matches positions in the returned tuple. Views reference one definition of the threshold and tariffs.
 
 ~~~json
 {
@@ -49,6 +53,8 @@ A standalone model of the original calculation from §1. The order of `results` 
 
 References within a node resolve by ID. `bindings` define computations whose result types are inferred and checked. Here amount literals inherit the compared quantity's unit and `upper` is a `bool`. `sub_exact` requires proof that `fee ≤ amount` in every reachable computation. Adding that condition to the input merely to pass verification is invalid.
 
+<a id="section-2-3"></a>
+
 ## 2.3. Required semantics
 
 | Construct | Explicit semantics | Editing checks |
@@ -67,14 +73,16 @@ Language constructs expand into typed expressions and transitions. A new operato
 
 **Check interface meaning.** For each changed operator, reconstruct the checkable form from the visible rule data and compare it with the original node. In the browser check actual symbols, arrow direction, row order, and navigation to code. A rendering-only mutation from ≥ to > must fail the interface check even if the pair proof succeeds.
 
+<a id="section-2-4"></a>
+
 ## 2.4. Authoring a protocol
 
-Rules over time require transitions with a source state, event, condition, data reads, update, and outgoing actions. Separate a local atomic write from subsequent external effects. This table describes part of the single-payout protocol in §7.3.
+Rules over time require transitions with a source state, event, condition, data reads, update, and outgoing actions. Separate a local atomic write from subsequent external effects. This table describes part of the single-payout protocol in [§7.3](effects.md#section-7-3).
 
 | State and input | Condition | Durable change | Action |
 |---|---|---|---|
 | New, decision accepted | ID unused | In one transaction record the decision, payout data, key, job, and Pending send state | Job becomes available to workers after commit |
-| Pending send, job taken | State and right to attempt checked atomically | Increment attempt, save Response unknown and key expiry | Send immutable data with the same key under §7.4 conditions |
+| Pending send, job taken | State and right to attempt checked atomically | Increment attempt, save Response unknown and key expiry | Send immutable data with the same key under [§7.4](effects.md#section-7-4) conditions |
 | Response unknown, timeout | Guarantee covers all still possible deliveries and the next attempt | Return to Pending send with the same key | Retry through the same path |
 | Response unknown, timeout | No retry guarantee | Move to Reconciliation required | Query operation status without a new debit |
 | Pending send, response, or reconciliation, confirmation arrives | ID, key, and data match, confirmation not committed | Atomically mark Completed, close job, and write an outbox event with a stable ID | A separate sender reads the committed event |
@@ -84,6 +92,8 @@ Rules over time require transitions with a source state, event, condition, data 
 The editor can add handling for a late response. Show overlapping transitions and which worker might already be sending a retry. Competing transitions require priority, an atomic condition, or explicitly permitted alternative outcomes. Missing cases, including contradictory responses, remain visible until behavior is defined. An absent row does not silently ignore an event.
 
 <a id="manual"></a>
+
+<a id="section-2-5"></a>
 
 ## 2.5. Insert custom Rust into the diagram
 
@@ -102,7 +112,7 @@ Calculation.net ──▶ [ { } Withholding · MANUAL · ! No rule ] ──▶ Q
 1. On the connection choose + → Insert block → Custom Rust. With the keyboard, select an output, invoke the same action through command search, and select an input. A block can also be created in empty space. While the change is a draft, the active connection remains intact.
 2. Choose Bind function or Write here. Find the symbol by module and signature, open its body, and check it in the current build. Alternatively, obtain an editable signature from the ports, select a file, and write the body in the embedded editor or IDE. An empty body remains incomplete. An existing IDE function is never copied.
 3. Specify names, input and output meaning, units, errors, permitted effects, and state access. Record unknowns explicitly. An absent declaration does not prove absence of effects. For a `Result`, propose a separate error route and show the unconnected port until a choice is made.
-4. Show old and new connections, call site, code changes, and affected conclusions. Check the build, types, available structural requirements, and specified properties. Allow saving working code without a formula with the gap marked. Cancel creates no files. Confirmation writes the selected patch under §4.2.
+4. Show old and new connections, call site, code changes, and affected conclusions. Check the build, types, available structural requirements, and specified properties. Allow saving working code without a formula with the gap marked. Cancel creates no files. Confirmation writes the selected patch under [§4.2](editing.md#section-4-2).
 5. Retain a Manual indicator and code icon. A separate amber dashed border and text explain what is unknown. A confirmed difference uses red and an error symbol. Collapsed groups show counts of manual blocks and open questions. All distinctions are available without color, hover, or a mouse.
 
 **Storage model.** This fragment has no behavior definition. The implementation references an existing module. `unknown` means effects have not been established. Latest verification results do not belong in this record.
@@ -125,7 +135,7 @@ Calculation.net ──▶ [ { } Withholding · MANUAL · ! No rule ] ──▶ Q
 |---|---|
 | Who edits the body? | `manual` protects it from regeneration. `generated` permits updates through a displayed patch. Detect manual edits to a generated body before overwriting it |
 | What does the diagram describe? | An interface, partial contract, or full behavior. A signature alone cannot establish a result |
-| What was checked? | Separate conclusions under §8, such as a proven range and an unchecked absence of writes. Authorship does not determine the answer |
+| What was checked? | Separate conclusions under [§8](review.md), such as a proven range and an unchecked absence of writes. Authorship does not determine the answer |
 
 If `adjust` is unknown, the original fee formula may remain checked. The actual payout and decisions depending on it remain open without independent proof. With unknown effects, also consider shared memory, failure, and other external paths. Do not treat an unknown call as a pure function. Show impact explains each affected link and the first boundary at which a conclusion becomes independent again.
 

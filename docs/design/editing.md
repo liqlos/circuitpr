@@ -4,6 +4,8 @@
 
 # 4. Keeping both sides aligned after edits
 
+<a id="section-4-1"></a>
+
 ## 4.1. What counts as the original requirement
 
 For an existing project use the agreed pair from a common Git version and current changes. Without a common verified state, show the initial mapping and unresolved differences. File modification times cannot silently designate a source of truth.
@@ -22,6 +24,8 @@ Example conflict. The base threshold is ≥ 5 000 000. The diagram changes it to
 **Resolution in the interface.** Open a conflict from the rule row. Show the common base, both edits, and the chosen result with the 5 000 001 example. Each conflicting fragment offers Keep rule, Accept code behavior, Edit, and Defer. Independent edits remain in the candidate under any choice. A mismatch in the original pair is a separate fact. Unresolved conflicts can be saved as a draft without changing the working pair.
 
 **No conflict.** One branch changes the rule's sign and another extracts the tariff function. Match conditions through data again, apply the edit inside the extracted function, check calls, and retain the extraction. If two functions fit equally well, show both and their callers. Offer a distinguishing example when one exists. Identical behavior with different ownership requires an explicit choice of edit location.
+
+<a id="section-4-2"></a>
 
 ## 4.2. Patch the current implementation
 
@@ -42,6 +46,8 @@ When both sides change, compare structure and contracts against the common base 
 
 Check untouched portions by original bytes outside declared fragments. For a performance-sensitive changed function, separately check allocation, call, and agreed measurement constraints. Equal return values do not establish these.
 
+<a id="section-4-3"></a>
+
 ## 4.3. Laws of repeated editing
 
 | Test | Observable result |
@@ -58,9 +64,11 @@ Check untouched portions by original bytes outside declared fragments. For a per
 
 For complex simultaneous edits, [triple graph grammar model synchronization](https://arxiv.org/abs/2011.03357) offers a reference. First test whether explicit links and three-way comparison suffice. Introduce a more complex mechanism when it resolves a reproducible class of conflicts.
 
+<a id="section-4-4"></a>
+
 ## 4.4. Generate code that helps the next cycle
 
-When generating code, the generator already knows facts that are difficult to recover later. For example, `amount < 15_000` implements fee capping, or one loop iteration corresponds to two requests. Pass these as candidate mappings, boundaries, and invariants to the verifier. Check each candidate against the resulting Rust. For existing projects, §3's analyzer recovers such hypotheses.
+When generating code, the generator already knows facts that are difficult to recover later. For example, `amount < 15_000` implements fee capping, or one loop iteration corresponds to two requests. Pass these as candidate mappings, boundaries, and invariants to the verifier. Check each candidate against the resulting Rust. For existing projects, [§3](import.md)'s analyzer recovers such hypotheses.
 
 This follows [Crellvm](https://sf.snu.ac.kr/publications/crellvm.pdf), where an optimizer supplied proofs for an independent checker. Start with checkable hints. Test the same inputs without hints, with correct hints, and with deliberately stale hints. Measure time and solved tasks. A stale hint may slow search but must never prove incorrect code.
 

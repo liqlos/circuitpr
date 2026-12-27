@@ -17,6 +17,16 @@ YEARS = (2024, 2025, 2026)
 UTC = dt.timezone.utc
 
 
+def output_directory(parser):
+    parser.add_argument("--out-dir", type=Path, required=True, help="New directory for collected results")
+    args = parser.parse_args()
+    try:
+        args.out_dir.mkdir(parents=True)
+    except FileExistsError:
+        parser.error(f"Output directory already exists: {args.out_dir}")
+    return args
+
+
 def instant(s):
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
 
@@ -234,12 +244,12 @@ def main():
     p.add_argument("--repo",choices=REPOS,action="append")
     p.add_argument("--year",type=int,choices=YEARS,action="append")
     p.add_argument("--resume",action="store_true")
-    args=p.parse_args()
+    args=output_directory(p)
     CACHE.mkdir(parents=True,exist_ok=True)
     api=API()
     if not args.repo and not args.year:
         meta=repository_metadata(api)
-        (OUT/"sample-repos.json").write_text(json.dumps(meta,ensure_ascii=False,indent=2)+"\n")
+        (args.out_dir/"sample-repos.json").write_text(json.dumps(meta,ensure_ascii=False,indent=2)+"\n")
     summaries,rows=[],[]
     for repo in args.repo or REPOS:
         for year in args.year or YEARS:
@@ -255,8 +265,8 @@ def main():
             rows.extend(r)
             print(f"{repo} {year}: {s['intake']} PR, {s['sample']} sampled; API {api.calls} calls/{api.cost} cost",flush=True)
     if not args.repo and not args.year:
-        (OUT/"sample-summary.json").write_text(json.dumps(summaries,ensure_ascii=False,indent=2)+"\n")
-        with (OUT/"sample-prs.jsonl").open("w") as f:
+        (args.out_dir/"sample-summary.json").write_text(json.dumps(summaries,ensure_ascii=False,indent=2)+"\n")
+        with (args.out_dir/"sample-prs.jsonl").open("w") as f:
             for r in rows:
                 f.write(json.dumps(r,ensure_ascii=False)+"\n")
     else:
