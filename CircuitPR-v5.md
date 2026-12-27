@@ -1,61 +1,36 @@
-# CircuitPR v5 — разработка по исполняемой схеме
+# CircuitPR v5 — Development through an executable schema
 
-**Техническое задание · Rust · двунаправленное редактирование и проверка соответствия**
+**Technical specification · Rust · Bidirectional editing and correspondence checking**
 
-Разработчик может спроектировать систему на схеме, получить работающий Rust-код, вручную оптимизировать его и продолжить разработку на той же схеме. В существующий проект можно войти с другой стороны — восстановить схему из кода, проверить её и дальше менять систему с любой стороны. В pull request человек видит изменения правил, состояния, связей и взаимодействий с внешним миром. По любому из них можно перейти к реализации.
+This historical design describes a development workflow in which an executable schema and Rust implementation can both be edited. A developer can generate code from a schema, optimize it manually, and continue through the schema. Existing projects can be imported from code. A verifier checks correspondence for the stated build and observations. Humans decide whether the behavior is appropriate.
 
-**Человек определяет, как должна работать система. Верификатор устанавливает, в какой мере реализация соответствует схеме данной версии.** Агент может предлагать схемы, код, соответствия между ними, инварианты и исправления. Любое предложение проверяется на тех же основаниях, что и ручная правка.
+The central acceptance criterion is a repeatable edit–verify cycle after real changes. A first generation, import, or diagram alone does not establish it. See [v6](CircuitPR-v6.md) for the subsequent design and [the repository README](README.md) for the implemented prototype.
 
-~~~text
-                    изменение, которое оценивает человек
-     Схема S₀ ─────────────────────────────────────────────► Схема S₁
-        ↕ проверка пары                                         ↕ проверка пары
-       Код C₀ ─────────────────────────────────────────────►   Код C₁
-                           изменение реализации
-~~~
+[Example](#example) · [Language](#language) · [Import](#lift) · [Synchronization](#sync) · [Proof](#proof) · [Loops](#loops) · [Effects](#effects) · [Review](#review) · [Implementation](#build) · [Acceptance](#acceptance) · [Experiments](#lab)
 
-Главный критерий v5 — **повторяемость полного цикла после реальных изменений**. Если демонстрация заканчивается первой генерацией, импортом или красивой картинкой, основная гипотеза ещё не проверена.
+## What changes in v5
 
-[Сквозной пример](#example) · [Язык](#language) · [Импорт](#lift) · [Синхронизация](#sync) · [Доказательства](#proof) · [Циклы](#loops) · [Внешний мир](#effects) · [Ревью](#review) · [Реализация](#build) · [Приёмка](#acceptance) · [Проверенные примеры](#lab)
-
-## Что меняется в v5
-
-| Трудность | Какую идею проверяем |
+| Difficulty | Hypothesis to test |
 |---|---|
-| Программа и понятная человеку схема устроены по-разному | Сопоставлять области по вычислениям и эффектам. Разрешить одному правилу покрывать несколько функций и наоборот |
-| При повторной генерации теряются ручные улучшения | Обновлять текущую реализацию локально. При синтезе оставлять проверяемые подсказки для следующего импорта |
-| Недоказанный компонент мешает сделать вывод о системе целиком | Разложить вопрос по наблюдениям и областям. Доказать независимые части, локализовать остаток и найти достаточное условие для продолжения |
-| Формально верная абстракция может не соответствовать тому, что видит человек или внешний сервис | Проверять всю цепочку от отображённого правила до фактического выходного события |
+| Human rules and program structure differ | Match regions by computation and effects, allowing many-to-many mappings |
+| Regeneration loses manual optimizations | Patch the existing implementation locally and retain checkable hints |
+| An unproved component blocks a system result | Separate observations and regions, prove independent parts, and expose remaining obligations |
+| A correct abstraction may miss the actual external action | Check the chain from displayed rule to observable event |
 
-Цель — вести разработку существующих и новых систем через долговечную исполняемую спецификацию. В область задачи входят многофайловые проекты, ручная оптимизация, состояние, динамический выбор реализации, циклы и рекурсия, асинхронность, очереди, транзакции, параллельные операции, взаимодействие с библиотеками и другими сервисами.
-
-Последовательность разработки задаёт порядок экспериментов. На каждом этапе сохраняется один и тот же целевой сценарий. Если трудный участок удалось лишь изолировать, в отчёте видны его влияние на систему, недоказанное утверждение и следующий способ проверки. Исключение участка из подсчёта сделало бы эксперимент бессмысленным.
-
-В требованиях ниже слово «доказано» относится к явно указанным модели, сборке, наблюдениям и предпосылкам. Ссылки на исследования обосновывают выбор методов. Предложенные для CircuitPR комбинации методов остаются инженерными гипотезами до прохождения [испытаний](#acceptance).
+The target includes multi-file Rust, manual optimization, state, dynamic dispatch, loops, recursion, asynchronous operations, queues, transactions, concurrency, and external services. Experiments must retain the target scenario and account for unresolved regions. Claims of proof apply to explicit models, builds, observations, and assumptions. Research motivates methods, while their combination remains a hypothesis until tested.
 
 <a id="example"></a>
 
-## 1. Сквозной сценарий — изменение выплачиваемой суммы
+## 1. End-to-end example — changing a payout
 
-Проект `payouts-engine` принимает пакет заявок. Для каждой заявки он вычисляет комиссию и сумму выплаты, применяет квоты, сохраняет решение и отправляет распоряжение провайдеру. После потерянного ответа возможен повтор. Операции записываются в журнал.
+A payout engine computes a fee and net payment, applies quotas, records a decision, and sends an instruction to a provider. A lost response may trigger a retry. Actions are audited.
 
-~~~text
-Заявка ─► Расчёт выплаты ─► Квоты и порядок ─► Решение ─► Отправка ─► Подтверждение
-            │                     │               │           │             │
-         комиссия             остатки          БД и outbox    провайдер    аудит
-         и сумма              и очередь                       платежей
-~~~
+All amounts below are minor currency units. The upper range includes the threshold and the fee never exceeds the amount.
 
-### 1.1. Что видно на схеме
-
-Узел «Расчёт выплаты» раскрывается в правило. Все суммы в этом примере выражены в минорных единицах одной валюты. Порог входит в верхний диапазон. Комиссия ограничена суммой заявки.
-
-| Вход `amount: u32` | Тариф | Комиссия `fee` | К выплате `net` |
+| Input | Tariff | Fee | Net |
 |---|---:|---|---|
-| `amount < 5_000_000` | 15 000 | `min(amount, 15_000)` | `amount − fee` |
-| `amount ≥ 5_000_000` | 10 000 | `min(amount, 10_000)` | `amount − fee` |
-
-Ниже — одна допустимая реализация исходного правила. В ней разработчик объединил расчёт тарифа и ограничение комиссии. Сохранять отдельную Rust-функцию для каждого блока схемы ему не требуется.
+| `amount < 5_000_000` | 15,000 | `min(amount, 15_000)` | `amount - fee` |
+| `amount >= 5_000_000` | 10,000 | `min(amount, 10_000)` | `amount - fee` |
 
 ~~~rust
 pub fn quote(amount: u32) -> (u32, u32) {
@@ -70,54 +45,24 @@ pub fn quote(amount: u32) -> (u32, u32) {
 }
 ~~~
 
-### 1.2. Один цикл работы в обе стороны
+The implementation combines tariff selection and fee capping. A schema block does not need a separate Rust function.
 
-1. **Импорт.** Восстановить правило из `quote`, сопоставить оба выхода, проверить всю область `u32`, включая ноль и максимум. Показать, чем ограничено вычитание. При разработке с нуля начать с таблицы и получить эквивалентный код.
-2. **Правка схемы.** Человек переносит точку `5_000_000` в нижний диапазон. На схеме `≥` меняется на `>`. В данной реализации нужен переход `<` → `<=`. Текстовая замена того же знака дала бы неверный патч.
-3. **Проверка до патча.** Старая реализация расходится с новой схемой ровно на одном входе. Инструмент показывает сумму, оба результата и ветку. Предложенная правка кода устраняет расхождение, сохраняя остальную реализацию.
-4. **Правка кода.** Разработчик выделяет функцию тарифа, меняет имена и обрабатывает заявки парами. Схема сохраняет правила и их идентификаторы, если соответствие доказано. Отдельно видны новые привязки к коду, изменение порядка операций и затраты, если они наблюдаемы.
-5. **Изменение из кода.** Разработчик меняет нижний тариф на 16 000. Инструмент предлагает локальное изменение правила. Если в первой ветке остался порог 15 000, реализация может паниковать на `15_000…15_999` при включённых проверках переполнения. Простая правка подписи «тариф» скрыла бы это. Схема-кандидат обязана отразить поведение или явно показать расхождение.
-6. **Следующая правка схемы.** Перевести подтверждение на единый ключ выплаты, сохранив незавершённые операции старой версии (§7.3). Пройти от шага протокола до реального запроса провайдеру и обратно, не потеряв оптимизацию из шага 4.
+1. Import the rule, match both outputs, and check the entire `u32` domain including zero and the maximum. A new project can start from the table.
+2. Move the threshold into the lower range. The schema changes `>=` to `>`. This implementation needs `<` to become `<=`.
+3. Before applying the patch, show the single differing input and both results. Verify the claim that only one input differs.
+4. Refactor the tariff into a helper or process requests in pairs. Preserve rule IDs if correspondence is established and update code links.
+5. Change the lower tariff to 16,000. If the first branch still uses 15,000, checked subtraction can panic for amounts 15,000–15,999. A candidate schema must expose this behavior.
+6. Change confirmation to use one payout key while preserving in-flight operations from the previous version.
 
-### 1.3. Как выглядит PR после шага 3
-
-~~~text
-Расчёт выплаты → Верхний тариф       amount ≥ 5 000 000  →  amount > 5 000 000
-
-Вход               Комиссия до → после       К выплате до → после
-4 999 999            15 000 → 15 000           4 984 999 → 4 984 999
-5 000 000            10 000 → 15 000           4 990 000 → 4 985 000
-5 000 001            10 000 → 10 000           4 990 001 → 4 990 001
-
-Изменившиеся локальные результаты   ровно один вход u32
-Дальнейшее влияние                  квота → решение → сумма в запросе → аудит
-~~~
-
-Это макет отчёта. Точность фразы «ровно один» требует отдельной проверки множества различий. Влияние ниже по графу требует собственного примера.
-
-**Свидетель на уровне пакета.** Квота составляет 4 990 000. Принимаем заявки по порядку, если хватает остатка на всю сумму к выплате. У первой заявки вход 5 000 000, у второй — 20 000. До правки первая расходует всю квоту, вторая отклонена. После правки остаётся 5 000, чего ровно хватает на вторую. В PR следует показать обе заявки. Деньги получит ещё один адресат, хотя правило для входа 20 000 осталось прежним.
+At a quota of 4,990,000, requests of 5,000,000 and 20,000 illustrate downstream impact. Before the threshold change the first consumes the entire quota. Afterwards it consumes 4,985,000, leaving 5,000 for the second request. The second decision changes even though its local fee rule does not.
 
 <a id="language"></a>
 
-## 2. Язык схемы
+## 2. Schema language
 
-### 2.1. Что хранится в проекте
+`circuit.json` holds editable, stable identifiers for types, rules, connections, state machines, effects, contracts, and entry points. Modules follow ownership boundaries and reference a single definition. Preserve manual names, grouping, and layout.
 
-`circuit.json` — версия редактируемой модели проекта с устойчивыми идентификаторами. Большой проект делится на модули по границам владения. Модуль имеет один источник определения, остальные ссылаются на него. Схема хранит типы, правила, связи, автомат состояний, наблюдаемые эффекты, контракты и точки входа. Вручную заданные имена, группы и размещение сохраняются при обновлениях.
-
-У схемы три представления, каждое отвечает на свой вопрос.
-
-| Представление | Что в нём можно увидеть и изменить |
-|---|---|
-| Система | Границы компонентов, владельцев состояния, шины, внешние сервисы, протоколы и разрешённые направления обмена |
-| Правило | Таблицы решений, формулы, переходы, обработку ошибок, повторы, порядок и условия эффектов |
-| Точная семантика | Типизированные операции, разрядность, округление, область входов, порядок вычислений, разрешённые исходы, ссылки на участки реализации |
-
-Это проекции одних данных. При редактировании таблицы изменяется соответствующий узел модели, из него заново строятся все представления. Свободный текст служит пояснением. Изменение пояснения само по себе не меняет исполняемое поведение.
-
-### 2.2. Пример сериализации
-
-Самостоятельная модель исходного расчёта из §1. Порядок выходов в `results` задаёт соответствие позициям возвращаемого кортежа. Представления ссылаются на одно определение порога и тарифов.
+The system view shows components, state ownership, buses, services, and protocols. The rule view shows decisions, formulas, transitions, errors, retries, and effect ordering. The precise view shows typed operations, widths, rounding, input domains, outcomes, and implementation links. All views derive from the same model. Free text explains behavior and has no independent execution semantics.
 
 ~~~json
 {
@@ -140,387 +85,199 @@ pub fn quote(amount: u32) -> (u32, u32) {
 }
 ~~~
 
-Ссылки внутри узла разрешаются по ID. `bindings` задают вычисления, типы результатов выводятся и проверяются. В данном примере литералы сумм получают единицу сравниваемой величины, `upper` имеет тип `bool`. `sub_exact` требует доказать `fee ≤ amount` на каждом достижимом вычислении. Нельзя добавить это условие ко входу, чтобы заставить проверку пройти.
+References resolve by ID. Result types are inferred and checked. `sub_exact` requires proof that `fee <= amount` at each reachable computation. Adding this as an unsupported input assumption would invalidate the check.
 
-### 2.3. Обязательная семантика
+### Required semantics
 
-| Конструкция | Что определяется явно | Проверка при редактировании |
-|---|---|---|
-| Данные | Разрядность, знак, единицы, варианты, записи, коллекции, идентичность ссылок при наличии наблюдаемых псевдонимов | Совместимость типов, единиц и времени жизни. Конверсии и потери точности видны |
-| Выражение | Порядок вычисления, ленивые ветви, переполнение, деление, округление, NaN и знаковый ноль там, где применимы | Разные операции для насыщения, циклической арифметики, ошибки и паники. Смена порядка деления и умножения требует сверки |
-| Таблица решений | Первая подходящая строка с явным приоритетом либо взаимоисключающие строки. Явная семантика отсутствия совпадения | Проверять пересечения, пробелы и недостижимые строки. Для объявленной полной таблицы доказывать полноту |
-| Композиция | Типизированные порты, передача параметров и результата, обработка ошибок, кратность вызовов и используемое состояние | Необъявленный вход, потерянный результат и нарушенная зависимость видны на соответствующей связи |
-| Состояние | Инициализация, владелец, переход, инвариант, сохранение после сбоя, политика совместного доступа | Проверять допустимость начального состояния и каждого перехода, миграцию существующего состояния |
-| Коллекции и рекурсия | Порядок, фильтрация, группировка, аккумулятор, границы, прерывание, повторная обработка и завершение | Отдельно проверять соответствие данных, шага, остатка, выхода и прогресса |
-| Эффект | Адресат, данные, ответ, отказ, отмена, фиксация, допустимые повторы и атомарность | Связывать логическую операцию с местом, где действие действительно становится наблюдаемым |
+| Construct | Explicit semantics and checks |
+|---|---|
+| Data | Width, sign, units, variants, records, collections, observable aliases, conversions and lifetimes |
+| Expressions | Evaluation order, lazy branches, overflow, division, rounding, NaN, signed zero, saturation, wrapping, errors and panic |
+| Decision table | Priority or disjoint rows, no-match behavior, overlap, gaps and unreachable rows |
+| Composition | Typed ports, argument and result wiring, errors, call multiplicity and state |
+| State | Initialization, ownership, transitions, invariants, crash persistence, sharing and migration |
+| Collections and recursion | Ordering, filtering, grouping, accumulator, bounds, interruption, repetition and termination |
+| Effects | Recipient, actual data, response, failure, cancellation, commit, retries and atomicity |
 
-Условное выражение вычисляет только выбранную ветвь. Раннее завершение сохраняет уже совершённые эффекты. Цикл зависимостей требует явной семантики обратной связи, например состояния с начальным значением или очереди с правилами доставки.
+A conditional evaluates its selected branch only. Early return preserves effects already performed. Cycles require explicit feedback semantics. New operators need execution and analysis rules, a visual representation, and a distinguishing example. Where semantics are incomplete, retain the precise source computation in an expandable binding and analyze its inputs, outputs, and influence.
 
-Конструкции языка раскрываются в типизированные выражения и переходы. Для нового оператора нужны правило исполнения, способ анализа, отображение человеку и пример, отличающий его от близкой ошибочной реализации. Пока формальная семантика неполна, сохранять точное исходное вычисление в раскрываемой привязке и продолжать анализ его входов, выходов и влияния. Такой участок остаётся в общем объёме работы.
+Validate the displayed rule against its model, including actual browser signs, arrows, row order, and code navigation. A rendering-only `>=` to `>` mutation must fail UI validation even if the formula comparison succeeds.
 
-**Проверка смысла интерфейса.** Для каждого изменённого оператора восстанавливать из данных видимого правила его проверяемую форму. Сравнивать её с исходным узлом, а в браузере проверять реальные знаки, направление стрелок, порядок строк и переход к коду. Мутация `≥` → `>` только в отрисовке должна провалить проверку интерфейса даже при успешном доказательстве пары.
+### Protocols
 
-### 2.4. Как автор задаёт протокол
+A transition specifies source state, event, guard, reads, updates, and outgoing actions. Distinguish atomic local writes from subsequent external effects. A payout records the decision, data, key, job, and pending state together. Before sending, persist the attempt and unknown-response state. Retry only under an adequate deduplication guarantee; otherwise reconcile without a new charge. Confirm matching data atomically and record an audit event. Duplicate confirmations do not create another event. Overlapping transitions require priority, an atomic guard, or explicitly permitted alternatives. Missing cases remain visible.
 
-Помимо формул нужны правила, которые можно исполнять во времени. Для каждого перехода задать исходное состояние, событие, условие, читаемые данные, обновление и исходящие действия. Разделять локальную атомарную запись и последующие внешние эффекты. Пример ниже описывает часть протокола §7.3 для одной выплаты.
+### Protocol transition example
 
-| Состояние и вход | Условие | Изменение, переживающее перезапуск | Действие |
+| State and input | Guard | Durable update | Action |
 |---|---|---|---|
-| Новая, принято решение | ID ещё не занят | В одной транзакции записать решение, данные выплаты, ключ, задание и состояние «Ожидает отправки» | После фиксации задание доступно воркерам |
-| Ожидает отправки, взято задание | Владение заданием подтверждено | До вызова сохранить номер попытки и состояние «Ответ неизвестен» | Отправить сохранённые данные с ключом выплаты |
-| Ответ неизвестен, истёк таймаут | Срок защиты от повторного списания покрывает доставку следующего запроса | Вернуться в «Ожидает отправки» с прежним ключом и данными | Повторить через тот же путь отправки |
-| Ответ неизвестен, истёк таймаут | Гарантии повтора нет | Перейти в состояние «Требуется сверка» | Запросить статус операции без нового списания |
-| Ожидает отправки, ответ неизвестен или требуется сверка. Пришло подтверждение | Совпали ID, ключ и данные | Атомарно сохранить подтверждение, закрыть необработанное задание и создать запись для аудита | Опубликовать событие с устойчивым ID |
-| Исполнена, пришёл повтор подтверждения | То же подтверждение | Состояние без изменений | Нового события нет |
+| New, decision accepted | ID unused | Atomically store decision, payload, key, job and pending state | Make job available after commit |
+| Pending, job claimed | Ownership confirmed | Store attempt and unknown-response state | Send stored payload with payout key |
+| Unknown, timeout | Deduplication window covers delivery | Return to pending with unchanged key and payload | Retry through the same sender |
+| Unknown, timeout | No retry guarantee | Mark reconciliation required | Query status without a new charge |
+| Pending, unknown or reconciliation, confirmation | ID, key and payload match | Atomically record confirmation, close job and create audit record | Publish a stable event ID |
+| Complete, duplicate confirmation | Same confirmation | No change | No new event |
 
-В редакторе можно добавить, например, обработку запоздалого ответа. Инструмент показывает, какие переходы теперь пересекаются и какой воркер может уже отправлять повтор. Если переходы конкурируют, модель задаёт приоритет, атомарное условие либо явно допускает несколько исходов. Пропущенные случаи, включая противоречивые ответы, остаются видимыми до определения поведения. Отсутствующая строка не означает молчаливое игнорирование события.
+Adding late responses requires checking overlap with retries already being sent. Specify priority, an atomic guard, or allowed alternatives. Contradictory responses remain open until defined.
 
 <a id="lift"></a>
 
-## 3. Как поднять в схему существующий проект
+## 3. Importing existing projects
 
-### 3.1. Разделить восстановление поведения и поиск удобного представления
+Separate execution recovery from finding a useful presentation. [CoCompiler](https://arxiv.org/pdf/2510.00210#page=9) reported sensitivity to renaming and declaration order and found that users considered generated diagrams harder than handwritten ones. The proposed approach builds actual execution first, then searches for verified, editable explanations.
 
-У [CoCompiler, §4.2 и §5](https://arxiv.org/pdf/2510.00210#page=9) подъём мог сорваться из-за переименования переменной или перестановки объявлений функций. Пользователи считали полученные диаграммы труднее рукописных. Оба наблюдения важны. При попытке сразу получить красивую модель легко потерять детали, а прямой показ всех машинных операций перегружает человека.
+1. Capture the build configuration, resolved types, calls, trait implementations, macros, active `cfg`, generated code, source positions, panic settings and target.
+2. Extract typed control and data flow, memory operations, interruptions, calls and observable events. Evaluate [Charon](https://arxiv.org/abs/2410.18042) against direct MIR access. Use `syn` for source-level diagnostics.
+3. Trace dependencies backwards from results, state changes, transactions and external interactions. Allow many-to-many mappings between rules and source regions.
+4. Normalize only under justified conditions. Preserve reverse source links and verify the final candidate against the original execution model.
+5. Prefer the accepted schema, then reversible patterns, expression synthesis, trace alignment and agent proposals. Use distinguishing inputs to compare candidates.
+6. Account for every reachable computation and effect. Prove omitted branches unreachable or irrelevant, including panic and nontermination, or leave them open.
 
-**Решение для проверки в v5.** Сначала построить представление фактического исполнения. Затем искать несколько объяснений одного вычисления, проверять каждое относительно исходной семантики и выбирать наиболее устойчивое для редактирования. Разворачивание правила вплоть до реализации должно оставаться доступным.
+[LLMLift](https://arxiv.org/pdf/2406.03003#page=5) reported invented DSL functions. Give agents the actual typed operator catalog and valid references, and reject unknown operators with diagnostics.
 
-1. **Снять фактическую конфигурацию.** Для каждой целевой сборки получить разрешённые типы, вызовы, реализации trait, развёрнутые макросы, активные `cfg`, сгенерированный код и исходные позиции. Связать с Cargo-пакетом, целевой платформой, профилем, настройками паник и переполнений. Отдельно учитывать динамическую диспетчеризацию, обратные вызовы, точки входа из других процессов.
-2. **Построить модель исполнения.** Из типизированного представления компилятора получить поток данных и управления, чтения и записи памяти, места прерывания, вызовы и наблюдаемые события. Хранить связь с исходным синтаксисом для локальных правок. В качестве первого кандидата оценить [Charon](https://arxiv.org/abs/2410.18042) на реальных пакетах. Проверить, какая информация теряется при преобразовании MIR и где нужен прямой доступ к MIR. `syn` использовать для текста и ранней диагностики.
-3. **Найти устойчивые границы.** Отталкиваться от выходов, изменения состояния, транзакций и взаимодействий. Проследить зависимости назад. Сопоставление «правило ↔ участки кода» допускает несколько участков с обеих сторон. Одна функция может реализовать несколько правил, а одно действие — проходить через несколько задач и процессов.
-4. **Нормализовать только с обоснованием.** Разрешить имена и области видимости, нормализовать временные значения, сравнения и чистые выражения. Перестановки действий, устранение проверок, смена арифметики и объединение операций требуют собственных условий применимости. Хранить обратное соответствие с исходными позициями. Проверять конечный вариант по исходной модели исполнения.
-5. **Предложить структуру.** Попробовать в первую очередь уже принятую схему. Затем применить обратимые шаблоны, синтез выражений, поиск выравнивания по трассам и предложения агента. При разногласиях сравнивать кандидатов на входе, который различает их. При равной семантике предпочесть сохранение ручных границ и имён, затем более простое объяснение.
-6. **Проверить полноту.** Для каждой точки входа сопоставить все влияющие на наблюдения вычисления и переходы. Для пропущенной ветви требуется доказательство недостижимости или отсутствия влияния, включая панику и незавершение. Иначе ветвь остаётся видимой задачей проверки.
+### Different structures
 
-В [LLMLift, §3.2](https://arxiv.org/pdf/2406.03003#page=5) модель при прямом переводе изобретала несуществующие функции DSL. Агент CircuitPR получает действительный каталог типизированных операций, локальный контекст и допустимые ссылки на существующие узлы. Его результат — проверяемая правка модели или гипотеза о соответствии. Неизвестный оператор вызывает диагностику с типами. Пустая заглушка недопустима.
-
-### 3.2. Если структуры сильно различаются
-
-В [CSEC, §§III–V](https://cse.iitk.ac.in/users/isaha/Publications/Conferences/CDC13.pdf#page=4) сопоставление опиралось на изоморфизм графов вызовов. В одном исследованном модуле Toyota с 24 функциями проверка пары занимала менее 20 мс. Статически ограниченные циклы разворачивались. Эта скорость относится к конкретной постановке.
-
-В CircuitPR совпадение графов ускоряет поиск. Если оно нарушено, действовать следующим образом.
-
-- Для вынесенной или встроенной функции раскрыть локальную область до общих входов и выходов. Сравнить область целиком. Так проверяется `quote` из §1.
-- Для объединённых циклов, фильтров и батчей искать промежуточные точки, в которых сопоставимы обработанные данные и накопленный результат (§6).
-- Для асинхронных операций сопоставлять причинно связанные события и точки фиксации (§7). Несколько физических шагов могут реализовывать одно логическое действие.
-- Если локального соответствия нет, расширять сравниваемую область до ближайшей общей границы. При подтверждении сохранять результат для этой области. Внутренним узлам без отдельной проверки нельзя наследовать её статус.
-
-**Контрольный случай.** Две реализации всегда возвращают одно и то же число, одна использует общий расчёт тарифа, другая дублирует его. Утверждение о результате может быть доказано в обеих. Утверждение «все выплаты идут через общий компонент» проверяется отдельно по структуре и фактическим вызовам. На схеме явно различать логическую зависимость и обещание о физическом маршруте.
+[CSEC](https://cse.iitk.ac.in/users/isaha/Publications/Conferences/CDC13.pdf#page=4) used call-graph isomorphism and statically bounded loop expansion in its studied setting. Its reported timing applies to that setting. In [CSEC §V](https://cse.iitk.ac.in/users/isaha/Publications/Conferences/CDC13.pdf#page=7), component checks could admit a lower bound above the upper bound. Check whether such an input is reachable from the caller. Show a path from the entry if it is, or use a proved invariant if it is not. An assumption added solely to remove a counterexample does not close the claim. Use graph matches as a fast path. Otherwise compare regions with shared inputs and outputs, align processed data for loops and batches, and align causal events and commit points for asynchronous work.
 
 <a id="sync"></a>
 
-## 4. Как сохранить обе стороны после правки
+## 4. Preserving both sides after edits
 
-### 4.1. Что считать исходным требованием
+Use a confirmed common Git version and current changes. Without a confirmed baseline, show initial mappings and unresolved differences. File timestamps cannot determine authority.
 
-Для существующего проекта использовать согласованную пару из общей версии Git и текущие изменения. Если общего подтверждённого состояния нет, показать первичное сопоставление и нерешённые различия. Нельзя молча назначить одну сторону образцом по времени изменения файла.
-
-| Событие | Поведение CircuitPR |
+| Event | Behavior |
 |---|---|
-| Создана схема | Сгенерировать ABI, оркестратор и реализацию. Человек или агент может заменить реализацию и проверить пару |
-| Импортирован код | Оставить код без изменений. Создать схему-кандидат и уточнять её по контрпримерам |
-| Изменена только схема | Применить её смысл к текущему коду. При расхождении исправлять предложенный патч кода |
-| Изменён только код | Сначала проверить прежнюю схему. При сохранённом поведении обновить привязки. При различии показать его и предложить правку схемы. Ранее утверждённое правило сохраняется до выбора направления |
-| Изменены обе стороны | Сначала сверить новую пару. Совместимые изменения сохранить с обеих сторон. Для независимых правок построить совместный кандидат и проверить его относительно **обоих** намерений. При несовместимости показать локальный конфликт |
-| Поменялись зависимость, профиль или окружение | Пересчитать затронутые утверждения даже при неизменных исходниках. Вывести новый контекст в PR |
+| New schema | Generate ABI, orchestrator and implementation; allow replacement and rechecking |
+| Imported code | Keep code unchanged and propose a schema |
+| Schema changed | Patch current code to implement the new meaning |
+| Code changed | Check the old schema, update links if equivalent, otherwise propose a rule change for a decision |
+| Both changed | Check the new pair, preserve compatible edits and surface local conflicts |
+| Dependency or environment changed | Recheck affected claims even if source is unchanged |
 
-Пример конфликта. В базе порог `≥ 5 000 000`. На схеме его меняют на `> 5 000 000`, а в коде устанавливают `≥ 6 000 000`. На входе `5 000 000` обе правки согласны. На `5 000 001` уже расходятся. Проверка одного прежнего контрпримера пропустила бы конфликт. Инструмент показывает обе версии и различающий вход. Он может предложить варианты разрешения, но не переписывает заявленное правило в ходе поиска доказательства.
+For example, changing a threshold from `>= 5_000_000` to `> 5_000_000` in the schema and `>= 6_000_000` in code agrees at 5,000,000 but differs at 5,000,001. Compare both intentions.
 
-### 4.2. Патч поверх текущей реализации
+### Local patches
 
-**Как пережить перенос и разделение кода.** Сохранять в Git рядом с моделью устойчивые привязки. В записи указаны множество ID правил и портов, множество мест реализации и их роли (расчёт, чтение, отправка, подтверждение). Место задавать через модуль, элемент программы и ориентир внутри него. Номера строк вычислять заново. Для разделения и объединения сохранять связь с предшествующими ID. После переименования перепроверять найденное соответствие. Привязка подсказывает, где искать реализацию, её наличие ничего не доказывает.
+Store stable mappings from rule and port IDs to source regions and roles. Resolve line numbers anew. Preserve lineage through splits and merges, and recheck mappings after renames. A mapping is a search hint.
 
-При изменениях с двух сторон сравнивать с общей базой также структуру и контракты. Например, даже если схема и код дают одинаковую новую комиссию, требование «выплата проходит через общий расчёт» могло исчезнуть при дублировании формулы. При утрате явного требования показать конфликт и не применять объединение автоматически.
+Compute the semantic change, find the smallest write area and its larger verification dependency region, then try expression, block, or function edits. Check the candidate pair, unaffected contracts, manual optimizations and structural requirements. Explain any expansion of the write area. Before applying, confirm source fragments still match. Recompute on concurrent edits and avoid applying half a pair. Check unchanged bytes outside the write area. Performance constraints need separate observations.
 
-[Retentive Lenses](https://arxiv.org/abs/2001.02031) показывает, почему обычных законов двунаправленного преобразования недостаточно для сохранения нетронутых частей после редактирования. В [эксперименте Graph → Contract → Code, §§6–9](https://arxiv.org/html/2612.01657v1) локальные патчи воспроизвели эталонный набор результатов тестов в четырёх случаях из четырёх, полная регенерация — в двух. Это малый эксперимент. Преимущество на Rust предстоит проверить.
+[Retentive Lenses](https://arxiv.org/abs/2001.02031) addresses retention in bidirectional transformations. The small [Graph → Contract → Code experiment](https://arxiv.org/html/2612.01657v1) reported reference test outcomes in four of four local-patch cases and two of four regeneration cases. Rust results remain to be measured. Consider [triple graph grammars](https://arxiv.org/abs/2011.03357) if explicit links and three-way comparison fail on a reproducible class of conflicts.
 
-**Алгоритм правки**
+### Patch procedure
 
-1. Вычислить изменение по устойчивым ID и смыслу операций. Отдельно отметить изменения представления, реализации, интерфейса и обязательных ограничений.
-2. Найти зависимые места и минимальную область записи. Она часто меньше области повторной проверки. Начать с замены конкретного выражения, затем пробовать переписывание блока, извлечение функции, изменение состава узлов. Для макросов проследить исходную точку генерации.
-3. Проверить патч на рабочей копии. Сопоставить новые код и схему, проверить сохранение незатронутых контрактов, ручных оптимизаций и структурных требований. При расширении области записи объяснить, какая зависимость его потребовала.
-4. Показать единую правку и разницу поведения. Перед применением убедиться, что изменяемые фрагменты всё ещё совпадают с исходными. При параллельной правке пересчитать результат. Не затирать чужие изменения и не оставлять половину применённой пары.
+1. Compute semantic changes by stable IDs. Distinguish presentation, implementation, interface and required constraints.
+2. Find dependent regions and the smallest write set. Try replacing an expression, then a block or an extracted function. Trace macro-generated code to its origin.
+3. Check the candidate on a working copy against the new schema and unaffected contracts. Explain any enlarged write set by its dependency.
+4. Present the patch and behavior difference. Check source bytes before applying. Recompute after concurrent edits and never leave half of the pair updated.
 
-Неприкосновенность нетронутых частей проверять по исходным байтам вне заявленных фрагментов. Для изменённой функции, важной по производительности, отдельно проверять её ограничения по аллокациям, вызовам и согласованным измерениям. Равенства возвращаемого значения для этого недостаточно.
+Check bytes outside the write set for retention. For performance-sensitive changes, check allocations, calls and agreed measurements separately from return values. An equal result alone does not establish a performance contract.
 
-### 4.3. Законы повторного редактирования
+### Repeat-edit laws and hints
 
-| Испытание | Наблюдаемый результат |
-|---|---|
-| Прочитать и сохранить без правок | Нет изменений исходников, идентификаторов и ручной раскладки |
-| Схема → патч кода → повторный импорт | В принятой схеме сохранились все запрошенные изменения. Повторная синхронизация пуста |
-| Код → схема → обновление существующего кода | Ручная реализация остаётся на месте, если удовлетворяет требованиям |
-| Разделить или объединить блоки | В PR видна история соответствия и перенос связей. Неоднозначное сопоставление показано как выбор |
-| Независимые правки с обеих сторон | Обе сохранены. Зависимости проверены повторно, включая совместный эффект |
-| Конфликт или остановка посередине | Можно получить исходные версии обеих сторон без потери ручного труда |
+A read/save round trip changes nothing. Schema → patch → import retains requested changes and a second sync is empty. Code → schema → sync retains a satisfying manual implementation. Splits and merges preserve mapping history. Independent edits survive together, and interrupted conflicts preserve both original sides.
 
-Для сложных одновременных правок ориентиром служит [работа о синхронизации моделей через тройные графовые грамматики](https://arxiv.org/abs/2011.03357). В первую очередь проверить, хватает ли явных связей и трёхстороннего сравнения. Вводить более сложный механизм, если он устраняет воспроизводимый класс конфликтов.
-
-### 4.4. Генерация, которая упрощает следующий цикл
-
-При создании кода из схемы генератор уже знает факты, которые трудно восстановить позднее. Например, что ветвь `amount < 15_000` реализует ограничение комиссии и что один оборот нового цикла соответствует двум заявкам. Передавать эти сведения проверяющему как кандидаты на соответствия, границы и инварианты. Каждый кандидат проверяется заново на получившемся Rust. Для существующего проекта такие же гипотезы восстанавливает анализатор §3.
-
-Приём опирается на [Crellvm](https://sf.snu.ac.kr/publications/crellvm.pdf), где оптимизатор выдавал вместе с результатом доказательства для независимого проверяющего. В v5 начать с проверяемых подсказок. Испытать три варианта на одних данных — без подсказок, с корректными и с намеренно устаревшими. Измерить время и долю решённых задач. Устаревшая подсказка может замедлить поиск, но не должна превратить неверную реализацию в доказанную.
-
-Если новая реализация трудно проверяется, разрешить агенту предложить другую декомпозицию кода при сохранении исходной схемы, обязательных ограничений и ручных правок. Если проверка по-прежнему не сходится, показывать точное препятствие. Например, «для объединения двух проходов нужно доказать, что ошибка во втором не меняет порядок уже отправленных сообщений». Запрещено упрощать задание удалением ветви, эффекта или класса входов.
+[Crellvm](https://sf.snu.ac.kr/publications/crellvm.pdf) motivates producing checkable hints with generated code. Supply candidate correspondences, boundaries and invariants; verify each against actual Rust. Compare absent, correct and deliberately stale hints. A stale hint can cost time but must never produce a false proof. Try alternative implementation decompositions without discarding required behavior.
 
 <a id="proof"></a>
 
-## 5. Что именно доказывает CircuitPR
+## 5. What CircuitPR proves
 
-### 5.1. Независимые пути к проверке
+The generator does not define schema meaning. Translate schema operations and the selected compiled implementation independently. A generator that changes `>=` to `>` must be detectable even if generated and checked source are identical. State the trust boundary, including translation, solver, external contracts and correspondence to real I/O. Native replay strengthens confidence in translation but does not establish it for every input. [Vélus](https://xavierleroy.org/publi/velus-pldi17.pdf) motivates a long-term verified translation core.
 
-~~~text
-Схема → семантика правил и переходов ─┐
-                                     ├─► проверка → результат и свидетель
-Код   → семантика выбранной сборки ──┘                     │
-                                                           ▼
-Схема → интерпретатор ────────────────┐            воспроизведение
-                                      ├──────────► на обеих сторонах
-Код   → собранная реализация ─────────┘
-~~~
+A claim specifies entry, build `B`, input and initial-state domain `D`, environment `E`, observations `O`, and relation. Exact correspondence requires equal sets of observable behaviors. Refinement requires implementation behaviors to be included in the schema's allowed behaviors. Structural constraints and changes between versions are separate claims. Include errors, state, effects, panic, cancellation, blocking and divergence where relevant. Progress needs explicit fairness and availability assumptions. A panic-to-error migration must specify the allowed outcome and effect prefix. Rust undefined behavior requires separate safety justification.
 
-Генератор не задаёт смысл модели. Ошибка в генераторе `≥ → >` должна обнаруживаться, даже если сгенерированный и проверяемый Rust совпали побайтно. Схема переводится в логические выражения по семантике её операций. Реализация поступает из отдельного разбора выбранной сборки. Общими могут быть типы формул и решатель. Не использовать один преобразователь для вычисления обеих сторон спорной операции.
+### Composition
 
-Область доверия включает семантику операторов, связь модели с исходниками и фактическим вводом-выводом, извлечение программы, перевод в формулы, решатель либо проверяющий его доказательство и внешний контракт. В отчёте указывать, где кончается проверка, например на MIR конкретной сборки. Отсутствие расхождений на скомпилированном бинарном файле укрепляет уверенность в переводе, но само по себе не доказывает его корректность. Долгосрочная цель для стабильного ядра языка — проверенное сохранение семантики трансляции по образцу [Vélus](https://xavierleroy.org/publi/velus-pldi17.pdf).
+Check nonempty domains and compatible assumptions. Prove callers establish callee preconditions. Preserve correlations between a result and all its consumers, and check argument wiring, error propagation, effects, ownership and ordering. For example, changing `net(amount, fee)` to `net(fee, fee)` breaks the payout despite correct components. Mutual recursion requires a common invariant with a base and valid induction rule. Account for all reachable outputs and effects. If a neighbor remains open, try proving an observation independent of it, comparing a larger region, or proving a sufficient contract.
 
-### 5.2. Утверждение о поведении
+[PROOF](https://arxiv.org/html/2609.06383v1) measures restoration using previously passing tests and notes coverage limitations. A queue or RPC link needs an explicit basis for its result. Record test evidence as test evidence.
 
-Каждая проверка указывает точку входа, сборку `B`, область входов и начальных состояний `D`, допустимое окружение `E`, наблюдения `O` и требуемое отношение. `Beh(P, x, e, O)` — множество наблюдаемых поведений программы или схемы `P` для ситуации `x` при поведении среды `e`. Для интерактивных систем среда отвечает на сделанные запросы по общим правилам и истории. Она не обязана выдавать одинаковый ответ на разные запросы.
+### Caller reachability and correlations
 
-- **Точное соответствие** — для всех допустимых `x` и `e` множества поведений реализации и схемы равны. Для детерминированных вычислений достаточно равенства единственного исхода. При импорте это основной запрос.
-- **Уточнение реализации** — каждое наблюдаемое поведение кода допускается схемой, `Beh(C) ⊆ Beh(S)`. Это полезно, когда спецификация разрешает несколько вариантов исполнения. Обратное включение отдельно видно как недоказанное или опровергнутое.
-- **Структурное требование** — обязательные границы, зависимости, отсутствие обходов, конкретные свойства владения или маршрута. Проверяется независимо от совпадения результатов.
-- **Изменение между версиями** — отдельный запрос о том, при каких условиях меняется поведение и какие наблюдения затронуты. Для чистой функции искать `Obs(S₀,x) ≠ Obs(S₁,x)` на общей области и отдельно показывать добавленные и исключённые входы. Для протоколов сравнивать разрешённые истории в обе стороны. Такое различие может быть целью PR.
+A local component may accept values its caller never supplies. Prove its precondition at the call site or show a reachable path to a violating input. A component result consumed twice must denote the same value in both uses. Cyclic contracts require a base case and a valid induction rule, not circular promises. Compare a larger region if a sufficient local contract cannot be proved.
 
-В наблюдения включать возвращаемые значения, ошибки, видимые изменения состояния, совершённые эффекты и исход исполнения. Учитывать панику, отмену, блокировку и расходимость, если они возможны. Для длительно работающих систем отдельно проверять допустимость конечных префиксов и прогресс с указанными предположениями о планировщике и доступности среды. Нельзя выводить прогресс из отсутствия ошибок на префиксах.
+### Counterexamples and scope
 
-Если новая версия должна заменить панику типизированной ошибкой, задаётся явное правило миграции со списком допустимых исходов и допустимым префиксом эффектов. Например, `panic до отправки → Err(Overflow) без отправки`. Произвольное поведение на всех ранее аварийных входах не разрешается. Неопределённое поведение Rust требует отдельного обоснования безопасности. Считать его удобным исходом для равенства запрещено.
+For deterministic computations, search for an admissible input and related initial states where outcomes, values or observable state differ. Check translation completeness, definedness, reachability and termination separately. For nondeterministic inclusion, a history must have no matching allowed history under the same environment.
 
-### 5.3. Проверка связей и сборка общего результата
+`UNSAT` closes only the stated obligation when the translation or abstraction justifies it. `SAT` requires a concrete input or history and reachability checking. Refine spurious abstract witnesses. `UNKNOWN`, tool failure and timeout retain the unresolved claim and cause. Minimize witnesses while preserving the cause. Replay external effects in isolation.
 
-В [PROOF, §4.2 и Limitations](https://arxiv.org/html/2609.06383v1) сохранение ранее проходивших тестов служит мерой качества восстановления. Авторы отмечают зависимость от покрытия. Их эксперимент со статическими графами вызовов ограничен отдельными репозиториями. В v5 для каждой связи, включая переход через очередь или RPC, нужно указать основание вывода. Если выполнены только тесты, фиксировать именно этот факт.
-
-1. Проверить непустоту заявленной области и совместимость предпосылок. Для внутренних узлов доказать, что вызывающая сторона действительно обеспечивает требуемые условия. Недостижимый узел помечается отдельно.
-2. Проверить соответствие узлов или сопоставленных областей. Выходы подставляются с сохранением зависимостей, состояния и связи аргументов. Нельзя независимо выбирать разные значения одного и того же результата для двух потребителей.
-3. Проверить оркестратор целиком — соответствие портов и результатов, передачу ошибок, эффектов, владения и порядка. Мутация `net(amount, fee) → net(fee, fee)` оставляет реализации обоих чипов верными и ломает выплату.
-4. Для взаимной рекурсии и циклических зависимостей контрактов доказать общий инвариант с базой и допустимым правилом индукции. Запрещено принимать два обещания только потому, что они ссылаются друг на друга.
-5. Проверить, что все достижимые эффекты и выходы учтены. Если соседний участок не доказан, попробовать доказать независимость конкретного наблюдения от него, сравнить более крупную область или обосновать достаточный контракт. Явно показать оставшиеся зависимости.
-
-В [CSEC, §V](https://cse.iitk.ac.in/users/isaha/Publications/Conferences/CDC13.pdf#page=7) проверка компонента допускала, среди прочего, нижнюю границу больше верхней. Для CircuitPR такой вход требует проверки достижимости у вызывающей стороны. Если он достижим, показать путь от точки входа. Если нет, использовать доказанный инвариант. Предположение, добавленное только для устранения контрпримера, не закрывает проверку.
-
-### 5.4. От формулы до воспроизводимого различия
-
-Для чистой детерминированной области формула поиска нарушения имеет вид
-
-~~~text
-допустимый вход ∧ связанные начальные состояния ∧ семантика обеих сторон
-                ∧ (разный исход ∨ разное значение ∨ разное наблюдаемое состояние)
-~~~
-
-Определённость операций, достижимость, полнота перевода и завершение проверяются отдельно. Для недетерминированных систем сравнение двух произвольно выбранных запусков несостоятельно. Для опровержения включения нужна допустимая история одной стороны, которой **не соответствует ни одна** допустимая история другой при тех же условиях.
-
-| Результат локальной задачи | Как действовать |
-|---|---|
-| `UNSAT` | Установить, что перевод точный либо что абстракция сохраняет все возможные нарушения. Закрыть только данное обязательство |
-| `SAT` | Выделить вход, начальное состояние, ответы среды, порядок событий. Проверить достижимость и воспроизвести. Для абстрактного состояния искать конкретизирующий префикс |
-| Ложный свидетель из абстракции | Уточнить область, инвариант или связь данных и повторить. Не выдавать пользователю вымышленный дефект |
-| `UNKNOWN`, ошибка инструмента или истечение времени | Сохранить точную причину, решённые части и оставшееся утверждение. Попробовать другой метод в пределах бюджета |
-
-Минимизировать вход с повторной проверкой того же расхождения. Сохранять исходный свидетель, если сокращение изменило причину. Термин «минимальный» использовать лишь при установленной минимальности. Для внешних эффектов воспроизводить в изолированном окружении с записанными ответами, без фактических выплат.
-
-### 5.5. Привязка к Rust
-
-- **Арифметика.** Побитовые операции моделировать с фактической шириной. Для обычного `+` учитывать [профиль Cargo](https://doc.rust-lang.org/cargo/reference/profiles.html#overflow-checks). Контроль — `u32::MAX + 1` на динамическом входе в сборках с разными проверками переполнения. Проверять и невыбранные ветви на отсутствие ошибочного принудительного исполнения.
-- **Память.** Использовать сведения о владении для упрощения чистых вычислений. [Aeneas](https://arxiv.org/abs/2206.07185) показывает такой подход. У `&Bus` возможны изменения через [внутреннюю изменяемость](https://doc.rust-lang.org/reference/interior-mutability.html). Для `Cell`, `Mutex` и атомиков моделировать фактические действия и доступные псевдонимы.
-- **Низкоуровневые участки.** Выделить контракт памяти, представления данных, ABI, владения, изменений и ошибок. Сопоставить с реализацией обеих сторон вызова. Для `unsafe` исследовать комбинацию проверяющих по образцу [Gillian-Rust и Creusot](https://arxiv.org/abs/2403.15122). Если доказана безопасность буфера, поведение вызова всё ещё требует своей проверки.
-- **Сборка.** Тестировать переключение `cfg`, переопределение имени, макрос с дополнительным эффектом, смену реализации trait, скрытый вызов в `Drop` и отмену `Future`. Если конфигурации различаются, либо проверить каждую, либо доказать, что различия не влияют на конкретное утверждение.
+Rust checks must respect integer widths and [Cargo overflow settings](https://doc.rust-lang.org/cargo/reference/profiles.html#overflow-checks). Test `u32::MAX + 1` on dynamic inputs in builds with different overflow settings, and check that unselected branches are not evaluated. Ownership can simplify pure computations, as in [Aeneas](https://arxiv.org/abs/2206.07185), while [interior mutability](https://doc.rust-lang.org/reference/interior-mutability.html) permits changes through shared references. Model actual actions and aliases for `Cell`, `Mutex` and atomics. Low-level code needs memory, ABI, ownership and error contracts. Investigate [Gillian-Rust and Creusot](https://arxiv.org/abs/2403.15122) for unsafe fragments. Test changes in cfg, macros, trait selection, Drop and Future cancellation.
 
 <a id="loops"></a>
 
-## 6. Циклы, большие пространства входов и незакрытые области
+## 6. Loops and large domains
 
-### 6.1. Сопоставлять выполненную работу
+[KestRel](https://arxiv.org/pdf/2404.08106#page=19) encountered skipped iterations, chunking and invariant synthesis difficulties. Align processed data and remaining obligations rather than iteration numbers. A pairwise loop must account for odd tails. Filtering needs consumed counts and accepted IDs; sorting needs multiplicity and equal-priority order; recursion needs pending continuations.
 
-В [KestRel, §§5.3–5.4](https://arxiv.org/pdf/2404.08106#page=19) среди трудных примеров оказались пропуск отдельных итераций и разбиение цикла на блоки. Для них требовался синтез новых условий. Отдельную трудность составил подбор инварианта даже при найденном выравнивании.
-
-**Гипотеза v5.** Строить соответствие по уже обработанным данным и обязательствам, которые ещё предстоит выполнить. Это позволяет одной стороне продвинуться на несколько шагов, пока другая выполняет один шаг. Совпадение номеров итераций остаётся простым частным случаем.
-
-| Преобразование | Что связывает состояния | Как сломать неверное доказательство |
+| Transformation | State to relate | Mutation to detect |
 |---|---|---|
-| `while` → `fold` | Прочитанный префикс, результат и оставшаяся последовательность | Увеличивать индекс на 2 при том же теле |
-| Поэлементно → парами или блоками | Состав блока, накопитель после него и необработанный хвост | Пропустить последний элемент нечётной длины |
-| Фильтр → пропуск итераций | Число потреблённых элементов и последовательность принятых ID | Убрать итерацию с побочным эффектом или паникой |
-| Два прохода → один | Промежуточная последовательность как логическое значение, зависимости и момент эффектов | Сдвинуть запись за возможный ранний выход |
-| Сортировка или дедупликация | Соответствие экземпляров, кратности, порядок равных приоритетов и граница окна | Поменять местами две заявки одного приоритета |
-| Рекурсия → явный стек | Ещё не выполненные продолжения и частичные результаты | Потерять одно продолжение при ошибке |
+| While to fold | Consumed prefix, accumulator, remaining sequence | Increment index by two |
+| Elementwise to pairs | Block contents, accumulator and unprocessed tail | Skip the odd final element |
+| Filtering | Consumed count and accepted IDs | Skip an iteration with an effect or panic |
+| Two passes to one | Logical intermediate sequence and effect timing | Move a write past an early return |
+| Sort or deduplicate | Instance multiplicity, equal-priority order and window | Swap two equal-priority requests |
+| Recursion to explicit stack | Pending continuations and partial results | Lose a continuation on error |
 
-Выбрать точки сопоставления из потока данных и нескольких трасс. Предложить отношение `R` между состояниями. Доказать начальную связь, покрытие всех допустимых переходов, сохранение `R`, согласованность выходов и эффектов, отсутствие бесконечного внутреннего ожидания при требуемом прогрессе. Для точного соответствия проверить оба направления. Для шагов, на которых движется только одна сторона, нужна убывающая мера или другое обоснование прогресса. Условия раннего выхода и остаток блока входят в доказательство.
+Propose a relation `R` from data flow and traces. Prove initialization, transition coverage, preservation, matching outputs and effects, and progress. Exact correspondence requires both directions. One-sided steps need a decreasing measure or another progress argument. Test boundaries and early exits.
 
-**Пример.** Пусть `⊕` — насыщающее сложение `u32`. Для пары элементов проверить `(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)`. Затем показать, что оба цикла берут соответствующие элементы ровно по одному разу, совпадают на пустом входе и хвосте и завершаются. При замене внутреннего `⊕` на циклическое сложение уже `a = 0, b = u32::MAX, c = 1` дают разные результаты. Переносить закон на знаковое насыщение нельзя. Например, для `i8` тройка `127, 1, −1` даёт 126 и 127.
+Unsigned saturating addition is associative; replacing an inner operation with wrapping addition can break equivalence. Signed saturation is not generally associative. A counterexample to induction may be unreachable. Two counters starting at zero, one adding two and the other adding two on even values and one on odd values, need the invariant that their common value is even. [Kani loop contracts](https://model-checking.github.io/kani/reference/experimental/loop-contracts.html) are a candidate for checking supported invariants and measures.
 
-**Контрпример к инварианту может быть недостижим.** Два `u32`-счётчика стартуют с нуля. Один всегда прибавляет 2 по модулю, второй прибавляет 2 на чётном состоянии и 1 на нечётном. Простое равенство счётчиков ломается на паре `(1,1)`. Усиление `a = b ∧ a mod 2 = 0` доказывает шаг. Запрещено показывать `(1,1)` как расхождение реальных запусков.
+If the whole domain cannot be proved, partition it into proved regions, refuted regions and an open remainder. Check coverage, disjointness and nonemptiness. For unknown external results, preserve correlations and test independence of the observation. A single witness refutes equality but does not characterize an interval.
 
-При неудаче пробовать другую группировку шагов, уточнять инвариант по ложному свидетелю и использовать контракты библиотечных операций. Эти преобразования происходят в модели доказательства без правок исходников. [Kani](https://model-checking.github.io/kani/reference/experimental/loop-contracts.html) позволяет независимо проверять ряд инвариантов и мер убывания. Перед использованием проверить поддержку данного цикла и модифицируемой памяти в установленной версии. Экспорт атрибута `loop_invariant` сам по себе ничего не доказывает.
-
-### 6.2. Сужать неизвестность, сохраняя исходный вопрос
-
-Если доказать всю область `D` одним запросом не удалось, хранить разбиение по смысловым условиям. У каждой части свой результат. Например, отделить последний неполный блок, запросы после таймаута или значения, при которых возможна потеря точности. Для действительного разбиения проверять покрытие `D`, отсутствие пересечений и непустоту перечисленных частей. Для общих зависимостей не дублировать доказательства.
-
-~~~text
-D = доказанные области ∪ области с доказанным различием ∪ остаток
-~~~
-
-Для детерминированной пары одно воспроизведённое расхождение опровергает общее равенство, но характеризует лишь одну точку. Для недетерминированной пары действует требование §5.4 о несовместимости истории. Чтобы заявить различие на интервале, требуется доказать его для всего интервала и проверить обе границы.
-
-Если на оставшейся ветви неизвестен результат внешнего вызова, рассмотреть все разрешённые значения с сохранением зависимостей и попытаться доказать независимость интересующего выхода. Если зависимости существенны, установить, какое свойство вызова требуется, и передать отдельную задачу его реализации или вызывающему коду.
-
-**Пример для выплат.** Сумма к выплате определена до выбора провайдера. Даже при неизвестном результате отправки можно доказать формулу суммы, если отправка не может повлиять на её вычисление. Для утверждения «вторая попытка не спишет деньги вновь» требуется контракт провайдера и доказательство сохранения ключа между попытками. В отчёте остаются обе задачи.
-
-### 6.3. Поиск различий дополняет доказательство
-
-Конколический поиск инвертирует условие с сохранением предыдущих ограничений. Использовать покрытие обеих версий, пары переходов, значения около границ, историю состояния и различия промежуточных вычислений. Даже после посещения всех ветвей продолжать искать значения, на которых отличаются результаты. Внутри известного пути напрямую решать запрос «те же условия пути и разные наблюдения».
-
-Для `sum(x & 15)` в двух циклических накопителях `u8` и `u16`, приведённых на выходе к `u16`, 18 единиц дают 18 в обоих вариантах. Восемнадцать значений 15 дают 14 и 270. Длина и направления ветвлений совпадают. Сжатие повторов `0/1/2/много` полезно для очереди тестов. Оно не устанавливает эквивалентность внутри группы.
-
-В [PASDA](https://arxiv.org/abs/2311.08071) для нерешённых частей применяется эвристическая классификация. Она допускала ошибки на контрольных парах. В v5 эвристики используются для выбора следующего эксперимента. Статистика ветвей, число различных сигнатур, длина, проверенная исчерпывающе, и количество прогонов выводятся раздельно. У множества найденных сигнатур нет известного знаменателя, пока его полнота не доказана.
+Concolic search inverts conditions while retaining preceding constraints. Search within already visited paths for differing observations too. For sums of `x & 15`, wrapping `u8` and `u16` accumulators can follow identical branches yet return 14 and 270 on eighteen values of 15. Path signatures help schedule tests and do not prove equivalence. [PASDA](https://arxiv.org/abs/2311.08071) illustrates limitations of heuristic classification. Report coverage, signatures, exhaustive lengths and runs separately.
 
 <a id="effects"></a>
 
-## 7. Состояние, внешние эффекты и конкуренция
+## 7. State, external effects and concurrency
 
-### 7.1. Где наблюдать действие
+[ReFlex](https://arxiv.org/html/2612.17672) found discrepancies beyond the intended-message boundary in OpenRaft. Trace a payout from decision through outbox, worker, serialization, actual request, response and local commit. Record operation and attempt IDs, data, causal predecessors and irreversible points. Treat time, randomness, storage and service replies as explicit environment inputs. Include partial sends, cancellation, crashes and indirect paths.
 
-В препринте [ReFlex, §§4.5 и 5.3](https://arxiv.org/html/2612.17672) первоначальная проверка OpenRaft строила сообщения из намерения движка отправить данные. Реальное сообщение собиралось позже. После переноса границы проверки авторы обнаружили смешение записей старого срока и позиции фиксации нового. В другом случае предположение об обязательном сохранении перед отправкой нарушалось реальным вызывающим кодом.
+A logical action journal must correspond to actual state changes and messages through independently extracted I/O observations. Its entries must form an allowed state-machine history, preserving causality, in-flight work, failures and multiplicity. This establishes code-to-schema refinement. Reverse inclusion and progress require separate proofs. Reordering effects requires proof that both orders remain enabled and preserve observations and continuations. A clock read and tariff read can differ across midnight.
 
-**Правило CircuitPR.** По каждой внешней операции показать цепочку от решения до наблюдаемого события. Для выплаты это `решение → запись outbox → чтение воркером → сериализация → фактический запрос → ответ или потеря ответа → локальная фиксация`. Доказательство соответствия намерения заканчивается там, где начинается непроверенная трансформация данных.
+### Double-charge experiment
 
-У действия есть ID операции и попытки, ресурс, фактические данные, причинные предшественники, результат и точка необратимости, если она известна. Время, случайность, состояние базы и ответы сервисов — явные входы окружения. Учитывать ошибки, отмену, частичную отправку и восстановление после сбоя. При импорте искать обходы заявленных портов, включая косвенные вызовы и фоновые задачи. Привязка к порту не должна подменять исходный вызов удобной заглушкой.
+Two workers each read a completion flag (`R`), conditionally call the provider (`G`), and conditionally write the flag (`W`). Decisions use each worker's own read. The provider atomically executes the first request for each key.
 
-Для генерации использовать типизированные интерфейсы и права доступа, передаваемые только нужным узлам. Наличие токена даёт проектное ограничение. Отсутствие иных путей доступа проверяется отдельно на фактической сборке.
-
-### 7.2. Когда один шаг схемы разбит на несколько действий
-
-Связать реализацию с автоматом через логический журнал действий, который используется в доказательстве. Для каждого фрагмента доказать две вещи.
-
-1. Журнал отражает реальные изменения состояния и сообщения. Данные для проверки соответствия извлекаются из реального пути ввода-вывода независимо от записей самого логического журнала.
-2. Записи можно собрать в допустимую историю автомата, сохранив наблюдаемые зависимости, незавершённые операции, сбои и порядок фиксации. Каждое наблюдаемое действие учтено с правильной кратностью.
-
-Эти два обязательства обосновывают направление «код → допустимая история схемы». Если схема разрешает два исхода, а код реализует только один, это направление может выполняться. Для точного соответствия требуется обратное включение, для прогресса — отдельное доказательство по §5.2.
-
-Подход опирается на ReFlex. Автоматическое восстановление таких связей остаётся исследовательской задачей. Начать с сопоставления по ключам операций и источникам данных. Затем проверять правила группировки, выведенные из удачных и неудачных трасс, как общие утверждения.
-
-По умолчанию порядок эффектов сохраняется. Для сокращения числа перестановок доказать, что в допустимом состоянии каждое действие сохраняет возможность другого, оба порядка приводят к связанным состояниям и дают те же наблюдения, включая ответы, ошибки и доступные продолжения. Перестановка `ClockRead` и `DbRead(tariff)` на смене суток требует отдельного обоснования. Имя `Read` такого основания не даёт.
-
-### 7.3. Испытание на двойное списание
-
-Проверить одну и ту же операцию на трёх уровнях — автомат, конкурентная реализация, фактическая граница провайдера в управляемой среде. Для автомата задать начальное состояние, переходы и правила отказов, например так.
-
-~~~text
-Новая → Ожидает отправки → Ответ неизвестен
-                             ├─ подтверждение          → Исполнена
-                             ├─ окончательный отказ    → Отклонена
-                             ├─ повтор безопасен       → Ожидает отправки с прежним ключом
-                             └─ исход нельзя выяснить  → Требуется сверка
-~~~
-
-Потеря ответа после списания оставляет локальную систему без сведений об исходе. После перезапуска сопоставить запись с тем же ID выплаты, суммой, валютой и получателем. Проверить срок жизни и область уникальности ключа, реакцию на несовпадающие данные, сохранность ключа после сбоя и согласование с провайдером при истечении срока. Защита от повторного списания и гарантия завершения требуют разных доказательств.
-
-**Переход между версиями.** До обновления воркер успел отправить запрос с ключом попытки и упал. Простое присвоение нового ключа выплаты создаёт риск повторного списания. В сценарии §1 сохранить прежние ключи, сверить исходы с провайдером и продолжать только при установленной безопасности повтора. При неопределённости перейти в явное состояние «Требуется сверка». Проверить падение в ходе миграции, повтор самой миграции и одновременную работу старого и нового воркеров. Если старый воркер может послать старый запрос после сверки, протокол обязан исключить эту гонку или явно требовать остановки старых отправителей.
-
-**Минимальный различающий пример.** Два воркера выполняют по три атомарных шага — `R` читает флаг завершения, `G` условно обращается к провайдеру, `W` условно записывает флаг. Решение `G/W` основано на результате собственного `R`. В порядке `R₁ R₂ G₁ G₂ W₁ W₂` оба отправляют запрос. Провайдер атомарно исполняет первый запрос на каждый ещё не виденный ключ.
-
-| Наблюдение для 20 порядков, сохраняющих порядок шагов каждого воркера | Ключ на попытку | Общий ключ выплаты |
+| Observation across 20 order-preserving schedules | Per-attempt key | Shared payout key |
 |---|---:|---:|
-| Два физических запроса | 18 | 18 |
-| Два списания | 18 | 0 |
-| Одно списание | 2 | 20 |
+| Two physical requests | 18 | 18 |
+| Two charges | 18 | 0 |
+| One charge | 2 | 20 |
 
-Замена ключа устраняет двойное списание **в этой модели**. Если схема обещает ровно один HTTP-запрос, она по-прежнему расходится с реализацией. Менять наблюдение в процессе доказательства нельзя. Число расписаний не является оценкой вероятности.
-
-**Расширения одного и того же испытания**
-
-- Вставить падение после списания до локальной записи, дважды доставить событие, отменить задачу в `await` и отделить подтверждение провайдера от подтверждения очереди. Проверять восстановление, сохранность ключа и поведение аудита.
-- Испортить ключ после точки, где приложение записало намерение. Проверка должна дойти до фактически переданных данных. Отдельно смоделировать провайдера, забывшего ключ.
-- Для задач с общей памятью проверить модель памяти, порядок атомиков и синхронизацию. Для распределённых действий проверить модель доставки, хранения и сбоев. Простое чередование шагов не покрывает слабую модель памяти. Кандидат для проверки соответствующих Rust-фрагментов — [RustMC](https://arxiv.org/abs/2502.06293).
-- Перейти от ограниченного поиска к доказательству для произвольного числа попыток через инвариант по ID операции и сохранённому состоянию провайдера. Для разных ID доказать независимость либо явно учесть общий лимит. Если прогресс зависит от доступности сервиса, показать необходимое условие справедливости.
-
-Записи реального исполнения проверять на наличие согласованной истории модели. Если часть событий отсутствует, указать, какие шаги достроены. Как показывает [Validating Traces of Distributed Programs Against TLA+ Specifications](https://arxiv.org/abs/2404.16075), проверка конечного наблюдения имеет собственную ценность. Неудача может указывать на ошибку кода, схемы или сбора событий. Успешное воспроизведение не доказывает все возможные исполнения.
+A shared key prevents double charging in this model. It does not ensure one HTTP request. Counts are not probabilities. For the schedule `R1 R2 G1 G2 W1 W2`, both workers send before either records completion. The model assumes atomic provider deduplication, persistent keys and no failures. Check lost responses, restart, duplicate delivery, cancellation, actual serialized keys, provider retention and mismatched payloads. For migration preserve old keys, reconcile uncertain outcomes and prevent old workers from sending after reconciliation. For arbitrary attempts prove an invariant over operation ID and provider state. Establish independence across IDs or model shared quotas. Shared-memory verification must account for memory ordering; [RustMC](https://arxiv.org/abs/2502.06293) is a candidate. [Trace validation against TLA+](https://arxiv.org/abs/2404.16075) can check recorded histories while identifying inferred steps.
 
 <a id="review"></a>
 
-## 8. Редактор и ревью pull request
+## 8. Editor and pull request review
 
-### 8.1. Один рабочий экран для автора и ревьюера
+Show components and links that explain the change, preserve layout, and expose additions, removals, splits, merges, moved rules and changed assumptions. Collapsed groups retain counts and types of hidden changes and open questions.
 
-На верхнем уровне показывать компоненты и связи, которые объясняют изменение. Для больших систем сохранять привычное расположение неизменённых блоков. Подсвечивать добавление и удаление, разделение и объединение, перенос правила между компонентами и изменения допущений. Сворачивание группы сохраняет количество и тип скрытых изменений и открытых вопросов.
+A schema diff can describe code behavior changes when both pairs have exact correspondence on common domains and observations. Under refinement, implementations may select different allowed providers while the schema remains unchanged. Compare implementations directly in that case.
 
-**Когда diff схемы описывает diff кода.** Переносить вывод об изменении поведения схем на реализации можно при точном соответствии обеих пар на общей области и сопоставимых наблюдениях. Если обе версии схемы допускают провайдеров A и B, код мог сменить A на B при неизменной схеме. Обе реализации удовлетворяют уточнению. В таком случае дополнительно сравнивать `C₀` и `C₁` напрямую и показывать выбранные варианты или незакрытую часть сравнения. Нельзя выводить «поведение не изменилось» из пустого diff схемы.
+In development, allow manual editing and agent proposals. Preview the schema, affected code, behavior examples and outstanding obligations before writing. Both paths use the same verification. In PR review, show what changed, where it is implemented, what was checked, and downstream impact. Selecting an element opens matched source fragments, including distributed calls and macros. Use `j/k` navigation and `Space` expansion. A replay shows both execution tracks, states, branch reasons and the first observable difference. Keep unmatched elements accessible.
 
-**В режиме разработки** человек создаёт узел, соединяет порты, редактирует условие, меняет переход или задаёт намерение агенту. До записи на диск он видит предлагаемую схему, затронутый код, пример изменения поведения и ещё не проверенные обязательства. Предложение агента проходит тот же путь, что и редактирование мышью. Текстовый и голосовой ввод используют один механизм предварительного просмотра.
-
-**В режиме PR** первым показывать смысл изменения, затем проверенность соответствия и влияние на другие узлы. Развести четыре вопроса.
-
-| Вопрос | Что раскрывается по выбору элемента |
-|---|---|
-| Что изменилось для пользователя системы? | Старое и новое правило, вход или история, разные значения, новое состояние и эффекты |
-| Где это реализовано? | Сопоставленные фрагменты до и после, включая разнесённые вызовы и развёрнутые макросы |
-| Чему можно доверять? | Область, режим, версии, доказанные части, границы поиска, предпосылки, пробелы наблюдения |
-| Где ещё отразится изменение? | Путь зависимости, конкретный сквозной свидетель либо явная отметка «влияние возможно» |
-
-Сохранить переходы `j/k` между изменениями и раскрытие по `Space`. Проигрыватель показывает две дорожки исполнения, состояние до и после шага, причину выбора ветви и первое наблюдаемое различие. Для параллельного случая видны порядок, обязательные причинные связи и точки возможной перестановки.
-
-Элемент без соответствия на другой стороне всегда доступен в отдельном списке. Для PR без изменений поведения показывать, какие части реализации поменялись, что удалось сохранить и какая проверка это установила. Подпись «проверено» на старой версии не переходит на новую до подтверждения применимости.
-
-### 8.2. Отчёт строится из утверждений
-
-У одного узла могут одновременно быть доказанная формула, ограниченная проверка конкурентности и открытый вопрос по внешнему контракту. Один цвет на весь узел эту информацию уничтожает.
-
-| Результат | Когда допустим |
-|---|---|
-| `PROVED` | Заявленное утверждение доказано на всей указанной области с указанием метода и допущений |
-| `REFUTED` | Получено обоснованное опровержение. Для конкретного различия приложить воспроизведение либо проверяемое свидетельство и границы его действия |
-| `OPEN` | Осталась нерешённая часть. Указать причину, что уже проверено и какой следующий запрос нужен |
-
-С каждым результатом хранить предмет, режим, область, сборку, наблюдения, предпосылки и их происхождение, связь с исходниками, метод и свидетельство. `ERROR` означает сбой выполнения инструмента, `STALE` — потерю применимости результата. Оба исключают показ прежнего результата как действующего.
-
-Так могут выглядеть результаты для одной выплаты.
-
-~~~text
-Выплата / повтор
-  Сумма в запросе равна расчёту         PROVED    все u32, сборка B, правила R
-  Не более одного запроса               REFUTED   R₁ R₂ G₁ G₂ W₁ W₂
-  Не более одного списания              OPEN      нет гарантии срока хранения ключа
-    Только модель §7.3                  PROVED    20/20, атомарные R/G/W, общий ключ, без сбоев
-    В испытаниях с перезапуском                     журналы и число запусков
-~~~
-
-Ограниченная теорема хранится как отдельное утверждение со своими пределами. Проверка тестами, ручная проверка, источник из кэша, метод индукции и длительность поиска — разные поля. Они не повышают силу результата. Для сборки общего вывода нужны все его обязательные зависимости или независимое доказательство целого.
+Report claims individually. `PROVED` means the stated claim holds across its domain under recorded assumptions. `REFUTED` requires a justified witness. `OPEN` records the remainder and next obligation. `ERROR` indicates tool failure and `STALE` loss of applicability. Store scope, build, observations, assumptions, source links, method and evidence. A node can have a proved formula and an open provider contract simultaneously. For example, the request amount can be proved for all `u32` inputs while the one-request claim is refuted by the schedule above. A no-double-charge claim remains open without a provider retention guarantee. The bounded 20-schedule result is a separate claim with its own assumptions.
 
 <a id="build"></a>
 
-## 9. Реализация и эксплуатация
+## 9. Implementation and operation
 
-### 9.1. Архитектурные границы
+Use a Rust 2024 Cargo workspace for the core and CLI. Begin with modules, separating processes when compiler versions, external tools or execution isolation require it. The UI design uses TypeScript, React and Vite with orthogonal graph routing and saved layout. Long operations also work without a browser.
 
-Ядро и CLI — Rust stable, Edition 2024, Cargo workspace. Начинать с модулей, выделять отдельный процесс там, где нужны специальная версия компилятора, внешняя программа или изоляция выполнения. Интерфейс — TypeScript, React, Vite, граф с ортогональной трассировкой и сохранением размещения. Длительные операции доступны и без браузера.
-
-| Часть | Вход → результат |
+| Component | Input and output |
 |---|---|
-| Модель и интерпретатор | Типизированная схема и окружение → вычисление, состояние, события |
-| Извлечение Rust | Контекст сборки и реальные файлы → модель исполнения и привязки к коду |
-| Сопоставление и правки | Предыдущая пара и изменения → кандидаты, локальный патч, конфликт |
-| Генератор | Схема → Rust ABI, типы данных, интерфейсы эффектов, оркестратор, тела и адаптеры |
-| Проверка | Сопоставленные области → граф обязательств, формулы, доказательства, границы и свидетели |
-| CLI, сервер и UI | Один отчёт → локальный просмотр, редактирование, артефакт CI и интерактивный PR |
+| Model and interpreter | Typed schema and environment → values, state and events |
+| Rust extraction | Build context and source → execution model and source links |
+| Matching and edits | Previous pair and changes → candidates, patch or conflict |
+| Generator | Schema → Rust ABI, types, effect interfaces, orchestrator and adapters |
+| Verification | Matched regions → obligations, formulas, proofs, bounds and witnesses |
+| CLI, server and UI | Shared report → local review, editing and CI artifacts |
 
-**Выбор движка.** Первая реализация запросов к битовым векторам использует SMT-LIB и существующий решатель, например Z3. Проверять также перевод самих операций на малых исчерпываемых доменах и независимыми примерами на границах. Для состояния, циклов и протоколов подключать специализированные методы по конкретному недостающему обязательству. Свой решатель оправдан, если профилирование и сравнение покажут препятствие, которое нельзя устранить выбором представления или существующего движка.
+Start bit-vector queries with SMT-LIB and Z3. Test translations on small exhaustive domains and independent boundary cases. Add specialized methods for concrete missing state, loop and protocol obligations. Consider a custom solver only after profiling and comparison establish a need.
 
-`cargo test --workspace` и `cargo clippy --workspace -- -D warnings` должны работать на чистой машине с Rust без ручной установки системного решателя. Полная проверка осуществляется отдельной явно запускаемой задачей с фиксированными версиями необходимых инструментов и воспроизводимой установкой. На машине без нужного движка показывать, какие утверждения остались открыты. В CI обязательная интеграционная задача не может пройти через пропуск. Для UI обязательны сборка `npm ci && npm run build` и прогон пользовательских сценариев в браузере.
-
-### 9.2. Целевой интерфейс команд
-
-Команды ниже — контракт будущего CLI. Их выполняют в корне проверяемого проекта. Изменения существующих файлов сначала доступны как патч. Проверка и просмотр сами не меняют проект.
+The target CLI separates lift, compile, sync, verify, diff, replay and UI. The original target interface included these examples.
 
 ~~~sh
 circuit lift --entry payouts::run --out proposal.json
@@ -535,86 +292,60 @@ circuit replay --report report.json --case "$CASE_ID"
 circuit ui
 ~~~
 
-Это примеры отдельных операций. `BASE` указывает общую ревизию, `CASE_ID` берётся из отчёта. `lift` допускает несколько точек входа и показывает непокрытые публичные пути. `compile` создаёт новую реализацию. `sync` правит существующую. Применять только показанный патч к тем же исходным данным. Если патч или входы изменились, вернуть обновлённый просмотр. `diff` связывает проверку обеих пар с изменением схемы. `verify` возвращает машиночитаемый отчёт даже при исчерпании бюджета.
+These commands describe the historical target. Check the current README and CLI help for implemented options. Preview patches before applying them to unchanged inputs. CI explicitly selects required claims; distinguish refutation, incompleteness and tool errors. Changes to requirements, assumptions or observations must be visible in review.
 
-Для CI явно задавать обязательные утверждения. Успех означает, что каждое из них подтверждено в запрошенной области. Различать опровержение, неполноту и сбой инструмента. Изменение самого набора требований, ослабление наблюдения, предпосылки или границы должно быть видно в PR. Новая версия не может получить прежний статус путём удаления неудобного требования.
+### Budgets and reuse
 
-### 9.3. Бюджет и повторное использование
+Reproduce known differences first, then prioritize changed assumptions, irreversible effects, shared dependencies and tasks that close several obligations. Reserve time for unexplored regions. Interactive and long runs share a task graph. Show extraction time separately, retain completed results and resume applicable work.
 
-Сначала воспроизводить известные различия, проверять изменения модели, точек наблюдения и связей. Затем распределять время между быстрыми доказательствами, поиском различий, уточнением абстракций и тяжёлыми обязательствами. Приоритет растёт у изменённых предпосылок, необратимых эффектов, общих зависимостей и задач, закрывающих несколько вопросов сразу. Оставить время на ещё не исследованные области. Стопроцентное покрытие ветвей не обнуляет их приоритет.
-
-Локальный, интерактивный и длительный прогоны используют один граф задач. Примеры бюджетов — 2 с, 30 с и 40 мин. По истечении лимита отчёт может содержать открытые задачи. Учитывать расходы извлечения и отдельно показывать время подготовки. При остановке сохранять завершённые результаты и оставшиеся вопросы. При возобновлении продолжать применимые задачи.
-
-**Единица повторного использования — конкретное утверждение с зависимостями.** В ключ входят семантика соответствующих участков обеих сторон и проводов, условия, наблюдения, конфигурация сборки, модели библиотек и среды, версии правил перевода и проверяющих. При изменении тела вызываемой функции сначала заново доказать её используемый контракт. Если он прежний и вызывающая сторона полагалась только на него, доказательство вызывающей стороны можно сохранить. При раскрытии тела в формуле зависимость идёт от самого тела.
-
-Основание — работы [о кэшировании в Boogie](https://doi.org/10.1007/978-3-319-21690-4_22) и [о семантическом анализе влияния в SymDiff](https://arxiv.org/abs/1609.08734). Для проверки реализации сравнивать результаты тёплого и чистого запусков на одинаковых завершённых запросах. Набор примеров, найденных за время, может различаться. Два противоречащих друг другу вывода о том же утверждении требуют остановить его публикацию и сохранить данные для разбора.
-
-`Circuit.lock` фиксирует применимые версии и ссылки на результаты. `.circuit-cache/` хранит локальные вычисления, примеры и незавершённую работу. Длительность прошлого запуска не заменяет проверку применимости. CI перепроверяет присланный в PR результат или получает его из собственного доверенного хранилища. До подтверждения изменений кэш служит подсказкой. Сборку кода из PR и проигрывание эффектов проводить в изоляции от производственных данных и внешних операций.
+Reuse a specific claim with its dependencies. Its applicability includes both sides' semantics, wiring, conditions, observations, build configuration, library and environment models, and translator versions. Recheck a changed callee's contract before retaining a caller proof that depends only on that contract. If the caller inlined the body, it depends on the body. [Boogie caching](https://doi.org/10.1007/978-3-319-21690-4_22) and [semantic impact analysis in SymDiff](https://arxiv.org/abs/1609.08734) motivate this approach. Compare warm and clean runs on completed claims. Conflicting results for the same claim require investigation. CI must recheck PR results or obtain them from trusted storage. Isolate builds and effect replay from production systems.
 
 <a id="acceptance"></a>
 
-## 10. Программа разработки и доказательства пригодности
+## 10. Development and acceptance
 
-### 10.1. С чего начать
+Start with both the payout calculation and the harder retry protocol. Freeze independent project revisions, build commands, configurations and a held-out set of changes before tuning.
 
-Сначала собрать полный цикл на `quote` из §1 и сразу взять трудный второй пример — путь повторной выплаты из §7. Первый позволяет точно проверить арифметику и правки в обе стороны. Второй с самого начала заставляет язык выражать состояние, незавершённые операции и события вне процесса. Оба примера должны использовать общий язык, редактор и отчёт.
-
-Параллельно выбрать существующий многофайловый Rust-проект, разработанный без CircuitPR. До настройки методов зафиксировать исходные ревизии, команды сборки, конфигурации и обычный процесс внесения изменений. Часть последующих изменений оставить для независимой оценки.
-
-| Этап | Что должно работать сквозным образом | Какой результат заставит пересмотреть подход |
+| Stage | End-to-end result | Reason to reconsider |
 |---|---|---|
-| 1. Исполняемая схема | Автор задаёт расчёт и протокол повтора, получает реализацию, пошагово исполняет модель и код, видит ошибку в сгенерированном сравнении и ошибку в фактическом ключе | Для объяснения отличия нужен скрытый фрагмент кода, отсутствующий на схеме. Расширить семантику и привязки |
-| 2. Импорт и обратная правка | Восстановить правила из написанной независимо реализации, изменить их через редактор, затем сделать ручную оптимизацию и следующую правку | Переименование ломает импорт или регенерация уничтожает оптимизацию. Проверить сопоставление по данным и локализацию патча |
-| 3. Проверка состава | Найти ошибку провода при верных компонентах, сохранить доказательство при встраивании функции, воспроизвести изменение решения второй заявки | Вывод держится на именах функций или теряет зависимость. Менять границы сравнения |
-| 4. Циклы и состояние | Доказать совпадение поэлементной и пакетной реализаций для произвольной допустимой длины, найти ошибку хвоста и перестановку равных приоритетов | Выравнивание работает только при одном шаге на итерацию. Испытать выравнивание по потреблённым данным и синтез отношений |
-| 5. Протокол и внешняя граница | Проверить повторы, перезапуск, конкурентные отправки, FFI и влияние отказов на состояние. Показать различие между логической и физической операцией | Нарушение за границей логирования остаётся незамеченным. Перенести наблюдение, проверить сериализацию и контракт среды |
-| 6. Повторная разработка | На истории изменений пересобрать обе стороны, получить содержательные PR, измерить усилия людей и сравнить с альтернативами | Доказательство требует больше ручного труда, чем экономит схема, или люди пропускают важные изменения. Пересмотреть язык и представление |
+| 1. Executable schema | Generate and step through calculation and protocol; detect wrong comparison and actual key | Explanation needs hidden semantics |
+| 2. Import and reverse edits | Import independently written Rust, edit, optimize manually and edit again | Rename breaks import or regeneration loses optimization |
+| 3. Composition | Detect wrong wiring, retain proof after inlining, reproduce the second request's changed decision | Result depends on function names or loses dependencies |
+| 4. Loops and state | Prove elementwise versus batched processing for arbitrary valid lengths; detect tail and ordering errors | Alignment only works one step at a time |
+| 5. Protocol and effects | Check retries, restart, concurrent sends and actual serialization | Logging boundary hides a violation |
+| 6. Repeated development | Replay changes and measure human effort against alternatives | Maintenance costs exceed benefits or reviewers miss important changes |
 
-Этапы допускают параллельные эксперименты. Демонстрацию этапа считать завершённой только при прохождении положительного и отрицательного случая. Недоказанное общее утверждение сохраняет статус `OPEN`, даже если более слабое испытание дало ценный промежуточный результат.
-
-### 10.2. Обязательные испытания на ошибочную уверенность
-
-Подмены вносить по одной. Часть вариантов готовить независимо от авторов алгоритма. Для каждой подмены заранее записать, какой вывод она должна изменить. После удаления подмены правильная версия должна снова проходить проверку.
-
-| Подмена | Что обязана показать система |
+| Mutation | Expected result |
 |---|---|
-| Испорчен знак в генераторе, код совпадает с ошибочной генерацией | Расхождение с семантикой схемы |
-| Испорчен знак только в редакторе | Сбой согласованности отображения, при этом результат сравнения формул не меняется |
-| Аргументы совместимых типов перепутаны, локальные вычисления верны | Контрпример на границе композиции |
-| Схема допускает A и B, реализация переключилась с A на B | В PR виден выбор другого провайдера при нулевом изменении схемы |
-| Изменена константа в зависимости, профиль сборки либо обработчик `Drop` | Затронутый вывод пересчитан, ссылка на старый результат не работает как доказательство |
-| Ложное предусловие исключило все входы или проблемную ветвь | Пустая область или неисполненное обязательство у вызывающего кода |
-| Индуктивный шаг сломан лишь в недостижимом состоянии | Предложено усиление инварианта или оставлен вопрос. Ложного сообщения об ошибке в запуске нет |
-| В каждом пути уже был представитель, но изменена разрядность аккумулятора | Поиск внутри пути продолжен, различие воспроизводится |
-| Приоритеты равны, порядок двух выплат поменялся | Видна разница ID получателей и порядка исполнения |
-| Потерян ответ после списания, ключ изменяется в адаптере | Контрпример с попытками, фактическими данными и точкой повторного списания |
-| Решатель остановлен или заменён источник результата | Открытая задача с причиной. Нет переноса статуса из соседней области или старой версии |
+| Generator changes a comparison sign | Schema semantics disagree with code |
+| UI changes the sign only | Display validation fails even if formulas match |
+| Compatible arguments are swapped | Composition counterexample |
+| Code switches between allowed providers | Direct implementation comparison exposes the selection |
+| Dependency constant, build profile or Drop changes | Affected claim is rechecked |
+| False precondition excludes all inputs | Empty domain or unmet caller obligation |
+| Induction fails only on an unreachable state | Strengthen the invariant or retain an open question |
+| Accumulator width changes within an already visited path | Search inside the path finds a difference |
+| Equal-priority requests change order | Recipient IDs and execution order differ |
+| Key changes after intent is logged | Actual request reveals a potential second charge |
+| Solver stops | Unresolved claim retains the reason |
 
-### 10.3. Как установить, что мы сделали лучше
+Each stage needs positive and negative cases. Keep general claims open when only weaker tests pass. Seed mutations in generators, UI, wiring, provider selection, dependencies, Drop, preconditions, invariants, accumulator widths, equal-priority ordering and serialized keys. Stop or replace the solver to test truthful open results.
 
-Сравнивать на одних и тех же ревизиях, при одинаковом бюджете, окружении и доступе к исходным данным. Отделить разработку на известных примерах от оценки на отложенных изменениях. Для генеративных методов повторять прогоны и сохранять разброс. Публиковать знаменатель, включая случаи, когда инструмент не собрал проект или не смог сформулировать задачу.
+Compare identical revisions, budgets, environments and input access. Separate development examples from held-out changes. Repeat generative runs and report variability. Include failed builds and failed formulations in denominators. Measure import stability, retained optimizations, unintended edits, proof coverage, witnesses, time and memory. For human studies compare Git diff, textual summaries and schema views on different comparable tasks. Include creation, editing and review. Measure correctness, false positives, missed defects, time and maintenance effort. [Change decomposition research](https://arxiv.org/abs/1805.10978) found fewer false reports among 28 participants without an observed increase in defects found. A shorter diff alone is insufficient.
 
-| Проверяемая гипотеза | С чем сравнить | Что измерять |
-|---|---|---|
-| Сопоставление по вычислениям переживает рефакторинг | Соответствие один к одному по именам и вызовам | Успех импорта после переименований, слияний и разбиений, сохранённые ID, ручные исправления, ложные связи |
-| Локальный патч лучше сохраняет проект | Полная регенерация, обычная правка агентом по коду | Сохранённые оптимизации, незапрошенные изменения, поведение, стоимость последующей правки |
-| Совместная работа нескольких методов даёт больше при том же бюджете | Тесты, разворачивание и синхронная индукция по отдельности | Доказанные утверждения, подтверждённые различия, остаток, время до первого полезного результата, затраты CPU и памяти |
-| Проверка фактического ввода-вывода ловит реальные расхождения | Проверка до адаптера | Пропущенные подмены после сериализации, ошибки инструмента наблюдения, необходимые внешние допущения |
-| Редактируемая схема помогает человеку | Обычный Git diff и Git diff с текстовым резюме | Правильность изменения через схему, обнаруженные и пропущенные нарушения, ложные замечания, время, переходы к коду и усилия на ведение схемы |
-
-Для эксперимента с людьми чередовать способы работы и использовать сопоставимые разные задачи, чтобы участник не решал дважды уже знакомый пример. Дать задания и на создание правила, и на изменение существующего, и на ревью. Включить правильные PR, намеренные смены поведения и незаявленные последствия. Время оценивать вместе с качеством. В [эксперименте с декомпозицией изменений](https://arxiv.org/abs/1805.10978) у 28 участников стало меньше ложных замечаний, но роста числа найденных дефектов не обнаружили. Сокращение видимой длины diff само по себе не служит критерием успеха.
-
-**Условие приёмки v5.** Все шесть этапов пройдены. Сквозной цикл воспроизводится на независимо созданном проекте, обе стороны остаются редактируемыми после серии изменений, обязательные испытания дают ожидаемые результаты. Статус `OPEN` по требуемому доказательству сохраняет задачу незавершённой. Каждое ложное подтверждение блокирует выпуск соответствующего режима до установления причины и повторной проверки зависимых выводов. Вывод о преимуществе перед альтернативой допустим только по результатам сравнения. Выигрыш от переноса трудных примеров в исключения не засчитывается.
+Acceptance requires all six stages, repeatable editing of both sides on an independent project, and expected mutation results. An open required claim remains incomplete. Investigate false proofs and recheck dependent claims. Claim superiority only from comparisons.
 
 <a id="lab"></a>
 
-## Приложение. Проверка исходных примеров
+## Appendix — Checking the example
 
-При подготовке v5 выполнены три самостоятельных эксперимента. Они проверяют ожидаемые результаты для будущей реализации. Импорт Rust, генератор, интеграция с реальной очередью, ускорение ревью и полнота доказательств CircuitPR этими экспериментами не проверялись.
+Three experiments informed v5. They checked expected results for a future implementation. They did not validate Rust import, generation, queue integration, review speed or complete CircuitPR proofs.
 
-**1. Нативный Rust.** Функцию из §1 и её копию с `<= 5_000_000` скомпилировали на `rustc 1.100.1` с флагами `--edition=2024 -O -C overflow-checks=yes`. Для каждой из 4 294 967 296 величин `u32` сравнили оба кортежа с расчётом по соответствующей таблице через `min`. Расхождений с таблицами нет. Версии различаются только при `5_000_000`. При последовательном списании квоты из §1.3 изменилось решение по второй заявке.
+1. **Native Rust.** The original and `<= 5_000_000` versions were compiled with rustc 1.100.1, edition 2024, optimization and overflow checks. Both tuples were compared against their respective table formulas for all 4,294,967,296 `u32` values. They differed only at 5,000,000. The quota example changed the second decision.
+2. **Formulas.** Manually written bit-vector formulas were checked with Z3 4.15.4. An unsatisfiable counterexample query establishes only the given formula. A single step does not prove an array traversal.
+3. **Worker schedules.** All ways to choose three positions for the first worker among six steps were enumerated. The model assumes atomic provider deduplication, persistent keys and no failures.
 
-**2. Формулы.** Отдельно проверены вручную записанные битовые формулы в Z3 4.15.4. Ниже приведён воспроизводимый вариант для Python с пакетом `z3-solver==4.15.4.0`. `unsat` означает отсутствие контрпримера к данной формуле. Проверка одного шага не доказывает автоматически правильность обхода массива.
+### Bit-vector checks
 
 ~~~python
 import z3 as z
@@ -648,7 +379,7 @@ check(z.Implies(z.And(a == b, (a & 1) == 0),
                 z.And(a + 2 == step, ((a + 2) & 1) == 0)))
 ~~~
 
-**3. Чередования двух воркеров.** Исчерпывающе перечислены все способы выбрать три позиции первого воркера среди шести шагов. Модель ниже предполагает мгновенную атомарную дедупликацию у провайдера, постоянное хранение ключей и отсутствие сбоев. Результаты приведены в §7.3.
+### Worker schedules
 
 ~~~python
 from collections import Counter
@@ -676,4 +407,3 @@ def counts(shared):
 assert counts(False) == {(2, 2): 18, (1, 1): 2}
 assert counts(True) == {(2, 1): 18, (1, 1): 2}
 ~~~
-
