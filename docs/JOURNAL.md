@@ -2,6 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 02:07 UTC · Complete · Roadmap priorities corrected after owner review
+
+- Branch `main`, starting commit `5650fea`; current commit `79be02b37fe20be8901801006ca4903ce217075e` is on `origin/main`. UTC is 02:07:30. Aleksei asked whether the plan had actually been updated after the architecture review. The earlier checkpoint recorded the findings but left the technical backlog under `Next tasks`; this checkpoint corrects that plan rather than claiming a new experiment.
+- Changed paths: `docs/JOURNAL.md`, `docs/ROADMAP.md` and ignored `.tools/continuation-progress.md`. No source files or generated archives are changed. The roadmap now has an authoritative `Current product priorities` section: real-PR schema integration, the complete bidirectional example and a developer pilot precede the supporting technical backlog. Documentation diff checks passed; the authorized local commit and push complete this documentation-only checkpoint. No new experiment was started.
+
 ## 2026-12-28 01:54 UTC · Complete · Independent architecture preview recorded
 
 - Branch `main`, starting commit `5650fea`; the previously saved commit `35b2e709945f4b6535c9945341fd9c47fbd14275` had been pushed to `origin/main`. UTC is 01:54:16. The read-only agent `ses_d45a9710affeUEdugVdNHv8nfi` completed without editing files, committing, pushing or starting background jobs. Changed paths for this checkpoint: `docs/JOURNAL.md`, `docs/ROADMAP.md` and ignored `.tools/continuation-progress.md`.
