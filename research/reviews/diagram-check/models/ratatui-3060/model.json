@@ -1,0 +1,29 @@
+{
+  "title": "Keep the selected list item within padded bounds",
+  "actions": {
+    "1": "Compute last valid index with saturating subtraction",
+    "2": "Return None for no selection, otherwise clamp selection",
+    "3": "Find padding that fits",
+    "4": "Compute bounds for the chosen padding",
+    "5": "Choose the offset using the visible bounds",
+    "6": "Return the padded last index when it reaches the last visible index",
+    "7": "Return the padded first index when it precedes the first visible index",
+    "8": "Return the selected index when neither condition holds",
+    "9": "Cap requested padding at the item count",
+    "10": "Enter the padding iterator",
+    "11": "Compute bounds for a candidate padding",
+    "12": "Sum item heights within the bounds",
+    "13": "Compute last valid index",
+    "14": "Saturating subtraction for first index",
+    "15": "Saturating addition and clamp for last index",
+    "16": "Return the bounds"
+  },
+  "phases": {
+    "bounds": "13 14 15 16",
+    "height": "11 bounds 12",
+    "padding": "9 10 height*",
+    "apply": "1 2 (3 padding 4 bounds 5 (6 | 7 | 8))?"
+  },
+  "diagram": "(apply | padding | height | bounds)*",
+  "scope": "One serial test may make successive calls. Selection None exits at 2. The padding iterator tests candidates from 1 through the capped maximum, stopping at the first height above max_height; the failing candidate also calls height. The last passing padding is used, or zero if none pass. The branch at 5 prefers last >= last_visible_index, then first < first_visible_index. Helper entry paths are also allowed for possible callers outside the packet. Calls without probes and effects inside the height sum remain opaque."
+}

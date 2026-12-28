@@ -1,0 +1,443 @@
+[
+  {
+    "column": 9,
+    "end": 795,
+    "function": "finish",
+    "id": 1,
+    "line": 785,
+    "start": 778,
+    "text": "match self.alignment {\n            AlignmentState::Empty => Ok(None),\n            AlignmentState::Left => Ok(Some(Alignment::Left)),\n            AlignmentState::LeftTrailingWhitespace => Ok(Some(Alignment::Left)),\n            AlignmentState::Right => Ok(Some(Alignment::Right)),\n            AlignmentState::Center => Ok(Some(Alignment::Center)),\n            AlignmentState::None => Ok(Some(Alignment::None)),\n            AlignmentState::NoneTrailingWhitespace => Ok(Some(Alignment::None)),\n            AlignmentState::LeftNoHyphen => Err(TableDelimiterError::NoHyphen),\n        }"
+  },
+  {
+    "column": 38,
+    "end": 795,
+    "function": "finish",
+    "id": 2,
+    "line": 786,
+    "start": 778,
+    "text": "Ok(None)"
+  },
+  {
+    "column": 37,
+    "end": 795,
+    "function": "finish",
+    "id": 3,
+    "line": 787,
+    "start": 778,
+    "text": "Ok(Some(Alignment::Left))"
+  },
+  {
+    "column": 55,
+    "end": 795,
+    "function": "finish",
+    "id": 4,
+    "line": 788,
+    "start": 778,
+    "text": "Ok(Some(Alignment::Left))"
+  },
+  {
+    "column": 38,
+    "end": 795,
+    "function": "finish",
+    "id": 5,
+    "line": 789,
+    "start": 778,
+    "text": "Ok(Some(Alignment::Right))"
+  },
+  {
+    "column": 39,
+    "end": 795,
+    "function": "finish",
+    "id": 6,
+    "line": 790,
+    "start": 778,
+    "text": "Ok(Some(Alignment::Center))"
+  },
+  {
+    "column": 37,
+    "end": 795,
+    "function": "finish",
+    "id": 7,
+    "line": 791,
+    "start": 778,
+    "text": "Ok(Some(Alignment::None))"
+  },
+  {
+    "column": 55,
+    "end": 795,
+    "function": "finish",
+    "id": 8,
+    "line": 792,
+    "start": 778,
+    "text": "Ok(Some(Alignment::None))"
+  },
+  {
+    "column": 45,
+    "end": 795,
+    "function": "finish",
+    "id": 9,
+    "line": 793,
+    "start": 778,
+    "text": "Err(TableDelimiterError::NoHyphen)"
+  },
+  {
+    "column": 9,
+    "end": 855,
+    "function": "feed_byte",
+    "id": 10,
+    "line": 809,
+    "start": 797,
+    "text": "let token = DelimiterCellToken::try_from(byte)?;"
+  },
+  {
+    "column": 9,
+    "end": 855,
+    "function": "feed_byte",
+    "id": 11,
+    "line": 810,
+    "start": 797,
+    "text": "let alignment = match token {\n            DelimiterCellToken::Whitespace => match self.alignment {\n                // Seen ` `, `-: `, `:-: `\n                State::Empty | State::Right | State::Center => self.alignment,\n                // Seen `:- ` or `:-  `\n                State::Left | State::LeftTrailingWhitespace => State::LeftTrailingWhitespace,\n                // Seen `- ` or `-  `\n                State::None | State::NoneTrailingWhitespace => State::NoneTrailingWhitespace,\n                State::LeftNoHyphen => {\n                    // Not a table if we've seen `: `\n                    return Err(TableDelimiterError::UnexpectedWhitespace);\n                }\n            },\n            DelimiterCellToken::Hyphen => match self.alignment {\n                // Seen `-`, or `--`\n                State::Empty | State::None => State::None,\n                // Seen `:-` or `:--`\n                State::LeftNoHyphen | State::Left => State::Left,\n                State::LeftTrailingWhitespace\n                | State::NoneTrailingWhitespace\n                | State::Right\n                | State::Center => {\n                    // Not a table if we've seen `:- -`, `- -`, `-:-`, or `:-:-`\n                    return Err(TableDelimiterError::UnexpectedHyphen);\n                }\n            },\n            DelimiterCellToken::Colon => match self.alignment {\n                // Seen `:`\n                State::Empty => State::LeftNoHyphen,\n                // Seen `:-:`\n                State::Left => State::Center,\n                // Seen `-:`\n                State::None => State::Right,\n                State::LeftTrailingWhitespace\n                | State::NoneTrailingWhitespace\n                | State::LeftNoHyphen\n                | State::Right\n                | State::Center => {\n                    // Not a table if we've seen `:- :`, `- :`, `::`, `-::`, or `:-::`\n                    return Err(TableDelimiterError::UnexpectedColon);\n                }\n            },\n        };"
+  },
+  {
+    "column": 21,
+    "end": 855,
+    "function": "feed_byte",
+    "id": 12,
+    "line": 820,
+    "start": 797,
+    "text": "return Err(TableDelimiterError::UnexpectedWhitespace);"
+  },
+  {
+    "column": 21,
+    "end": 855,
+    "function": "feed_byte",
+    "id": 13,
+    "line": 833,
+    "start": 797,
+    "text": "return Err(TableDelimiterError::UnexpectedHyphen);"
+  },
+  {
+    "column": 21,
+    "end": 855,
+    "function": "feed_byte",
+    "id": 14,
+    "line": 849,
+    "start": 797,
+    "text": "return Err(TableDelimiterError::UnexpectedColon);"
+  },
+  {
+    "column": 9,
+    "end": 855,
+    "function": "feed_byte",
+    "id": 15,
+    "line": 853,
+    "start": 797,
+    "text": "self.alignment = alignment;"
+  },
+  {
+    "column": 9,
+    "end": 855,
+    "function": "feed_byte",
+    "id": 16,
+    "line": 854,
+    "start": 797,
+    "text": "Ok(())"
+  },
+  {
+    "column": 5,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 17,
+    "line": 861,
+    "start": 860,
+    "text": "let (mut i, spaces) = calc_indent(data, 4);"
+  },
+  {
+    "column": 5,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 18,
+    "line": 862,
+    "start": 860,
+    "text": "if spaces > 3 || i == data.len() {\n        return (0, vec![]);\n    }"
+  },
+  {
+    "column": 9,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 19,
+    "line": 863,
+    "start": 860,
+    "text": "return (0, vec![]);"
+  },
+  {
+    "column": 5,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 20,
+    "line": 866,
+    "start": 860,
+    "text": "let mut cols = vec![];"
+  },
+  {
+    "column": 5,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 21,
+    "line": 867,
+    "start": 860,
+    "text": "let mut found_pipe = false;"
+  },
+  {
+    "column": 5,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 22,
+    "line": 869,
+    "start": 860,
+    "text": "if data[i] == b'|' {\n        i += 1;\n        found_pipe = true;\n    }"
+  },
+  {
+    "column": 9,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 23,
+    "line": 870,
+    "start": 860,
+    "text": "i += 1;"
+  },
+  {
+    "column": 9,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 24,
+    "line": 871,
+    "start": 860,
+    "text": "found_pipe = true;"
+  },
+  {
+    "column": 5,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 25,
+    "line": 874,
+    "start": 860,
+    "text": "let mut delimiter_cell_state = TableDelimiterCellState::new();"
+  },
+  {
+    "column": 5,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 26,
+    "line": 876,
+    "start": 860,
+    "text": "for c in &data[i..] {\n        if let Some(n) = scan_eol(&data[i..]) {\n            i += n;\n            break;\n        }\n\n        if *c == b'|' {\n            found_pipe = true;\n            let new_cell = TableDelimiterCellState::new();\n            let cell = ::core::mem::replace(&mut delimiter_cell_state, new_cell);\n            match cell.finish() {\n                Ok(Some(alignment)) => {\n                    cols.push(alignment);\n                    i += 1;\n                    continue;\n                }\n                Ok(None) => {\n                    // We just found a `|` if we don't have a cell than this isn't a table.\n                    return (0, vec![]);\n                }\n                Err(_) => return (0, vec![]),\n            }\n        }\n\n        if let Err(_) = delimiter_cell_state.feed_byte(*c) {\n            // An error occured. This can't be a table.\n            return (0, vec![]);\n        }\n\n        i += 1;\n    }"
+  },
+  {
+    "column": 9,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 27,
+    "line": 877,
+    "start": 860,
+    "text": "if let Some(n) = scan_eol(&data[i..]) {\n            i += n;\n            break;\n        }"
+  },
+  {
+    "column": 13,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 28,
+    "line": 878,
+    "start": 860,
+    "text": "i += n;"
+  },
+  {
+    "column": 13,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 29,
+    "line": 879,
+    "start": 860,
+    "text": "break;"
+  },
+  {
+    "column": 9,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 30,
+    "line": 882,
+    "start": 860,
+    "text": "if *c == b'|' {\n            found_pipe = true;\n            let new_cell = TableDelimiterCellState::new();\n            let cell = ::core::mem::replace(&mut delimiter_cell_state, new_cell);\n            match cell.finish() {\n                Ok(Some(alignment)) => {\n                    cols.push(alignment);\n                    i += 1;\n                    continue;\n                }\n                Ok(None) => {\n                    // We just found a `|` if we don't have a cell than this isn't a table.\n                    return (0, vec![]);\n                }\n                Err(_) => return (0, vec![]),\n            }\n        }"
+  },
+  {
+    "column": 13,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 31,
+    "line": 883,
+    "start": 860,
+    "text": "found_pipe = true;"
+  },
+  {
+    "column": 13,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 32,
+    "line": 884,
+    "start": 860,
+    "text": "let new_cell = TableDelimiterCellState::new();"
+  },
+  {
+    "column": 13,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 33,
+    "line": 885,
+    "start": 860,
+    "text": "let cell = ::core::mem::replace(&mut delimiter_cell_state, new_cell);"
+  },
+  {
+    "column": 13,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 34,
+    "line": 886,
+    "start": 860,
+    "text": "match cell.finish() {\n                Ok(Some(alignment)) => {\n                    cols.push(alignment);\n                    i += 1;\n                    continue;\n                }\n                Ok(None) => {\n                    // We just found a `|` if we don't have a cell than this isn't a table.\n                    return (0, vec![]);\n                }\n                Err(_) => return (0, vec![]),\n            }"
+  },
+  {
+    "column": 21,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 35,
+    "line": 888,
+    "start": 860,
+    "text": "cols.push(alignment);"
+  },
+  {
+    "column": 21,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 36,
+    "line": 889,
+    "start": 860,
+    "text": "i += 1;"
+  },
+  {
+    "column": 21,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 37,
+    "line": 890,
+    "start": 860,
+    "text": "continue;"
+  },
+  {
+    "column": 21,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 38,
+    "line": 894,
+    "start": 860,
+    "text": "return (0, vec![]);"
+  },
+  {
+    "column": 27,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 39,
+    "line": 896,
+    "start": 860,
+    "text": "return (0, vec![])"
+  },
+  {
+    "column": 9,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 40,
+    "line": 900,
+    "start": 860,
+    "text": "if let Err(_) = delimiter_cell_state.feed_byte(*c) {\n            // An error occured. This can't be a table.\n            return (0, vec![]);\n        }"
+  },
+  {
+    "column": 13,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 41,
+    "line": 902,
+    "start": 860,
+    "text": "return (0, vec![]);"
+  },
+  {
+    "column": 9,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 42,
+    "line": 905,
+    "start": 860,
+    "text": "i += 1;"
+  },
+  {
+    "column": 5,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 43,
+    "line": 908,
+    "start": 860,
+    "text": "if !found_pipe {\n        // If no pipes were found then this isn't a table\n        return (0, vec![]);\n    }"
+  },
+  {
+    "column": 9,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 44,
+    "line": 910,
+    "start": 860,
+    "text": "return (0, vec![]);"
+  },
+  {
+    "column": 5,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 45,
+    "line": 914,
+    "start": 860,
+    "text": "match delimiter_cell_state.finish() {\n        Ok(Some(alignment)) => cols.push(alignment),\n        Ok(None) => {\n            if cols.is_empty() {\n                // No columns were parsed. This isn't a table.\n                return (0, vec![]);\n            }\n        }\n        Err(_) => return (0, vec![]),\n    }"
+  },
+  {
+    "column": 13,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 46,
+    "line": 917,
+    "start": 860,
+    "text": "if cols.is_empty() {\n                // No columns were parsed. This isn't a table.\n                return (0, vec![]);\n            }"
+  },
+  {
+    "column": 17,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 47,
+    "line": 919,
+    "start": 860,
+    "text": "return (0, vec![]);"
+  },
+  {
+    "column": 19,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 48,
+    "line": 922,
+    "start": 860,
+    "text": "return (0, vec![])"
+  },
+  {
+    "column": 5,
+    "end": 926,
+    "function": "scan_table_head",
+    "id": 49,
+    "line": 925,
+    "start": 860,
+    "text": "(i, cols)"
+  }
+]

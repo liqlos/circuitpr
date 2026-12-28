@@ -2,6 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 15:00 UTC · Active · Blind mutation test for generated diagrams
+
+- Main from `4f3c026`. User requests real PR diagrams by LLM and blinded fault detection without project rules. Put human pilot on hold. Independent syn instrumenter and five isolated authors. Recovery in research/reviews/diagram-check. GH Git heads verified, clean and --arms passed 2419 tests each. Second pair running with named tests under .tools/diagram-check. All five originals received from static packets only. Next freeze checker, prepare faults without looking at sequences, then evaluate. No equivalence claims.
+
 ## 2026-12-28 14:59 UTC · Complete · Public replay and reviewer comprehension
 
 - Main from `b795607`. Added public replay to scripts/replay, review_pr.py, CLI and Studio. Documented usage in GUIDE.md, updated README with a native rust-url screenshot. [Study and PR identities](../research/reviews/public-replay/README.md). UI reviewers requested commands and executed-source labels. Included both after comprehension checks.

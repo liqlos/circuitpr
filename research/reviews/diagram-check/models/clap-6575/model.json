@@ -1,0 +1,27 @@
+{
+  "title": "Remove overrides and start an argument",
+  "actions": {
+    "2": "Enter loop over declared overrides",
+    "4": "Remove declared override from matcher",
+    "5": "Create list of matched overriders",
+    "6": "Enter loop over command arguments",
+    "7": "Check whether argument overrides this argument and is matched",
+    "8": "Collect qualifying overrider",
+    "9": "Enter loop over collected overriders",
+    "11": "Remove collected overrider from matcher",
+    "12": "Check whether source is command line",
+    "13": "Remove overrides for command-line occurrence",
+    "14": "Start custom argument in matcher",
+    "15": "Check whether source is explicit",
+    "16": "Enter loop over argument groups",
+    "17": "Start custom group in matcher",
+    "18": "Add argument ID as group value"
+  },
+  "phases": {
+    "remove": "2 (4)* 5 6 (7 8?)* 9 (11)*",
+    "groups": "16 (17 18)*",
+    "start": "12 (13 remove)? 14 15 groups?"
+  },
+  "diagram": "(remove | start)*",
+  "scope": "Each loop entry fires once, including for an empty loop. At 7, collection occurs only when the argument overrides the current ID and is present in the matcher. The command-line branch calls remove before starting the argument. Groups are processed only for explicit sources. The helper may also have callers outside this packet. Debug statements and other low-level details are omitted."
+}

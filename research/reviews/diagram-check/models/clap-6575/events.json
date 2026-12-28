@@ -1,0 +1,164 @@
+[
+  {
+    "column": 9,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 1,
+    "line": 1391,
+    "start": 1390,
+    "text": "debug!(\"Parser::remove_overrides: id={:?}\", arg.id);"
+  },
+  {
+    "column": 9,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 2,
+    "line": 1392,
+    "start": 1390,
+    "text": "for override_id in &arg.overrides {\n            debug!(\"Parser::remove_overrides:iter:{override_id:?}: removing\");\n            matcher.remove(override_id);\n        }"
+  },
+  {
+    "column": 13,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 3,
+    "line": 1393,
+    "start": 1390,
+    "text": "debug!(\"Parser::remove_overrides:iter:{override_id:?}: removing\");"
+  },
+  {
+    "column": 13,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 4,
+    "line": 1394,
+    "start": 1390,
+    "text": "matcher.remove(override_id);"
+  },
+  {
+    "column": 9,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 5,
+    "line": 1398,
+    "start": 1390,
+    "text": "let mut transitive = Vec::new();"
+  },
+  {
+    "column": 9,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 6,
+    "line": 1399,
+    "start": 1390,
+    "text": "for overrider in self.cmd.get_arguments() {\n            if overrider.overrides.contains(arg.get_id()) && matcher.contains(overrider.get_id()) {\n                transitive.push(overrider.get_id());\n            }\n        }"
+  },
+  {
+    "column": 13,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 7,
+    "line": 1400,
+    "start": 1390,
+    "text": "if overrider.overrides.contains(arg.get_id()) && matcher.contains(overrider.get_id()) {\n                transitive.push(overrider.get_id());\n            }"
+  },
+  {
+    "column": 17,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 8,
+    "line": 1401,
+    "start": 1390,
+    "text": "transitive.push(overrider.get_id());"
+  },
+  {
+    "column": 9,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 9,
+    "line": 1404,
+    "start": 1390,
+    "text": "for overrider_id in transitive {\n            debug!(\"Parser::remove_overrides:iter:{overrider_id:?}: removing\");\n            matcher.remove(overrider_id);\n        }"
+  },
+  {
+    "column": 13,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 10,
+    "line": 1405,
+    "start": 1390,
+    "text": "debug!(\"Parser::remove_overrides:iter:{overrider_id:?}: removing\");"
+  },
+  {
+    "column": 13,
+    "end": 1408,
+    "function": "remove_overrides",
+    "id": 11,
+    "line": 1406,
+    "start": 1390,
+    "text": "matcher.remove(overrider_id);"
+  },
+  {
+    "column": 9,
+    "end": 1546,
+    "function": "start_custom_arg",
+    "id": 12,
+    "line": 1531,
+    "start": 1530,
+    "text": "if source == ValueSource::CommandLine {\n            // With each new occurrence, remove overrides from prior occurrences\n            self.remove_overrides(arg, matcher);\n        }"
+  },
+  {
+    "column": 13,
+    "end": 1546,
+    "function": "start_custom_arg",
+    "id": 13,
+    "line": 1533,
+    "start": 1530,
+    "text": "self.remove_overrides(arg, matcher);"
+  },
+  {
+    "column": 9,
+    "end": 1546,
+    "function": "start_custom_arg",
+    "id": 14,
+    "line": 1535,
+    "start": 1530,
+    "text": "matcher.start_custom_arg(arg, source);"
+  },
+  {
+    "column": 9,
+    "end": 1546,
+    "function": "start_custom_arg",
+    "id": 15,
+    "line": 1536,
+    "start": 1530,
+    "text": "if source.is_explicit() {\n            for group in self.cmd.groups_for_arg(arg.get_id()) {\n                matcher.start_custom_group(group.clone(), source);\n                matcher.add_val_to(\n                    &group,\n                    AnyValue::new(arg.get_id().clone()),\n                    OsString::from(arg.get_id().as_str()),\n                );\n            }\n        }"
+  },
+  {
+    "column": 13,
+    "end": 1546,
+    "function": "start_custom_arg",
+    "id": 16,
+    "line": 1537,
+    "start": 1530,
+    "text": "for group in self.cmd.groups_for_arg(arg.get_id()) {\n                matcher.start_custom_group(group.clone(), source);\n                matcher.add_val_to(\n                    &group,\n                    AnyValue::new(arg.get_id().clone()),\n                    OsString::from(arg.get_id().as_str()),\n                );\n            }"
+  },
+  {
+    "column": 17,
+    "end": 1546,
+    "function": "start_custom_arg",
+    "id": 17,
+    "line": 1538,
+    "start": 1530,
+    "text": "matcher.start_custom_group(group.clone(), source);"
+  },
+  {
+    "column": 17,
+    "end": 1546,
+    "function": "start_custom_arg",
+    "id": 18,
+    "line": 1539,
+    "start": 1530,
+    "text": "matcher.add_val_to(\n                    &group,\n                    AnyValue::new(arg.get_id().clone()),\n                    OsString::from(arg.get_id().as_str()),\n                );"
+  }
+]

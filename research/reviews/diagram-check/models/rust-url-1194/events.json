@@ -1,0 +1,452 @@
+[
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 1,
+    "line": 839,
+    "start": 833,
+    "text": "self.serialization.push('/');"
+  },
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 2,
+    "line": 840,
+    "start": 833,
+    "text": "self.serialization.push('/');"
+  },
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 3,
+    "line": 842,
+    "start": 833,
+    "text": "let before_authority = self.serialization.len();"
+  },
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 4,
+    "line": 843,
+    "start": 833,
+    "text": "let (username_end, remaining) = self.parse_userinfo(input, scheme_type)?;"
+  },
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 5,
+    "line": 844,
+    "start": 833,
+    "text": "let has_authority = before_authority != self.serialization.len();"
+  },
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 6,
+    "line": 846,
+    "start": 833,
+    "text": "let host_start = to_u32(self.serialization.len())?;"
+  },
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 7,
+    "line": 847,
+    "start": 833,
+    "text": "let (host_end, host, port, remaining) =\n            self.parse_host_and_port(remaining, scheme_end, scheme_type)?;"
+  },
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 8,
+    "line": 849,
+    "start": 833,
+    "text": "if host == HostInternal::None && has_authority {\n            return Err(ParseError::EmptyHost);\n        }"
+  },
+  {
+    "column": 13,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 9,
+    "line": 850,
+    "start": 833,
+    "text": "return Err(ParseError::EmptyHost);"
+  },
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 10,
+    "line": 853,
+    "start": 833,
+    "text": "let path_start = to_u32(self.serialization.len())?;"
+  },
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 11,
+    "line": 854,
+    "start": 833,
+    "text": "let remaining = self.parse_path_start(scheme_type, &mut true, remaining);"
+  },
+  {
+    "column": 9,
+    "end": 866,
+    "function": "after_double_slash",
+    "id": 12,
+    "line": 855,
+    "start": 833,
+    "text": "self.with_query_and_fragment(\n            scheme_type,\n            scheme_end,\n            username_end,\n            host_start,\n            host_end,\n            host,\n            port,\n            path_start,\n            remaining,\n        )"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 13,
+    "line": 874,
+    "start": 868,
+    "text": "let mut last_at = None;"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 14,
+    "line": 875,
+    "start": 868,
+    "text": "let mut remaining = input.clone();"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 15,
+    "line": 876,
+    "start": 868,
+    "text": "let mut char_count = 0;"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 16,
+    "line": 877,
+    "start": 868,
+    "text": "while let Some(c) = remaining.next() {\n            match c {\n                '@' => {\n                    if last_at.is_some() {\n                        self.log_violation(SyntaxViolation::UnencodedAtSign)\n                    } else {\n                        self.log_violation(SyntaxViolation::EmbeddedCredentials)\n                    }\n                    last_at = Some((char_count, remaining.clone()))\n                }\n                '/' | '?' | '#' => break,\n                '\\\\' if scheme_type.is_special() => break,\n                _ => (),\n            }\n            char_count += 1;\n        }"
+  },
+  {
+    "column": 13,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 17,
+    "line": 878,
+    "start": 868,
+    "text": "match c {\n                '@' => {\n                    if last_at.is_some() {\n                        self.log_violation(SyntaxViolation::UnencodedAtSign)\n                    } else {\n                        self.log_violation(SyntaxViolation::EmbeddedCredentials)\n                    }\n                    last_at = Some((char_count, remaining.clone()))\n                }\n                '/' | '?' | '#' => break,\n                '\\\\' if scheme_type.is_special() => break,\n                _ => (),\n            }"
+  },
+  {
+    "column": 21,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 18,
+    "line": 880,
+    "start": 868,
+    "text": "if last_at.is_some() {\n                        self.log_violation(SyntaxViolation::UnencodedAtSign)\n                    } else {\n                        self.log_violation(SyntaxViolation::EmbeddedCredentials)\n                    }"
+  },
+  {
+    "column": 25,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 19,
+    "line": 881,
+    "start": 868,
+    "text": "self.log_violation(SyntaxViolation::UnencodedAtSign)"
+  },
+  {
+    "column": 25,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 20,
+    "line": 883,
+    "start": 868,
+    "text": "self.log_violation(SyntaxViolation::EmbeddedCredentials)"
+  },
+  {
+    "column": 21,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 21,
+    "line": 885,
+    "start": 868,
+    "text": "last_at = Some((char_count, remaining.clone()))"
+  },
+  {
+    "column": 36,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 22,
+    "line": 887,
+    "start": 868,
+    "text": "break"
+  },
+  {
+    "column": 53,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 23,
+    "line": 888,
+    "start": 868,
+    "text": "break"
+  },
+  {
+    "column": 13,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 24,
+    "line": 891,
+    "start": 868,
+    "text": "char_count += 1;"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 25,
+    "line": 896,
+    "start": 868,
+    "text": "if let Some((_, after_at)) = &last_at {\n            match after_at.clone().split_first() {\n                (None, _) => return Err(ParseError::EmptyHost),\n                (Some(c), _)\n                    if c == '/'\n                        || c == '?'\n                        || c == '#'\n                        || (scheme_type.is_special() && c == '\\\\') =>\n                {\n                    return Err(ParseError::EmptyHost)\n                }\n                _ => {}\n            }\n        }"
+  },
+  {
+    "column": 13,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 26,
+    "line": 897,
+    "start": 868,
+    "text": "match after_at.clone().split_first() {\n                (None, _) => return Err(ParseError::EmptyHost),\n                (Some(c), _)\n                    if c == '/'\n                        || c == '?'\n                        || c == '#'\n                        || (scheme_type.is_special() && c == '\\\\') =>\n                {\n                    return Err(ParseError::EmptyHost)\n                }\n                _ => {}\n            }"
+  },
+  {
+    "column": 30,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 27,
+    "line": 898,
+    "start": 868,
+    "text": "return Err(ParseError::EmptyHost)"
+  },
+  {
+    "column": 21,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 28,
+    "line": 905,
+    "start": 868,
+    "text": "return Err(ParseError::EmptyHost)"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 29,
+    "line": 910,
+    "start": 868,
+    "text": "let (mut userinfo_char_count, remaining) = match last_at {\n            None => return Ok((to_u32(self.serialization.len())?, input)),\n            Some((0, remaining)) => {\n                return Ok((to_u32(self.serialization.len())?, remaining));\n            }\n            Some(x) => x,\n        };"
+  },
+  {
+    "column": 21,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 30,
+    "line": 911,
+    "start": 868,
+    "text": "return Ok((to_u32(self.serialization.len())?, input))"
+  },
+  {
+    "column": 17,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 31,
+    "line": 913,
+    "start": 868,
+    "text": "return Ok((to_u32(self.serialization.len())?, remaining));"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 32,
+    "line": 918,
+    "start": 868,
+    "text": "let mut username_end = None;"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 33,
+    "line": 919,
+    "start": 868,
+    "text": "let mut has_password = false;"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 34,
+    "line": 920,
+    "start": 868,
+    "text": "let mut has_username = false;"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 35,
+    "line": 921,
+    "start": 868,
+    "text": "while userinfo_char_count > 0 {\n            let (c, utf8_c) = input.next_utf8().unwrap();\n            userinfo_char_count -= 1;\n            if c == ':' && username_end.is_none() {\n                // Start parsing password\n                username_end = Some(to_u32(self.serialization.len())?);\n                // We don't add a colon if the password is empty\n                if userinfo_char_count > 0 {\n                    self.serialization.push(':');\n                    has_password = true;\n                }\n            } else {\n                if !has_password {\n                    has_username = true;\n                }\n                self.check_url_code_point(c, &input);\n                self.serialization\n                    .extend(utf8_percent_encode(utf8_c, USERINFO));\n            }\n        }"
+  },
+  {
+    "column": 13,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 36,
+    "line": 922,
+    "start": 868,
+    "text": "let (c, utf8_c) = input.next_utf8().unwrap();"
+  },
+  {
+    "column": 13,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 37,
+    "line": 923,
+    "start": 868,
+    "text": "userinfo_char_count -= 1;"
+  },
+  {
+    "column": 13,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 38,
+    "line": 924,
+    "start": 868,
+    "text": "if c == ':' && username_end.is_none() {\n                // Start parsing password\n                username_end = Some(to_u32(self.serialization.len())?);\n                // We don't add a colon if the password is empty\n                if userinfo_char_count > 0 {\n                    self.serialization.push(':');\n                    has_password = true;\n                }\n            } else {\n                if !has_password {\n                    has_username = true;\n                }\n                self.check_url_code_point(c, &input);\n                self.serialization\n                    .extend(utf8_percent_encode(utf8_c, USERINFO));\n            }"
+  },
+  {
+    "column": 17,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 39,
+    "line": 926,
+    "start": 868,
+    "text": "username_end = Some(to_u32(self.serialization.len())?);"
+  },
+  {
+    "column": 17,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 40,
+    "line": 928,
+    "start": 868,
+    "text": "if userinfo_char_count > 0 {\n                    self.serialization.push(':');\n                    has_password = true;\n                }"
+  },
+  {
+    "column": 21,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 41,
+    "line": 929,
+    "start": 868,
+    "text": "self.serialization.push(':');"
+  },
+  {
+    "column": 21,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 42,
+    "line": 930,
+    "start": 868,
+    "text": "has_password = true;"
+  },
+  {
+    "column": 17,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 43,
+    "line": 933,
+    "start": 868,
+    "text": "if !has_password {\n                    has_username = true;\n                }"
+  },
+  {
+    "column": 21,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 44,
+    "line": 934,
+    "start": 868,
+    "text": "has_username = true;"
+  },
+  {
+    "column": 17,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 45,
+    "line": 936,
+    "start": 868,
+    "text": "self.check_url_code_point(c, &input);"
+  },
+  {
+    "column": 17,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 46,
+    "line": 937,
+    "start": 868,
+    "text": "self.serialization\n                    .extend(utf8_percent_encode(utf8_c, USERINFO));"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 47,
+    "line": 941,
+    "start": 868,
+    "text": "let username_end = match username_end {\n            Some(i) => i,\n            None => to_u32(self.serialization.len())?,\n        };"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 48,
+    "line": 945,
+    "start": 868,
+    "text": "if has_username || has_password {\n            self.serialization.push('@');\n        }"
+  },
+  {
+    "column": 13,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 49,
+    "line": 946,
+    "start": 868,
+    "text": "self.serialization.push('@');"
+  },
+  {
+    "column": 9,
+    "end": 949,
+    "function": "parse_userinfo",
+    "id": 50,
+    "line": 948,
+    "start": 868,
+    "text": "Ok((username_end, remaining))"
+  }
+]

@@ -1,0 +1,90 @@
+{
+  "clap-6575": {
+    "url": "https://github.com/clap-rs/clap/pull/6575",
+    "base": "db86ef6eccb2ed5ae16d3035982907692ecb10ef",
+    "head": "034ed9f513f34044bb8bac3f310fccbdb232166b",
+    "title": "perf(parser): Find overriders in one pass",
+    "file": "clap_builder/src/parser/parser.rs",
+    "functions": [
+      "remove_overrides",
+      "start_custom_arg"
+    ],
+    "suite": [
+      "-p",
+      "clap",
+      "--test",
+      "builder"
+    ]
+  },
+  "1394": {
+    "url": "https://github.com/rust-lang/regex/pull/1394",
+    "base": "72d650cb0a880a01ab6dc2137c0888e8f89740f7",
+    "head": "af91fe136bc59cc5eec826980b467a43ff143e0c",
+    "title": "fix(syntax): allow Parser to be reused",
+    "file": "regex-syntax/src/ast/parse.rs",
+    "functions": [
+      "parse_with_comments",
+      "reset"
+    ],
+    "suite": [
+      "-p",
+      "regex-syntax",
+      "--lib",
+      "ast::parse::tests"
+    ]
+  },
+  "rust-url-1194": {
+    "url": "https://github.com/servo/rust-url/pull/1194",
+    "base": "6d06d128ad789e1c7f17dafd20e71867885c5deb",
+    "head": "a9efa591bd99ea5d9d057487352a0893cab71470",
+    "title": "Fail on '@' followed by a missing host at EOF or with empty userinfo (sc://@, sc://:@)",
+    "file": "url/src/parser.rs",
+    "functions": [
+      "after_double_slash",
+      "parse_userinfo"
+    ],
+    "suite": [
+      "-p",
+      "url",
+      "--test",
+      "unit"
+    ]
+  },
+  "ratatui-3060": {
+    "url": "https://github.com/ratatui/ratatui/pull/3060",
+    "base": "87dd4e3b853bd2edc622112243c00deae1f47590",
+    "head": "afac2cdd99ce1025e946af0308c16b23d3a7505d",
+    "title": "fix(list): avoid overflow and hang with large scroll_padding",
+    "file": "ratatui-widgets/src/list/rendering.rs",
+    "functions": [
+      "apply_scroll_padding_to_selected_index",
+      "largest_padding_that_fits",
+      "padded_bounds",
+      "padded_height"
+    ],
+    "suite": [
+      "-p",
+      "ratatui-widgets",
+      "--lib",
+      "list::rendering"
+    ]
+  },
+  "pulldown-cmark-1194": {
+    "url": "https://github.com/pulldown-cmark/pulldown-cmark/pull/1194",
+    "base": "584c92bc4d1d400fca52d9bf6eb27ebd685bcff5",
+    "head": "91a024f1fb35a57c838dbb18b89f4b96300bd6b6",
+    "title": "fix: Don't parse a table if there's whitespace that separates delimiter tokens",
+    "file": "pulldown-cmark/src/scanners.rs",
+    "functions": [
+      "feed_byte",
+      "finish",
+      "scan_table_head"
+    ],
+    "suite": [
+      "-p",
+      "pulldown-cmark",
+      "--test",
+      "lib"
+    ]
+  }
+}

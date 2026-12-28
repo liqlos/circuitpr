@@ -1,0 +1,146 @@
+[
+  {
+    "column": 9,
+    "end": 236,
+    "function": "apply_scroll_padding_to_selected_index",
+    "id": 1,
+    "line": 223,
+    "start": 212,
+    "text": "let last_valid_index = self.items.len().saturating_sub(1);"
+  },
+  {
+    "column": 9,
+    "end": 236,
+    "function": "apply_scroll_padding_to_selected_index",
+    "id": 2,
+    "line": 224,
+    "start": 212,
+    "text": "let selected = selected?.min(last_valid_index);"
+  },
+  {
+    "column": 9,
+    "end": 236,
+    "function": "apply_scroll_padding_to_selected_index",
+    "id": 3,
+    "line": 226,
+    "start": 212,
+    "text": "let padding = self.largest_padding_that_fits(selected, max_height);"
+  },
+  {
+    "column": 9,
+    "end": 236,
+    "function": "apply_scroll_padding_to_selected_index",
+    "id": 4,
+    "line": 227,
+    "start": 212,
+    "text": "let (first, last) = self.padded_bounds(selected, padding);"
+  },
+  {
+    "column": 9,
+    "end": 236,
+    "function": "apply_scroll_padding_to_selected_index",
+    "id": 5,
+    "line": 229,
+    "start": 212,
+    "text": "Some(if last >= last_visible_index {\n            last\n        } else if first < first_visible_index {\n            first\n        } else {\n            selected\n        })"
+  },
+  {
+    "column": 13,
+    "end": 236,
+    "function": "apply_scroll_padding_to_selected_index",
+    "id": 6,
+    "line": 230,
+    "start": 212,
+    "text": "last"
+  },
+  {
+    "column": 13,
+    "end": 236,
+    "function": "apply_scroll_padding_to_selected_index",
+    "id": 7,
+    "line": 232,
+    "start": 212,
+    "text": "first"
+  },
+  {
+    "column": 13,
+    "end": 236,
+    "function": "apply_scroll_padding_to_selected_index",
+    "id": 8,
+    "line": 234,
+    "start": 212,
+    "text": "selected"
+  },
+  {
+    "column": 9,
+    "end": 246,
+    "function": "largest_padding_that_fits",
+    "id": 9,
+    "line": 241,
+    "start": 238,
+    "text": "let max_padding = self.scroll_padding.min(self.items.len());"
+  },
+  {
+    "column": 9,
+    "end": 246,
+    "function": "largest_padding_that_fits",
+    "id": 10,
+    "line": 242,
+    "start": 238,
+    "text": "(1..=max_padding)\n            .take_while(|&padding| self.padded_height(selected, padding) <= max_height)\n            .last()\n            .unwrap_or(0)"
+  },
+  {
+    "column": 9,
+    "end": 252,
+    "function": "padded_height",
+    "id": 11,
+    "line": 250,
+    "start": 248,
+    "text": "let (first, last) = self.padded_bounds(selected, padding);"
+  },
+  {
+    "column": 9,
+    "end": 252,
+    "function": "padded_height",
+    "id": 12,
+    "line": 251,
+    "start": 248,
+    "text": "self.items[first..=last].iter().map(ListItem::height).sum()"
+  },
+  {
+    "column": 9,
+    "end": 261,
+    "function": "padded_bounds",
+    "id": 13,
+    "line": 257,
+    "start": 254,
+    "text": "let last_valid_index = self.items.len().saturating_sub(1);"
+  },
+  {
+    "column": 9,
+    "end": 261,
+    "function": "padded_bounds",
+    "id": 14,
+    "line": 258,
+    "start": 254,
+    "text": "let first = selected.saturating_sub(padding);"
+  },
+  {
+    "column": 9,
+    "end": 261,
+    "function": "padded_bounds",
+    "id": 15,
+    "line": 259,
+    "start": 254,
+    "text": "let last = selected.saturating_add(padding).min(last_valid_index);"
+  },
+  {
+    "column": 9,
+    "end": 261,
+    "function": "padded_bounds",
+    "id": 16,
+    "line": 260,
+    "start": 254,
+    "text": "(first, last)"
+  }
+]

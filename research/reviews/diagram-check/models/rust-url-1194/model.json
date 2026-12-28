@@ -1,0 +1,36 @@
+{
+  "title": "Reject missing hosts after credentials",
+  "observations": [
+    "The last at sign determines the host check, including when userinfo is empty.",
+    "A missing host after the last at sign exits before host parsing.",
+    "Host parsing can fail before the explicit empty-host check."
+  ],
+  "actions": {
+    "1": "Append first slash",
+    "2": "Append second slash",
+    "4": "Parse userinfo",
+    "7": "Parse host and port",
+    "8": "Check for missing host with authority",
+    "9": "Reject empty host",
+    "11": "Parse path start",
+    "12": "Parse query and fragment",
+    "19": "Log another at sign",
+    "20": "Log first at sign",
+    "21": "Remember last at sign",
+    "27": "Reject EOF after at sign",
+    "28": "Reject delimiter after at sign",
+    "30": "Return unchanged input without at sign",
+    "31": "Return remaining input after initial at sign",
+    "49": "Append credential separator",
+    "50": "Return parsed userinfo"
+  },
+  "phases": {
+    "scan": "20 21 (19 21)*",
+    "userinfo": "30 | scan (27 | 28 | 31 | 49? 50)",
+    "host": "7 (8 (9 | 11 12))?",
+    "authority": "1 2 4 (30 host | scan (27 | 28 | (31 | 49? 50) host))",
+    "call": "userinfo | authority"
+  },
+  "diagram": "call*",
+  "scope": "One serial test may call either instrumented function repeatedly. The last at sign is checked for EOF or /, ?, #, and backslash for special schemes. An initial at sign with a valid host returns at 31. Credential serialization is projected away except for the separator. Host parsing may return an error before 8, and a missing host with serialized authority takes 9. Other unlisted operations are opaque."
+}
