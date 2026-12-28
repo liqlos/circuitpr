@@ -2,6 +2,17 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 04:25 UTC · Complete · Target-aware MIR normalization verified
+
+- Branch `main`, current local commit `79fa1bce2a81202b8cbdb69c85eaafe1aa6c6498`, ahead of `origin/main` by eight and not pushed; UTC is 04:25:44. Added target-aware `usize` normalization in `crates/mir/src/lib.rs`, used by `apps/circuit/src/verification/verify.rs`, with 32-bit and 64-bit regression coverage in `crates/mir/tests/extraction.rs`. An initial broader normalization also changed MIR `isize` discriminants and caused two native failures; the final change leaves `isize` untouched, and those regressions pass again. Changed paths for this checkpoint: `crates/mir/src/lib.rs`, `crates/mir/tests/extraction.rs`, `apps/circuit/src/verification/verify.rs`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Verified: the focused target test, full `cargo test --workspace -- --include-ignored`, root and driver clippy, 31 compiler tests, 9 measurement tests, seven PR-reader tests, formatting and diff checks all pass. The final Home Lab run of `rust-itertools/itertools#1131` has `rustc-mir` on both sides but remains explicitly open on `std::ops::RangeInclusive::<u64>::new`; `.tools/itertools-1131-mir-final.html` and `.json` preserve that result. The separate native replay still has one 64-bit distinguishing case and is not a MIR proof.
+- Next concrete action: save the authorized local commit and continue the remaining objective work through 11:29:51 UTC. No push is performed.
+
+## 2026-12-28 04:20 UTC · Active · Target-aware MIR normalization started
+
+- Branch `main`, current local commit `79fa1bce2a81202b8cbdb69c85eaafe1aa6c6498`, ahead of `origin/main` by eight and not pushed; UTC is approximately 04:20. The fresh itertools MIR run reached a precise `unsupported input type usize` diagnostic after compiler definition facts were supplied. The next change normalizes MIR pointer-sized integer types using the selected Cargo target: 32-bit targets use `u32`/`i32`, 64-bit targets use `u64`/`i64`, and an unknown or missing target remains conservative. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`; implementation files will be recorded in the next checkpoint.
+- Next concrete action: add focused target-normalization and real-PR regressions, then rerun the fresh PR comparison and full verification.
+
 ## 2026-12-28 04:20 UTC · Active · Fresh PR native correction replay verified
 
 - Branch `main`, current local commit `f38e63f8b667def979bad425c0dafa4c97016093`, ahead of `origin/main` by seven and not pushed; UTC is approximately 04:20. Added `research/reviews/itertools/run.py` and its README for the pinned `rust-itertools/itertools#1131` correction. The standalone native harness uses the exact base/head helper sources with only explicit renaming and qualification adjustments. On the recorded 64-bit host, `C(21,19)` is a base panic versus head `ok:210`; `C(27,7)`, `C(5,2)`, `C(0,0)` and `C(3,5)` match the independent contract on both sides. The output is `.tools/itertools-1131-native.json`. This is native behavioral evidence, not a MIR proof or full upstream test run. Changed paths for this checkpoint: `research/reviews/itertools/run.py`, `research/reviews/itertools/README.md`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.

@@ -2686,7 +2686,56 @@ pub struct Index {
     constants: BTreeMap<String, Option<Function>>,
 }
 
+fn target_pointer_width(target: &str, deadline: Option<std::time::Instant>) -> Result<u32, String> {
+    let mut command = Command::new("rustc");
+    command.args(["--print", "cfg", "--target", target]);
+    let output =
+        process::output_until(&mut command, deadline).map_err(|error| error.to_string())?;
+    if !output.status.success() {
+        return Err(format!(
+            "rustc target configuration failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    let width = text
+        .lines()
+        .find_map(|line| {
+            line.strip_prefix("target_pointer_width=\"")?
+                .strip_suffix('"')?
+                .parse::<u32>()
+                .ok()
+        })
+        .ok_or_else(|| format!("rustc did not report pointer width for {target}"))?;
+    if !matches!(width, 32 | 64) {
+        return Err(format!("unsupported pointer width {width} for {target}"));
+    }
+    Ok(width)
+}
+
+fn normalize_target(
+    text: &str,
+    target: &str,
+    deadline: Option<std::time::Instant>,
+) -> Result<String, String> {
+    let width = target_pointer_width(target, deadline)?;
+    let unsigned = if width == 32 { "u32" } else { "u64" };
+    Ok(text.replace("usize", unsigned))
+}
+
 impl Index {
+    pub fn new_for_target(
+        text: &str,
+        target: &str,
+        deadline: Option<std::time::Instant>,
+    ) -> Result<Self, String> {
+        if target.is_empty() {
+            return Self::new(text, deadline);
+        }
+        let normalized = normalize_target(text, target, deadline)?;
+        Self::new(&normalized, deadline)
+    }
+
     pub fn new(text: &str, deadline: Option<std::time::Instant>) -> Result<Self, String> {
         functions(text, deadline)
     }

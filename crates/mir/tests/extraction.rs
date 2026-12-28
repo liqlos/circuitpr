@@ -482,6 +482,70 @@ fn optimized_payouts_and_qualified_same_named_functions() {
 }
 
 #[test]
+fn target_pointer_types_are_normalized() {
+    use std::{
+        fs,
+        process::Command,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let root = std::env::temp_dir().join(format!("circuit-mir-target-{nonce}"));
+    let project = root.join("project");
+    fs::create_dir_all(project.join("src")).unwrap();
+    fs::write(
+        project.join("Cargo.toml"),
+        "[package]\nname=\"pointer-test\"\nversion=\"0.1.0\"\nedition=\"2024\"\n",
+    )
+    .unwrap();
+    fs::write(
+        project.join("src/lib.rs"),
+        "pub fn increment(x: usize) -> usize { x + 1 }\n",
+    )
+    .unwrap();
+    let status = Command::new("cargo")
+        .current_dir(&project)
+        .args(["generate-lockfile", "--offline"])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let build = circuit_mir::compile(&project, "pointer-test", &root.join("target")).unwrap();
+    let extracted = circuit_mir::Index::new_for_target(&build.mir, &build.target, None)
+        .unwrap()
+        .for_binding("increment", None);
+    assert!(extracted.schema.is_some(), "{:?}", extracted.diagnostics);
+    let schema = extracted.schema.unwrap();
+    let entry = schema.entry_node().unwrap();
+    let cfg = Command::new("rustc")
+        .args(["--print", "cfg", "--target", &build.target])
+        .output()
+        .unwrap();
+    assert!(cfg.status.success());
+    let cfg = String::from_utf8(cfg.stdout).unwrap();
+    let width = cfg
+        .lines()
+        .find_map(|line| {
+            line.strip_prefix("target_pointer_width=\"")?
+                .strip_suffix('"')?
+                .parse::<u32>()
+                .ok()
+        })
+        .unwrap();
+    let expected = if width == 32 { "u32" } else { "u64" };
+    assert_eq!(entry.inputs[0].ty, expected);
+    assert_eq!(entry.outputs[0].ty, expected);
+    let narrow = circuit_mir::Index::new_for_target(&build.mir, "i686-unknown-linux-gnu", None)
+        .unwrap()
+        .for_binding("increment", None);
+    let narrow_schema = narrow.schema.unwrap();
+    assert_eq!(narrow_schema.entry_node().unwrap().inputs[0].ty, "u32");
+    assert_eq!(narrow_schema.entry_node().unwrap().outputs[0].ty, "u32");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn primitive_scalar_methods_match_native_and_do_not_capture_local_names() {
     use circuit_execute::{Options, Outcome, execute};
     use circuit_mir::parse_with_sources;

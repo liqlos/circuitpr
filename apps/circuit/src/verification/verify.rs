@@ -620,7 +620,7 @@ impl<'a> Library<'a> {
     fn new(build: &'a circuit_mir::Build, deadline: Option<Instant>) -> Self {
         Self {
             build,
-            index: circuit_mir::Index::new(&build.mir, deadline),
+            index: circuit_mir::Index::new_for_target(&build.mir, &build.target, deadline),
         }
     }
     fn extract(
