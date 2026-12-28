@@ -2,9 +2,9 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
-## 2026-12-28 19:34 UTC · Active · Public release and authoring pilot
+## 2026-12-28 19:35 UTC · Complete · Public release and editing comparison
 
-- Main from 80f928b. README.md, docs/ROADMAP.md, inventory demo, research/workflow index and editing study ready. Gitleaks found no secrets in existing history or trial. Twenty-four agent sessions submitted 60 checkpoints. Replayed Rust and 20 models with Z3. All arms agreed on the disputed exception and kept manual branches. MIR proved 9/12 after hand edits. See research/workflow/editing/README.md to reproduce. Next push, change visibility on origin and check public access. Review pilot deferred.
+- Main from 80f928b. Published 80be0cf to origin/main, changed GitHub visibility and description and confirmed public metadata anonymously. README.md, docs/ROADMAP.md, inventory demo and research/workflow updated. Gitleaks found no leaks in 71 commits. Twenty-four isolated agent sessions submitted 60 changes to four small libraries. Every method retained manual code and selected the same reading of the ambiguous input. Strict MIR proved 9/12 after hand edits. Recheck with CARGO_NET_OFFLINE=true python3 -B research/workflow/editing/score.py and Z3 on PATH. Ignored .tools/edit-pilot/scores.json is local, archived submissions are tracked. Next decision is the deferred maintainer pilot in docs/ROADMAP.md.
 
 ## 2026-12-28 18:23 UTC · Complete · Callback counts
 
