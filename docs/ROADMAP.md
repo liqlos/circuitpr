@@ -6,6 +6,8 @@ The owner's acceptance criterion is a working review workflow: for a representat
 
 At the owner's 2026-12-28 stop, the supporting compiler and proof changes are saved locally. A real Tokio PR review produced a source-flow HTML report but no project-corresponding executable diagram, with three open scalar checks. The `payouts` code-to-diagram-to-code cycle builds, but strict verification remains open on an opaque `std::cmp::min::<u32>` call. These are explicit product gaps, not a claim that the working-version goal is complete.
 
+An independent read-only architecture review at 2026-12-28 01:54 UTC found the product direction sound but not yet acceptance-ready. Its main concern is two disconnected pipelines: lightweight AST/source-flow review for public PRs and schema/MIR-based comparison and generation for local projects. Before adding more formalism, the next product work is to make one real PR schema-backed end to end, complete the `payouts` bidirectional cycle with its manual partner block, and run a small developer pilot on known-correction PRs.
+
 ## Why this work comes first
 
 In the [16-PR experiment](../research/compiler/README.md#composition-results-and-limits), importing dependency bodies yielded no new verdicts. Most changed callers never reached comparison. Find where the translation loses them before adding more callees.

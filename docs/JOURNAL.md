@@ -2,6 +2,18 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 01:54 UTC · Complete · Independent architecture preview recorded
+
+- Branch `main`, starting commit `5650fea`; the previously saved commit `35b2e709945f4b6535c9945341fd9c47fbd14275` had been pushed to `origin/main`. UTC is 01:54:16. The read-only agent `ses_d45a9710affeUEdugVdNHv8nfi` completed without editing files, committing, pushing or starting background jobs. Changed paths for this checkpoint: `docs/JOURNAL.md`, `docs/ROADMAP.md` and ignored `.tools/continuation-progress.md`.
+- Verdict: the product direction is sound, but the current work does not yet satisfy the owner's acceptance criterion. Public-PR review uses AST/source-flow reading without a project schema, while schema/MIR comparison and generation serve local projects. The Tokio report has 9 changed files and 3 open scalar checks; the generated `payouts` artifact remains open on `std::cmp::min::<u32>` and does not demonstrate the complete manual-work-preserving cycle. The main architectural risk is two disconnected review pipelines, which can favor compiler and proof formalisms over the actual PR experience.
+- Next product priorities: make one real PR schema-backed end to end with an executable before/after diagram, source links, a distinguishing scenario and explicit open coverage; complete the `payouts` bidirectional cycle including its manual partner block; run a small developer pilot before adding more formalism. No new experiment was started. Eight-hour goal start remains `2026-12-28 00:32:07 UTC`; review at `08:32:07 UTC`.
+
+## 2026-12-28 01:49 UTC · Active · GitHub push and independent architecture preview
+
+- Branch `main`; starting commit `5650fea`; current commit `35b2e709945f4b6535c9945341fd9c47fbd14275` was pushed to `origin/main` at UTC 01:49:10. Aleksei authorized the GitHub push and requested a subsequent independent architectural preview. The working tree was clean after push. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Objective for the independent agent: assess whether the overall direction serves the owner's product goal—a representative real PR with a project-corresponding behavior diagram, low error probability, and bidirectional code generation—rather than merely reporting successful formalisms or tests. The agent must be read-only, inspect current source/docs and the recorded Tokio PR and generated-payout evidence, and return prioritized findings with file references. No new experiment or source edit is authorized by this checkpoint.
+- Next dispatch the read-only agent, record its findings, then save and push the review checkpoint. Eight-hour goal start remains `2026-12-28 00:32:07 UTC`.
+
 ## 2026-12-28 01:45 UTC · Stopped · Current state saved for local commit
 
 - Branch `main`, starting commit `5650fea`; generated archives and the tracked `research/compiler/composition.json` baseline are preserved. UTC is 01:45:34. Aleksei stopped the run and authorized saving the current state with local commits; no push is performed. The supporting compiler, replay, string and arithmetic changes are included in the current diff. Changed paths: `Cargo.lock`, `apps/circuit`, `compiler`, `crates`, `research/compiler` and `docs`.
