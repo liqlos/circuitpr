@@ -2,6 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 15:56 UTC · Active · Shared branches, calls and vector transfer
+
+- Main from d7a316d. Pending reviewer pilot deferred. Freeze general MIR rules before evaluation. Select new merged multi-function Rust changes by size and buildability using GitHub PR metadata and pinned Git heads. Check code-side exclusions against real executions and synthetic controls. Separate lost abstraction from confirmed errors. Next inspect research/reviews/containment and local Rust toolchains. Local only.
+
 ## 2026-12-28 15:52 UTC · Complete · Extra paths in diagrams
 
 - Main from `84f8e8c`. Protocol in `06a9100`. [Study and replay](../research/reviews/containment/README.md) plus review index and roadmap. Rebuilt marked suites, 2,419 passes and 748 matching hit sequences. Fixed duplicate workspace dumps by requiring equal graphs and resumed from .tools/inclusion/verified. Product and ABC agreed on 40 comparisons after correcting the observation alphabet. Nine genuine broadenings refuted, one redundant edit. Exploratory vector refinement found a path in the original clap diagram. Seven controls passed. Compiler 33 and native 13 checks passed.
