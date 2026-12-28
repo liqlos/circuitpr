@@ -370,6 +370,35 @@ def output(ty, value):
     return signed(value, ty)
 
 
+def restricted_shapes(ty):
+    if isinstance(ty, list):
+        return set().union(*(restricted_shapes(field) for field in ty))
+    if isinstance(ty, dict):
+        if "string" in ty:
+            return {"bounded_strings"}
+        if "atomic" in ty:
+            return {"atomic_snapshot"}
+        if "reference" in ty:
+            return restricted_shapes(ty["reference"])
+        if "fields" in ty:
+            return restricted_shapes(ty["fields"])
+    return set()
+
+
+def string_domains(ty):
+    if isinstance(ty, list):
+        return [domain for field in ty for domain in string_domains(field)]
+    if isinstance(ty, dict):
+        if "string" in ty:
+            string_values(ty)
+            return [ty["string"]]
+        if "reference" in ty:
+            return string_domains(ty["reference"])
+        if "fields" in ty:
+            return string_domains(ty["fields"])
+    return []
+
+
 def compare(left, right, seconds=2.0):
     if not left or not right:
         return {"status": "unknown", "reason": "unsupported MIR", "checked": 0}
@@ -382,6 +411,37 @@ def compare(left, right, seconds=2.0):
         return {"status": "unknown", "reason": str(error), "checked": 0}
     if left_types != right_types or left_result != right_result:
         return {"status": "unknown", "reason": "different types", "checked": 0}
+    scopes = set().union(*(restricted_shapes(t) for t in left["inputs"]))
+    scopes.update(restricted_shapes(left["result"]) - {"atomic_snapshot"})
+    contexts = [p.get("context") for p in (left, right)]
+    loads = [getattr(c, "atomic_loads", 0) for c in contexts]
+
+    def finding(result):
+        if any(getattr(c, "atomic_loads", 0) != n for c, n in zip(contexts, loads)):
+            scopes.add("atomic_snapshot")
+        if not scopes:
+            return result
+        bounded = dict(result, scope=sorted(scopes))
+        if "bounded_strings" in scopes:
+            domains = []
+            for ty in [*left["inputs"], left["result"]]:
+                for spec in string_domains(ty):
+                    if spec not in domains:
+                        domains.append(spec)
+            bounded["string_domains"] = domains
+        if "atomic_snapshot" in scopes:
+            bounded["atomic_assumption"] = (
+                "All loads observe the fixed input value; synchronization and ordering effects are ignored."
+            )
+        if result["status"] == "different" and scopes == {"bounded_strings"}:
+            return dict(result, bounded=bounded)
+        return {
+            "status": "unknown",
+            "reason": "restricted comparison domain or effects",
+            "checked": result["checked"],
+            "bounded": bounded,
+        }
+
     checked = 0
     deadline = time.monotonic() + seconds
     try:
@@ -404,14 +464,14 @@ def compare(left, right, seconds=2.0):
             b = output(right["result"], run(right, other, deadline))
             checked += 1
             if a != b:
-                return {
+                return finding({
                     "status": "different",
                     "witness": logical,
                     "left": a,
                     "right": b,
                     "checked": checked,
-                }
-        return {"status": "equal", "checked": checked}
+                })
+        return finding({"status": "equal", "checked": checked})
     except (
         RecursionError,
         TimeoutError,

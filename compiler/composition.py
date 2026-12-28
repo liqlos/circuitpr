@@ -164,7 +164,9 @@ class Context:
         self.environment = environment
         self.environment_fingerprint = None
         self.cache_hits = 0
+        self.atomic_loads = 0
         self.rows = {}
+        self.effect_info = {}
         self.fingerprints = {}
         self.compilations = {}
         for path in folder.glob("*.jsonl"):
@@ -176,6 +178,19 @@ class Context:
                     if key in self.programs and self.programs[key] != program:
                         program = None
                     self.programs[key] = program
+                    inputs = (program or {}).get("inputs", [])
+                    atomic_load = (
+                        (row.get("external") or "").endswith("::load")
+                        and bool(inputs)
+                        and isinstance(inputs[0], dict)
+                        and isinstance(inputs[0].get("reference"), dict)
+                        and "atomic" in inputs[0]["reference"]
+                    )
+                    info = (tuple(row.get("effects") or []), bool(row.get("calls")), atomic_load)
+                    if key in self.effect_info and self.effect_info[key] != info:
+                        self.effect_info[key] = None
+                    else:
+                        self.effect_info[key] = info
                     if self.cache is not None:
                         if key in self.rows and self.rows[key] != row:
                             self.rows[key] = None
@@ -259,6 +274,19 @@ class Context:
     def apply(self, key, args, deadline):
         from scalar import run
 
+        info = self.effect_info.get(key)
+        if info is None:
+            raise ValueError(f"unsupported or absent callee {self.names.get(key, key)}")
+        effects, calls, atomic_load = info
+        effects = set(effects)
+        atomic_load = atomic_load and effects <= {"external", "panic"}
+        if effects & {"indirect", "drop", "async"} or (
+            "external" in effects and not atomic_load and not calls
+        ):
+            raise ValueError("unsupported callee effects")
+        if atomic_load:
+            self.atomic_loads += 1
+        loads_before = self.atomic_loads
         obligation = (key, immutable(args))
         if obligation in self.proved:
             self.reused += 1
@@ -277,8 +305,9 @@ class Context:
         self.active.add(obligation)
         try:
             value = run(dict(program, context=self), args, deadline)
-            self.proved[obligation] = value
-            if cache_key is not None:
+            if not atomic_load and self.atomic_loads == loads_before:
+                self.proved[obligation] = value
+            if cache_key is not None and not atomic_load and self.atomic_loads == loads_before:
                 self.cache[cache_key] = value
             return value
         finally:

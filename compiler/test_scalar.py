@@ -18,12 +18,51 @@ import scalar
 
 HERE = Path(__file__).resolve().parent
 DRIVER = Path(os.environ.get("CIRCUIT_RUSTC", HERE / "target/release/circuit-rustc"))
+ATOMIC_ASSUMPTION = (
+    "All loads observe the fixed input value; synchronization and ordering effects are ignored."
+)
+STRING_DOMAINS = [{"alphabet": ["a", "b"], "max_len": 2}]
 
 
 @unittest.skipUnless(
     DRIVER.is_file() and shutil.which("rustc"), "build the Rust driver first"
 )
 class ScalarTests(unittest.TestCase):
+    def test_atomic_double_read_is_scoped_and_never_memoized(self):
+        rows = self.compile_rows("""
+            use std::sync::atomic::{AtomicBool, Ordering};
+            pub fn twice(x: &AtomicBool) -> bool {
+                x.load(Ordering::Relaxed) == x.load(Ordering::Relaxed)
+            }
+            pub fn always(x: &AtomicBool) -> bool { true }
+        """, with_context=True, include_external=True, cache={})
+        by_name = {row["name"]: row for row in rows if row.get("name")}
+        twice = by_name["twice"]["program"]
+        result = scalar.compare(twice, by_name["always"]["program"])
+        self.assertEqual(result["status"], "unknown")
+        self.assertEqual(result["bounded"]["status"], "equal")
+        self.assertEqual(result["bounded"]["scope"], ["atomic_snapshot"])
+        context = twice["context"]
+        before = context.atomic_loads
+        scalar.run(twice, [0], time.monotonic() + 1)
+        self.assertEqual(context.atomic_loads - before, 2)
+        self.assertFalse(any("load" in context.names[key] for key, _ in context.proved))
+
+    def test_restricted_shapes_are_recursive(self):
+        string = {"string": {"alphabet": ["a", "b"], "max_len": 2}}
+        atomic = {"atomic": "AtomicBool", "value": "bool"}
+        shape = [{"record": "R", "fields": [{"reference": string},
+                                            {"reference": atomic}]}]
+        self.assertEqual(scalar.restricted_shapes(shape),
+                         {"bounded_strings", "atomic_snapshot"})
+        program = {"inputs": shape, "result": "bool", "blocks": [
+            [[[[0, []], ["const", 1]]], ["return"]]
+        ]}
+        result = scalar.compare(program, program)
+        self.assertEqual(result["status"], "unknown")
+        self.assertEqual(result["bounded"]["scope"],
+                         ["atomic_snapshot", "bounded_strings"])
+
     def compile_rows(
         self, source, with_context=False, cache=None, include_external=False, crate_name="fixture"
     ):
@@ -196,7 +235,14 @@ class ScalarTests(unittest.TestCase):
                     context=by_name[right]["program"]["context"],
                 ),
             )
-            self.assertEqual(result, {"status": "equal", "checked": 2})
+            if left == "make_bool":
+                self.assertEqual(result, {"status": "equal", "checked": 2})
+            else:
+                self.assertEqual(result["status"], "unknown")
+                self.assertEqual(result["bounded"], {
+                    "status": "equal", "checked": 2, "scope": ["atomic_snapshot"],
+                    "atomic_assumption": ATOMIC_ASSUMPTION
+                })
         for name in ("variable", "release", "acqrel"):
             program = dict(
                 by_name[name]["program"],
@@ -456,10 +502,15 @@ class ScalarTests(unittest.TestCase):
                 by_name[right]["program"],
                 context=by_name[right]["program"]["context"],
             )
-            self.assertEqual(
-                scalar.compare(left_program, right_program),
-                {"status": "equal", "checked": checked},
-            )
+            result = scalar.compare(left_program, right_program)
+            if left.startswith("load_"):
+                self.assertEqual(result["status"], "unknown")
+                self.assertEqual(result["bounded"], {
+                    "status": "equal", "checked": checked, "scope": ["atomic_snapshot"],
+                    "atomic_assumption": ATOMIC_ASSUMPTION
+                })
+            else:
+                self.assertEqual(result, {"status": "equal", "checked": checked})
         left_program = dict(
             by_name["make_u8"]["program"],
             context=by_name["make_u8"]["program"]["context"],
@@ -577,6 +628,8 @@ class ScalarTests(unittest.TestCase):
             pub fn constant(x: &str) -> u8 { 7 }
             pub fn other(x: &str) -> u8 { 7 }
             pub fn different(x: &str) -> u8 { 8 }
+            pub fn short(x: &str) -> bool { x.len() <= 2 }
+            pub fn always(_: &str) -> bool { true }
             pub fn constant_len(x: &str) -> usize { 1 }
             pub fn length(x: &str) -> usize { x.len() }
             pub fn empty(x: &str) -> bool { x.is_empty() }
@@ -611,13 +664,22 @@ class ScalarTests(unittest.TestCase):
         self.assertIsNone(unsupported["program"])
         self.assertEqual(unsupported["effects"], [])
         constant = by_name["constant"]["program"]
+        short = scalar.compare(by_name["short"]["program"], by_name["always"]["program"])
+        self.assertEqual(short["status"], "unknown")
+        self.assertEqual(short["bounded"]["checked"], 7)
+        witness = scalar.compare(constant, by_name["different"]["program"])
+        self.assertEqual(witness["status"], "different")
+        self.assertEqual(witness["witness"], [""])
         self.assertEqual(
-            scalar.compare(constant, by_name["other"]["program"]),
-            {"status": "equal", "checked": 7},
+            scalar.compare(constant, by_name["other"]["program"])["bounded"],
+            {"status": "equal", "checked": 7, "scope": ["bounded_strings"],
+             "string_domains": STRING_DOMAINS},
         )
         self.assertEqual(
-            scalar.compare(constant, by_name["different"]["program"]),
+            scalar.compare(constant, by_name["different"]["program"])["bounded"],
             {
+                "scope": ["bounded_strings"],
+                "string_domains": STRING_DOMAINS,
                 "status": "different",
                 "witness": [""],
                 "left": 7,
@@ -640,8 +702,10 @@ class ScalarTests(unittest.TestCase):
         self.assertEqual(
             scalar.compare(
                 by_name["length"]["program"], by_name["constant_len"]["program"]
-            ),
+            )["bounded"],
             {
+                "scope": ["bounded_strings"],
+                "string_domains": STRING_DOMAINS,
                 "status": "different",
                 "witness": [""],
                 "left": 0,

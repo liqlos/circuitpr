@@ -294,8 +294,17 @@ class MatrixTests(unittest.TestCase):
         ):
             shared = list(compiler_measure.measure(1, rows, 0, shared_cache={}))[0]
             plain = list(compiler_measure.measure(1, rows, 0))[0]
+            with patch("scalar.compare", return_value={
+                "status": "unknown", "checked": 7,
+                "bounded": {"status": "equal", "scope": ["bounded_strings"],
+                            "string_domains": [{"alphabet": ["a", "b"], "max_len": 2}]},
+            }):
+                bounded = list(compiler_measure.measure(1, rows, 0))[0]
         self.assertEqual(shared["evidence"][0]["cache_hits"], [1, 0])
         self.assertNotIn("cache_hits", plain["evidence"][0])
+        self.assertEqual(bounded["status"], "unknown")
+        self.assertIn("bounded", bounded["metrics"])
+        self.assertEqual(bounded["evidence"][0]["bounded"]["status"], "equal")
 
     def test_unmatched_fact_keeps_lowering_diagnostic(self):
         rows = [dict(path="src/lib.rs", function="f")]

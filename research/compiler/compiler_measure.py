@@ -216,6 +216,7 @@ def measure(n, rows, seconds, complete=True, valid_builds=None, shared_cache=Non
             "paired": bool(pairs),
             "only_partial": not pairs and i in seen,
             "unmapped": i not in seen,
+            "bounded": False,
         }
         verdict = "unknown"
         evidence = []
@@ -279,6 +280,8 @@ def measure(n, rows, seconds, complete=True, valid_builds=None, shared_cache=Non
                     ]
                     flags["composed"] = True
                 comparison = compare(*programs, seconds=seconds)
+                if "bounded" in comparison:
+                    flags["bounded"] = True
                 if "context" in programs[0]:
                     comparison["proved_inputs"] = [len(c.proved) for c in contexts[cfg]]
                     comparison["reused"] = [c.reused for c in contexts[cfg]]
