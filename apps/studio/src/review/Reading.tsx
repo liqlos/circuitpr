@@ -18,7 +18,10 @@ type Shift={arithmetic?:Arithmetic,decision?:Predicate,kind:string,before?:At,af
 type Fragment={status:Status,scope:string,summarized_loop:boolean,ranges?:Interval[],example?:Example,exact?:Expr}
 type FunctionCheck={path:string,function:string,status:Status,reason:string,example?:Example,exact?:Expr,fragment?:Fragment,trace?:ActionResult}
 type Study={slug:string,repo:string,pr:number,discussion:string,original:boolean,steps:{title:string,body:string,section:number,line:number}[]}
+type ReplayOutcome={kind:'returned'|'panic',value:string,path:string,line:number,symbol:string}
+type Replay={base:string,head:string,package:string,toolchain:string,target:string,tried:number,notes:string[],reason?:string,witness?:{call:string,program:string,before:ReplayOutcome,after:ReplayOutcome,control?:{call:string,value:string}}}
 export type Reading={
+  replay?:Replay,
   title:string,context?:string,pr?:string,base?:string,head:string,before:Section[],after:Section[],
   observations?:{base?:string,head?:string,scope:string,columns:string[],rows:string[][],details?:string[]},study?:Study,
   shifts?:Shift[],checks?:FunctionCheck[],
@@ -472,7 +475,64 @@ function Coverage({r}:{r:Reading}){
   </div>
 }
 
-function Report({r}:{r:Reading}){
+function replayCommand(replay:Replay){
+  const pkg = replay.package
+  if(!/^[A-Za-z0-9_-]+$/.test(pkg))return 'Select the package in the workspace manifest.'
+  return [
+    'root=$(pwd)',
+    'client=$(mktemp -d)',
+    'cargo init --bin --name replay_client --edition 2021 "$client"',
+    'manifest=$(cargo metadata --format-version 1 --no-deps | jq -r \'.packages[] | select(.name=="'+pkg+'") | .manifest_path\')',
+    'cargo add --manifest-path "$client/Cargo.toml" --path "$(dirname "$manifest")"',
+    '# Paste the program above into "$client/src/main.rs"',
+    'cargo run --quiet --manifest-path "$client/Cargo.toml"'
+  ].join('\n')
+}
+
+function ReplayReport({r,inspect}:{r:Reading,inspect:()=>void}){
+  const replay=r.replay!
+  const witness=replay.witness
+  const pr=ext(r.pr)
+  const repo=pr?.split('/').slice(3,5).join('/')
+  function link(out:ReplayOutcome,side:Focus['side']){
+    return sourceURL({...r,base:replay.base,head:replay.head},side,out.path,out.line)
+  }
+  return <div className="replay-page">
+    <header className="replay-header"><Brand/>{pr&&<a href={pr} target="_blank" rel="noreferrer">{repo} · PR #{pr.split('/').pop()} <ArrowUpRight size={14}/></a>}</header>
+    <main className="replay-main">
+      <div className="replay-eyebrow">Public behavior comparison</div>
+      <h1>{r.title}</h1>
+      {witness?<>
+        <p className="replay-intro">The same public call produced different results in the two revisions. Source links show where the call ran.</p>
+        <section aria-label="Observed results" className="replay-diagram">
+          <div className="replay-call"><small>Input · Rust</small><code>{witness.call}</code></div>
+          <div className="replay-connect" aria-hidden="true"><i/><i/></div>
+          <div className="replay-results">{([['Before',witness.before,replay.base,'before'],['After',witness.after,replay.head,'after']] as const).map(([label,out,sha,side])=>{
+            const href=link(out,side)
+            return <section key={side} className="replay-result">
+              <header><strong>{label}</strong><code>{sha.slice(0,8)}</code></header>
+              <small>{out.kind==='panic'?'Panicked':'Returned'}</small>
+              <pre>{out.value}</pre>
+              {href&&<a href={href} target="_blank" rel="noreferrer">Executed · {out.symbol} · {out.path.split('/').pop()}:{out.line} <ArrowUpRight size={13}/></a>}
+            </section>
+          })}</div>
+        </section>
+        {witness.control&&<p className="replay-control">Unchanged example · <code>{witness.control.call}</code> → <code>{witness.control.value}</code></p>}
+        <details className="replay-details"><summary>Rust program</summary><pre>{witness.program}</pre>
+          <p>Run from the workspace root of each listed revision using jq and the recorded Rust toolchain. Use a fresh directory for each run and trusted sources only.</p>
+          <pre>{replayCommand(replay)}</pre></details>
+      </>:<p className="replay-open">No distinguishing result confirmed. {replay.reason||'The search remains open.'}</p>}
+      <p className="replay-scope">{witness?'Each public call was run twice per revision. These observations cover the recorded inputs and build conditions only. They do not establish general correctness.':'The search did not confirm a distinguishing public call under the recorded build conditions.'}</p>
+      <details className="replay-details"><summary>Build and search details</summary>
+        <p>{replay.package} · {replay.toolchain} · {replay.target}</p><p>{replay.tried} candidates tried</p>
+        {replay.notes.map((n,i)=><p key={i}>{n}</p>)}
+      </details>
+      <button className="replay-inspect" onClick={inspect}>Inspect changes <ArrowUpRight size={14}/></button>
+    </main>
+  </div>
+}
+
+function Report({r,back}:{r:Reading,back?:()=>void}){
   const branches=r.before.length+r.after.length>0
   const compare=!!r.base&&(branches||r.files?.some(f=>f.text_change))
   const [tab,setTab]=useState(r.observations?'observed':compare?'changes':!r.after.length&&!r.before.length?'coverage':'paths')
@@ -484,6 +544,7 @@ function Report({r}:{r:Reading}){
   const discussion=ext(r.study?.discussion||(r.pr&&r.review_event?r.pr+'#'+r.review_event:r.pr))
   const origin=r.study?r.study.repo+' #'+r.study.pr:discussion?.slice(19).split('#')[0].replace('/pull/',' #')
   return <main>
+    {back&&<button className="replay-inspect" onClick={back}>← Public comparison</button>}
     <div className="read-meta">
       {discussion&&<a className="read-link" target="_blank" rel="noreferrer" href={discussion}><GitPullRequest/>{origin}<ArrowUpRight/></a>}
       {r.since&&<b>После прошлого просмотра</b>}
@@ -513,16 +574,19 @@ export default function Reader({data}:{data:Reading|Reading[]}){
   const [key,setKey]=useState(location.hash.slice(1))
   const r=items.find(x=>x.study?.slug===key)||items[0]
   const outer=useRef<HTMLDivElement>(null)
+  const [inspect,setInspect]=useState(false)
+  useEffect(()=>setInspect(false),[r])
   useEffect(()=>{
     const change=()=>setKey(location.hash.slice(1))
     window.addEventListener('hashchange',change)
     return ()=>window.removeEventListener('hashchange',change)
   },[])
   useEffect(()=>{document.title=r.title+' · CircuitPR';outer.current?.scrollTo(0,0)},[r])
+  if(r.replay&&!inspect)return <ReplayReport r={r} inspect={()=>setInspect(true)}/>
   return <div className="app reader" ref={outer}>
     <header><Brand/>{items.length>1?<label><select aria-label="Выбрать PR" value={r.study?.slug} onChange={e=>{location.hash=e.target.value}}>
       {items.map((item,i)=><option key={i} value={item.study?.slug}>{item.study?.repo.split('/').pop()} #{item.study?.pr} · {item.title}</option>)}
     </select><ChevronDown size={16}/></label>:<span>Обзор изменений</span>}</header>
-    <Report key={key} r={r}/>
+    <Report key={key} r={r} back={r.replay?()=>setInspect(false):undefined}/>
   </div>
 }

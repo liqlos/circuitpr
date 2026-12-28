@@ -1,0 +1,296 @@
+[
+  {
+    "pr": "1194",
+    "session": 2,
+    "arm": "screen",
+    "bits": "101",
+    "answer": "Authority parsing now rejects an empty host after the last @ even when userinfo precedes it. The previous check covered the special case where the first character was @ and missed cases with nonempty userinfo. The new check also handles end of input explicitly and recognizes slash, query, fragment and special-scheme backslash boundaries. This follows the authority-state failure rule quoted in the change. The observed a://@ case now returns EmptyHost while an authority with no @ can still be empty. Check multiple @ characters and non-special backslashes to ensure the last separator and scheme-specific boundaries are handled consistently."
+  },
+  {
+    "pr": "1194",
+    "session": 3,
+    "arm": "diff",
+    "bits": "001",
+    "answer": "Authority parsing now rejects an at-sign followed immediately by the end of input or an authority terminator, including when the at-sign occurs after other authority characters. The previous check only ran for the special case where the recorded at-sign position was zero, and it missed end of input. This prevents credentials or earlier authority text from obscuring a missing host. The check also correctly treats backslash as a terminator only for special schemes. I would verify multiple at-signs, ordinary userinfo followed by a host, and non-special URLs containing backslashes. Those cases exercise the distinction between an empty host and valid authority content."
+  },
+  {
+    "pr": "1194",
+    "session": 1,
+    "arm": "text",
+    "bits": "111",
+    "answer": "The authority parser now rejects an at-sign followed immediately by EOF or an authority delimiter, including backslash for special schemes. Previously the empty-host check was limited to the branch where the at-sign occurred at the beginning, and it missed EOF there as well. The observed a://@ now fails with EmptyHost, while a:// remains accepted. Checking the last at-sign handles cases with preceding credentials or additional at-signs too. I would verify repeated at-signs and empty hosts before slash, query and fragment, plus backslashes on both special and non-special schemes. A non-special backslash should remain eligible for host parsing."
+  },
+  {
+    "pr": "1194",
+    "session": 4,
+    "arm": "text",
+    "bits": "101",
+    "answer": "Authority parsing now rejects an at sign followed immediately by the end of input or an authority delimiter. Previously an authority such as `a://@` could be accepted with no host, losing the distinction between an empty authority and one containing userinfo. The new check covers any recorded at sign and treats backslash as a delimiter for special schemes only. Empty authorities without an at sign remain eligible for the existing handling. I would check repeated at signs and empty userinfo with a real host, as well as special-scheme backslashes, to ensure the last-at position and scheme distinction are respected."
+  },
+  {
+    "pr": "1194",
+    "session": 0,
+    "arm": "diff",
+    "bits": "001",
+    "answer": "The authority parser now rejects an at sign followed immediately by end of input or an authority delimiter, including backslash for special schemes. Previously the zero-position at-sign branch checked delimiters only when a following character existed, and other at-sign positions did not receive this check here. The new check runs before either branch, so userinfo followed by an empty host is rejected consistently. This appears consistent with the stated authority-state rule. Before merging, verify cases with multiple at signs and an empty host, as well as a valid host after userinfo. Check special and non-special schemes separately because backslash is only a delimiter for the former."
+  },
+  {
+    "pr": "1194",
+    "session": 5,
+    "arm": "screen",
+    "bits": "101",
+    "answer": "The authority parser now rejects an at sign followed immediately by end of input or an authority delimiter, including backslash for special schemes. Previously an empty host after userinfo could be accepted, as with a://@. Checking the last at sign also covers multiple userinfo separators. An ordinary empty authority without an at sign remains on its existing path. Verify cases with username or password before the final at sign, and distinguish special from non-special schemes for backslashes. This appears consistent with the cited authority-state rule and is worth merging if those boundaries hold."
+  },
+  {
+    "pr": "737",
+    "session": 1,
+    "arm": "text",
+    "bits": "111",
+    "answer": "checked_sub now handles a right operand whose negation overflows by adding one second to the left operand and then adding the representable remainder of the negated right operand. This allows MIN minus MIN to return zero while preserving None for genuinely unrepresentable differences. The normal checked-negation path is unchanged. The special case depends on the representation of seconds and nanoseconds, particularly the minimum seconds value and the sign of the fractional part. I would verify neighboring minimum values with nonzero nanoseconds and left operands near MAX, where the intermediate addition can overflow. The recorded MIN minus MAX result provides one useful overflow check."
+  },
+  {
+    "pr": "737",
+    "session": 2,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Checked subtraction now handles a right operand whose negation overflows. Instead of immediately returning None, it shifts one second into the left operand and adds a representable transformed right operand. This allows cases such as MIN minus MIN to return zero while retaining checked overflow behavior. The displayed comparison illustrates that correction, and MIN minus MAX still returns None. The key concern is the representation of signed seconds and nanoseconds at the boundaries. Check combinations with nonzero fractional seconds and left operands near both limits, including the intermediate checked addition, before relying on the algebra across all valid representations."
+  },
+  {
+    "pr": "737",
+    "session": 5,
+    "arm": "screen",
+    "bits": "101",
+    "answer": "checked_sub now handles a duration whose negation overflows by adding one second to the left operand and then adding the representable remainder of the negated right operand. This lets MIN minus MIN return zero instead of None. The ordinary path remains unchanged. The important check is the boundary arithmetic: verify cases near both ends, including nonzero nanoseconds and left operands for which adding one second overflows. The early return assumes the final subtraction cannot fit in that situation. The change looks reasonable if those cases confirm the representation and normalization rules."
+  },
+  {
+    "pr": "737",
+    "session": 3,
+    "arm": "diff",
+    "bits": "001",
+    "answer": "Checked subtraction now handles a right operand whose negation overflows. Previously checked_sub returned None immediately, even when subtracting that operand from a negative left operand produced a representable duration. The fallback adds one second to the left operand and constructs the remaining positive seconds and negated nanoseconds directly. The ordinary path is unchanged. The key merge check is boundary arithmetic around the minimum seconds value, including fractional nanoseconds and cases where the final result truly overflows. The intermediate addition must remain safe whenever the mathematical result fits. The documentation change also corrects the operation named in the saturating subtraction description."
+  },
+  {
+    "pr": "737",
+    "session": 4,
+    "arm": "text",
+    "bits": "101",
+    "answer": "Checked subtraction can now succeed when the right operand cannot itself be negated, notably when subtracting the minimum signed duration from itself. The fallback shifts one second onto the left operand and adds a representable negation of the adjusted right operand. This retains checked overflow handling for the final result. The arithmetic depends on the duration representation and the claim that overflow in the initial increment implies overflow in the difference. I would verify boundary cases with nonzero fractional seconds and left operands near the upper limit, alongside genuinely overflowing differences, before merging this change."
+  },
+  {
+    "pr": "737",
+    "session": 0,
+    "arm": "diff",
+    "bits": "001",
+    "answer": "Checked subtraction now handles the case where negating the right operand overflows. It first adds one second to the left operand, then adds a duration built from the maximum signed seconds value and the negated nanoseconds. This allows some representable differences that previously returned None. If the first addition overflows, the method still returns None. The algebra depends on the signed duration representation and its nanosecond invariants. I would check boundary cases with minimum seconds and nonzero nanoseconds of either permitted sign, along with left operands near both limits. The documentation correction accurately describes subtraction in the adjacent saturating method."
+  },
+  {
+    "pr": "1204",
+    "session": 2,
+    "arm": "text",
+    "bits": "101",
+    "answer": "The public opaque-host parser now rejects empty input with EmptyHost instead of returning an empty domain. This aligns its stated contract with the nonempty opaque-host definition and the regular host parser. Nonempty input still follows the existing conversion path. The internal URL parser can continue calling parse_opaque_cow directly, so its handling of URLs with empty hosts should remain unchanged. The recorded comparison confirms the empty string changes and a simple nonempty domain remains accepted. Check callers that may have relied on constructing an empty Domain through this public method, and verify the URL parser still accepts permitted empty-host cases."
+  },
+  {
+    "pr": "1204",
+    "session": 3,
+    "arm": "screen",
+    "bits": "101",
+    "answer": "The public Host::parse_opaque entry point now rejects an empty string with EmptyHost. Previously it returned an opaque domain containing an empty string. This makes its public contract consistent with the documented nonempty opaque-host definition and with Host::parse. Nonempty inputs still go through the same helper. The internal URL parser continues calling the helper directly, so the change should leave its handling of empty hosts intact. I would check that distinction in regression coverage, especially for URLs whose authority may legitimately be empty, because callers of the public method will now receive an error for a previously accepted input."
+  },
+  {
+    "pr": "1204",
+    "session": 5,
+    "arm": "text",
+    "bits": "101",
+    "answer": "The public Host::parse_opaque entry point now rejects empty input with EmptyHost. Previously it returned an empty domain, while nonempty opaque hosts still use the existing parser. The internal parse_opaque_cow path is deliberately unchanged so URL parsing can continue handling empty hosts according to its own rules. Verify the public API rejects only the empty string and that URL parsing with an allowed empty host still succeeds. This is a narrow contract correction if the public method is intended to represent the nonempty opaque host defined by the URL specification."
+  },
+  {
+    "pr": "1204",
+    "session": 1,
+    "arm": "diff",
+    "bits": "101",
+    "answer": "The public parse_opaque method now rejects an empty string with EmptyHost before calling the internal opaque host parser. Nonempty inputs still follow the existing parsing path. The internal helper remains available to URL parsing, where an empty host can have separate meaning. This makes the public method consistent with the documented nonempty opaque-host contract. The main compatibility consideration is that callers relying on an empty string succeeding will now receive an error. I would check that URL parsing of schemes permitting an empty host remains unchanged, and that normal opaque hosts still parse through the public entry point."
+  },
+  {
+    "pr": "1204",
+    "session": 4,
+    "arm": "diff",
+    "bits": "101",
+    "answer": "The public opaque-host parser now rejects an empty string with `EmptyHost` before calling the shared implementation. This makes its contract consistent with the documented nonempty opaque-host representation and with the public host parser. URL parsing still calls the internal helper directly, preserving its handling of URLs whose host is legitimately empty. That distinction is important because moving the check into the helper could change URL parsing. I would merge after checking both the direct empty-input result and an empty-host URL through the URL parser, together with a normal nonempty opaque host to confirm the wrapper still delegates successfully."
+  },
+  {
+    "pr": "1204",
+    "session": 0,
+    "arm": "screen",
+    "bits": "101",
+    "answer": "Host::parse_opaque now returns EmptyHost for an empty string. The recorded public call previously returned a successful empty domain, while a nonempty example remains unchanged. The guard is limited to the public entry point, and the internal opaque parser remains available to URL parsing. That distinction matters because the change explicitly relies on the URL parser handling empty hosts itself. The change looks reasonable if the public API promises a nonempty opaque host. Before merging, verify that URL parsing still accepts any supported empty-host forms and that nonempty opaque hosts retain their existing encoding behavior. This is an observable API compatibility change for callers passing empty strings."
+  },
+  {
+    "pr": "1394",
+    "session": 3,
+    "arm": "diff",
+    "bits": "001",
+    "answer": "The regex AST parser now resets its state before parsing, allowing a Parser instance to be reused. Previously parse_with_comments asserted that the offset was zero, so a second use could panic. Reset now also clears the capture counter, capture names and scratch storage, which matters for correct numbering and duplicate-name checks across calls. The existing position, whitespace and stack resets remain in place. I would verify reuse after both a successful parse and an error, particularly with named captures, comments and nested groups. Those cases can expose stale state that a second simple pattern would miss."
+  },
+  {
+    "pr": "1394",
+    "session": 1,
+    "arm": "text",
+    "bits": "001",
+    "answer": "Parser reuse now clears capture numbering, capture names and scratch storage during reset, and removes the assertion that prevented a second parse through the same parser. The existing reset still clears positions, comments and group and class stacks. The recorded repeated parse now succeeds. Clearing capture state is particularly important because stale names or indices could affect subsequent patterns. Before merging, check reuse after a failed parse and across patterns with different named captures, whitespace settings and comments. The reset restores the initial whitespace setting, which should keep flags from one parse from leaking into the next."
+  },
+  {
+    "pr": "1394",
+    "session": 2,
+    "arm": "screen",
+    "bits": "001",
+    "answer": "The regex parser now resets capture numbering and clears capture names and scratch storage along with its existing state. Removing the single-use assertion permits repeated parse_with_comments calls on the same parser, including after a failed parse. The recorded second parse previously panicked and now returns an AST. Clearing the additional state is important because stale capture names or indices could affect subsequent patterns. Check reuse across different patterns, especially after an error involving named captures or nested groups, and compare resulting capture numbering and comments against a fresh parser. The simple repeated literal alone does not establish full state isolation."
+  },
+  {
+    "pr": "1394",
+    "session": 4,
+    "arm": "text",
+    "bits": "001",
+    "answer": "Parser reuse now resets capture numbering, clears remembered capture names and scratch storage, and removes the assertion that prevented a subsequent parse from starting at a nonzero offset. This addresses state leaking between patterns, including reuse after a failed parse. The reset must remain consistent with the builder's initial state, since an otherwise successful parse could silently get incorrect capture indices or duplicate-name errors. I would check two successive patterns with named and numbered captures, and a failed pattern followed by a valid one. The observed repeated literal demonstrates reuse but does not exercise the newly cleared capture state."
+  },
+  {
+    "pr": "1394",
+    "session": 5,
+    "arm": "screen",
+    "bits": "001",
+    "answer": "The regex AST parser now resets capture numbering, remembered capture names and scratch storage on each parse, and removes the single-use assertion. Reusing a Parser can therefore succeed without stale state from the previous pattern. The reset also needs to work after a failed parse, since partial capture names or group state may have been recorded. Check two successive patterns with named captures and a failure followed by a valid parse, verifying numbering, duplicate-name detection and comments. The change is appropriately localized if the reset covers all mutable per-parse state."
+  },
+  {
+    "pr": "1394",
+    "session": 0,
+    "arm": "diff",
+    "bits": "001",
+    "answer": "The regex AST parser resets more of its internal state before parsing and removes the assertion that previously restricted it to one use. Capture numbering, capture names, and scratch storage are now cleared alongside the existing position and stack state. This should let a reused parser behave like a fresh one, including after a failed parse. The important risk is stale state influencing later patterns, especially duplicate-name detection or capture numbering. I would verify reuse across two successful parses and after an error, comparing AST spans and capture indices with fresh parser results. The reset appears targeted at the relevant state shown in the change."
+  },
+  {
+    "pr": "105",
+    "session": 4,
+    "arm": "screen",
+    "bits": "101",
+    "answer": "The demangler now preserves dollar-prefixed suffixes, so Mach-O names such as `$tlv$init` remain visible in the formatted result. Dot suffixes are retained when symbol-like, except for LLVM suffixes whose payload consists entirely of uppercase hexadecimal digits and @ characters. Invalid symbol-like suffixes are still discarded, and other suffix forms still invalidate demangling. This changes displayed names for callers relying on the previous stripped output. The heuristic deserves a boundary check for an empty `llvm.` payload, since `all` returns true for an empty iterator, and for mixed-case hex or other characters that should remain visible."
+  },
+  {
+    "pr": "105",
+    "session": 2,
+    "arm": "diff",
+    "bits": "001",
+    "answer": "This changes which symbol suffixes survive demangling. Dot suffixes are now discarded when they are not symbol-like or when the text after `llvm.` consists entirely of uppercase hexadecimal digits and @. Other symbol-like dot suffixes remain visible. Dollar-prefixed suffixes are now retained, including the cited Mach-O thread-local example. Other unexpected suffixes still invalidate demangling. The inverted condition also means non-symbol-like dot suffixes no longer remain visible. Before merging, check examples covering both vendor suffixes and malformed suffixes, including an empty suffix after `llvm.`, since the all-characters predicate accepts an empty string."
+  },
+  {
+    "pr": "105",
+    "session": 3,
+    "arm": "text",
+    "bits": "101",
+    "answer": "Demangling now preserves dollar-prefixed suffixes such as the Mach-O thread-local initializer suffix $tlv$init. Previously those suffixes were discarded, making distinct symbols display identically. The rewrite of the dot-suffix condition generally preserves the existing choice to discard LLVM-generated hexadecimal suffixes and retain symbol-like alternatives. This change is useful for identifying actual symbols in diagnostics. I would check the intended compatibility of displayed names for callers that relied on suffix removal, and cover dollar suffixes alongside LLVM hexadecimal and ordinary dot suffixes. The empty tail after llvm. also satisfies all(), so verify that edge case if it can reach this branch."
+  },
+  {
+    "pr": "105",
+    "session": 5,
+    "arm": "diff",
+    "bits": "001",
+    "answer": "Demangling changes which dot suffixes are discarded and preserves dollar-prefixed suffixes. Non-symbol-like dot suffixes are now discarded, as are LLVM suffixes consisting entirely of uppercase hexadecimal characters or @. Other symbol-like dot suffixes are retained. The dollar branch no longer clears the suffix, so callers may see it in formatted output. Check representative legacy and v0 symbols, including Mach-O thread-local names and ThinLTO suffixes. This heuristic affects displayed names and may conflate an empty LLVM suffix with a hexadecimal one. Confirm the intended treatment against actual compiler output before merging."
+  },
+  {
+    "pr": "105",
+    "session": 0,
+    "arm": "text",
+    "bits": "001",
+    "answer": "Demangling now preserves dollar-prefixed suffixes, including the recorded Mach-O thread-local example, and revises the heuristic for dot-prefixed suffixes. Non-symbol-like dot suffixes and LLVM suffixes consisting entirely of uppercase hexadecimal characters or at signs are discarded; other symbol-like suffixes are kept. The new LLVM check also treats an empty remainder as matching because all on an empty iterator is true. I would check that case and representative legitimate vendor suffixes before merging. Preserving dollar suffixes changes displayed names for existing callers, so confirm that the intended output includes the suffix and that invalid mangled inputs still remain invalid."
+  },
+  {
+    "pr": "105",
+    "session": 1,
+    "arm": "screen",
+    "bits": "101",
+    "answer": "The demangler now preserves dollar-prefixed suffixes, so a Mach-O symbol ending in $tlv$init retains that suffix in the displayed result. Dot-prefixed suffix handling is rewritten with equivalent boolean conditions: invalid symbol-like suffixes and LLVM suffixes consisting entirely of the specified uppercase hexadecimal characters or @ are discarded, while others are kept. Other unexpected suffixes still invalidate demangling. The main compatibility question is whether preserving every dollar-prefixed suffix is intended, including arbitrary suffixes unrelated to Mach-O. I would check those cases alongside LLVM suffixes and malformed dot suffixes, since callers may compare formatted demangled names exactly."
+  },
+  {
+    "pr": "1200",
+    "session": 3,
+    "arm": "text",
+    "bits": "101",
+    "answer": "Adding or removing a non-ASCII byte from an AsciiSet now leaves the set unchanged. Previously both methods indexed the ASCII mask using the full byte value and could panic for values above 127. This is consistent with should_percent_encode, which always encodes non-ASCII bytes regardless of the set. The fix also matters in constant expressions, where an out-of-bounds access can prevent compilation. ASCII byte operations retain their existing behavior. I would verify both add and remove at the 127/128 boundary and confirm that adding or removing a high byte cannot alter the encoding behavior of any ASCII character."
+  },
+  {
+    "pr": "1200",
+    "session": 5,
+    "arm": "diff",
+    "bits": "101",
+    "answer": "AsciiSet add and remove now ignore bytes outside ASCII. Previously they indexed the bit mask directly using the supplied byte, which could exceed the mask bounds. Since should_percent_encode already always encodes non-ASCII bytes, changing membership for those bytes cannot change that decision. The guard makes the const methods safe for all u8 inputs while preserving their ASCII behavior. Check whether any public membership operation can observe the previously stored high bits, and confirm behavior at 127, 128 and 255. Subject to that API check, this is a focused fix."
+  },
+  {
+    "pr": "1200",
+    "session": 0,
+    "arm": "text",
+    "bits": "101",
+    "answer": "AsciiSet add and remove now ignore non-ASCII bytes. Previously either operation could index beyond the mask and panic, as the recorded remove call demonstrates. The new behavior matches the stated encoding rule that non-ASCII bytes are always percent-encoded, so changing their membership cannot affect that decision. The methods remain const and return the original mask for these inputs. I would check both operations at the ASCII boundary and at u8::MAX, including that ASCII membership still changes normally. The main compatibility consideration is that callers previously encountering a panic now receive an unchanged set, which seems appropriate for the documented contract."
+  },
+  {
+    "pr": "1200",
+    "session": 1,
+    "arm": "screen",
+    "bits": "101",
+    "answer": "The change makes adding or removing a non-ASCII byte from an AsciiSet a no-op. Previously both operations indexed the mask using the full byte value, which can exceed the ASCII mask bounds and panic. This matches should_percent_encode, which already encodes every non-ASCII byte regardless of membership. ASCII operations retain their existing bit manipulation. The recorded removal of 255 confirms the panic is avoided. Before merging, check both add and remove at 127 and 128, including const evaluation, since these are const APIs. The boundary is the important distinction and no operation can make a non-ASCII byte eligible to pass through."
+  },
+  {
+    "pr": "1200",
+    "session": 2,
+    "arm": "diff",
+    "bits": "101",
+    "answer": "Adding or removing a non-ASCII byte from an AsciiSet now returns the set unchanged. Previously both methods indexed the mask using any u8, which could exceed the ASCII mask bounds. The change follows the encoding rule already visible in should_percent_encode, where every non-ASCII byte is encoded regardless of membership. Both operations remain const functions, so the guard also matters during constant evaluation. The behavior looks appropriate for an ASCII-only set. Check boundary bytes 127 and 128 and confirm that adding or removing a high byte cannot alter encoding of ASCII members."
+  },
+  {
+    "pr": "1200",
+    "session": 4,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Adding or removing a non-ASCII byte from an `AsciiSet` now leaves the set unchanged. Previously the byte could index beyond the mask and panic, including during constant evaluation. The existing encoding predicate always percent-encodes non-ASCII bytes, so ignoring such modifications matches the representation's purpose. ASCII operations still update the appropriate bit. This is a small change worth merging if the boundary behavior is covered. I would check bytes 127 and 128 on both operations, including a const expression, to confirm that the last ASCII bit remains editable and non-ASCII input cannot index outside the mask."
+  },
+  {
+    "pr": "1161",
+    "session": 2,
+    "arm": "text",
+    "bits": "101",
+    "answer": "Port parsing now treats a backslash as a delimiter only when the scheme has a default port. For a non-special scheme such as a, a backslash following port digits now produces InvalidPort instead of becoming part of the path. Slash, query and fragment delimiters retain their previous behavior, and the rejection applies in URL parsing context. This distinction matters because backslashes have special separator behavior for special schemes. Check both special and non-special schemes, including a backslash immediately after the colon and after valid digits, to ensure the default-port predicate matches the intended scheme classification."
+  },
+  {
+    "pr": "1161",
+    "session": 1,
+    "arm": "diff",
+    "bits": "001",
+    "answer": "Port parsing now treats a backslash as a delimiter only when the scheme has a default port. In the normal URL parser context, a backslash after a port on a scheme without a default port now produces InvalidPort instead of ending the port scan. Slash, question mark and hash still terminate the scan, and other parser contexts retain their existing behavior. This appears intended to distinguish special URL handling from non-special schemes. Check file URLs in particular because special schemes and schemes with a default port may not be identical. Also verify numeric and empty ports followed by backslashes across both scheme categories."
+  },
+  {
+    "pr": "1161",
+    "session": 3,
+    "arm": "screen",
+    "bits": "101",
+    "answer": "Port parsing now treats a backslash as a terminator only when the scheme has a default port. For a non-special scheme, a backslash after port digits now causes InvalidPort instead of allowing the remainder to become a path. This closes a concrete acceptance difference for inputs such as a://a:1 followed by a backslash. The slash, query and fragment delimiters remain accepted. Before merging, check special schemes with backslashes and non-special schemes with ordinary delimiters. The decision uses default_port() as the discriminator, so confirm that it matches the intended special-scheme classification for every scheme that can reach this code."
+  },
+  {
+    "pr": "1161",
+    "session": 5,
+    "arm": "text",
+    "bits": "101",
+    "answer": "Port parsing now treats backslash as a delimiter only when the scheme has a default port. For a non-special URL such as a://a:1 followed by a backslash, the parser returns InvalidPort instead of accepting the backslash as a path. Slash, query and fragment delimiters remain accepted. Verify special schemes still handle backslashes as separators and test both known special schemes and non-special schemes with explicit ports. The key assumption is that default_port().is_some() correctly identifies the special schemes for this parser. Check that relationship before merging."
+  },
+  {
+    "pr": "1161",
+    "session": 0,
+    "arm": "screen",
+    "bits": "001",
+    "answer": "Port parsing now accepts a backslash as a terminator only when the scheme has a default port. For a non-special scheme, a backslash following port digits now produces InvalidPort instead of allowing parsing to continue into the path, as the recorded example shows. Slash, question mark and hash remain accepted terminators. The distinction appears intended to align backslash handling with special URLs. Before merging, check a special scheme with a backslash after the port and a non-special scheme with ordinary delimiters. Also verify the default-port lookup is a reliable indicator of special schemes, including schemes whose default port might be absent."
+  },
+  {
+    "pr": "1161",
+    "session": 4,
+    "arm": "diff",
+    "bits": "001",
+    "answer": "Port parsing now treats a backslash as a delimiter only for schemes with a default port when parsing a full URL. For other schemes, a backslash after the port causes `InvalidPort`, consistent with the distinction between special and non-special URL syntax. Slash, question mark and hash remain delimiters, and the separate non-URL-parser context still follows its existing behavior. The important boundary is the scheme classification supplied by `default_port()`. I would check a special URL and a non-special URL with the same backslash after a numeric port, plus the port setter context to ensure its behavior remains unchanged."
+  }
+]

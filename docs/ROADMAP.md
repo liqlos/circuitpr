@@ -4,6 +4,8 @@
 
 **Next decision: does the extra view earn its place in a real review?** Start with maintainers who review unfamiliar AI-written changes to established systems. They need to tell which inputs, state changes or side effects matter before merging. A convincing explanation that takes as long to check as the patch has failed to save work.
 
+The [public replay study](../research/reviews/public-replay/README.md) gives us concrete calls for the first sessions. Start with an inline text example and offer the branching view on demand. Ask the reviewer to predict an unseen adjacent input, then run it. Record unsupported calls as well as successful imports.
+
 ### Run the review pilot before expanding the engine
 
 1. Prepare the [blind field test](../research/reviews/pilot.md) from the existing cases. Start with an unfamiliar change where a real input distinguishes two revisions. Include a correct control and a case outside the model. Record failed imports, hand-written adapters and the time it takes to produce usable evidence.

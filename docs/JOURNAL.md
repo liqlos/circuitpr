@@ -2,10 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
-## 2026-12-28 14:11 UTC · Active · Public replay and reviewer comprehension
+## 2026-12-28 14:59 UTC · Complete · Public replay and reviewer comprehension
 
-- Main from `b795607`. Implement automatic public replay, blind Luna review and UI checks plus README. Sources: local loader, compiler and GH merged Rust PRs, build both revisions. Check identities, reachability, repeated observations, leakage and scope.
-- UI, loader and importer landed locally. Public callers discovered and executed on six projects including Jiff, URL and regex. UI reviewers correctly read examples, requested commands and a source qualifier. Tested pinned source in .tools/public-replay. Verified full CLI on Jiff #737 and unreachable synthetic branch. All 42 directed answers passed. Next collect open sessions and record results under research/reviews/public-replay.
+- Main from `b795607`. Added public replay to scripts/replay, review_pr.py, CLI and Studio. Documented usage in GUIDE.md, updated README with a native rust-url screenshot. [Study and PR identities](../research/reviews/public-replay/README.md). UI reviewers requested commands and executed-source labels. Included both after comprehension checks.
+- Seven of 22 repeatable differences, all seven rechecked with the full GH loader. The dead-branch Docker regression stayed open. Two rounds of six independent Luna Low sessions, 84 answers. No diagram advantage. Workspace tests, 17 Python checks including Docker, 21 browser tests and mobile layout passed. Local .tools/public-replay contains disposable builds and original packets. Next follow the human decision test on the roadmap. Run the Jiff command in GUIDE.md to reproduce. Human outcomes remain unknown.
 
 ## 2026-12-28 14:04 UTC · Complete · Automatic witness pilot
 

@@ -2,7 +2,7 @@
 
 ## Build the prototype
 
-From the repository root, use Rust 1.96+, Node.js 22.12+ and npm. The prototype UI and saved reports are in Russian.
+From the repository root, use Rust 1.96+, Node.js 22.12+ and npm. The main editor and source review use Russian. Public replay uses English.
 
 ```sh
 (cd apps/studio && npm ci --no-audit --no-fund && npm run build)
@@ -58,6 +58,19 @@ python3 -B scripts/review_pr.py "$PR_URL" --entry 'module::function' \
 The loader preserves the selected Rust toolchain and checks any tracked root `Cargo.lock` with `--locked`. A stale or unavailable lockfile stops the build. If the revision has no tracked lockfile, Cargo resolves one in the temporary archive and the report records that assumption. The resulting dependencies can differ from the original build and from the other revision. The source-only modes do not invoke Cargo.
 
 `circuit diff` also accepts `--base-dir` and `--head-dir` for already materialized projects. An `engine` value of `rustc-mir` identifies build-backed checks; unsupported effects and other open coverage remain explicitly open.
+
+## Compare public behavior
+
+> Review this trusted Rust PR. Automatically find an input that changes what a library client sees. Show both results, an unchanged example if available, and the source that ran. Keep missing evidence open.
+
+Build the prototype first. You need Python 3.10+, Git, authenticated GitHub CLI and a running Docker engine with Linux containers. Review both revisions, their Cargo configuration and dependencies before enabling execution. The command downloads archives and authorizes builds and generated calls. Use a disposable machine for unfamiliar code. The dependency fetch has network access. The search runs offline. The Docker phases share a writable Cargo cache and build directory. They assume cooperative code.
+
+```sh
+python3 -B scripts/review_pr.py https://github.com/BurntSushi/jiff/pull/737 \
+  --replay --trust-builds --json --html replay.html > review.json
+```
+
+Use a new HTML filename. The JSON includes `replay`. Pass `--package` to target a workspace library. The loader checks archived sources against Git and compares the merge base or selected review revision with the PR head. Dependency versions can vary when a lock is missing. Engine support and reproduction limits are in the [public replay study](../research/reviews/public-replay/README.md). The local CLI can also import the saved object using `review --replay-report replay.json` with the same commit pair. It validates revisions and anchors. Use reports from trusted runs because the importer cannot authenticate execution.
 
 ## Propose a change
 

@@ -1,0 +1,515 @@
+[
+  {
+    "url": "https://github.com/servo/rust-url/pull/1200",
+    "merged": "2026-12-14T18:17:36Z",
+    "base": "ca8e7ca1e0840251799aeae2b9b53ce4a9aba293",
+    "head": "c003550af9613b4d5d21dc58e61c18b94b927888",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "percent-encoding",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 4,
+    "witness": {
+      "call": "percent_encoding::AsciiSet::EMPTY.remove(u8::MAX)",
+      "before": {
+        "path": "percent_encoding/src/ascii_set.rs",
+        "line": 62,
+        "symbol": "AsciiSet::remove",
+        "kind": "panic",
+        "value": "panic"
+      },
+      "after": {
+        "path": "percent_encoding/src/ascii_set.rs",
+        "line": 70,
+        "symbol": "AsciiSet::remove",
+        "kind": "returned",
+        "value": "AsciiSet { mask: [0, 0, 0, 0] }"
+      },
+      "program": "fn main() {\n    println!(\"{:?}\", percent_encoding::AsciiSet::EMPTY.remove(u8::MAX));\n}"
+    }
+  },
+  {
+    "url": "https://github.com/servo/rust-url/pull/1204",
+    "merged": "2026-12-09T18:09:30Z",
+    "base": "345d70f22c31de7068ac098883a60dd5c2fed318",
+    "head": "806330be389dd343ae6bb5f24fc114098ddc9292",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "url",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 2,
+    "witness": {
+      "call": "url::Host::parse_opaque(\"\")",
+      "before": {
+        "path": "url/src/host.rs",
+        "line": 86,
+        "symbol": "Host::parse_opaque",
+        "kind": "returned",
+        "value": "Ok(Domain(\"\"))"
+      },
+      "after": {
+        "path": "url/src/host.rs",
+        "line": 89,
+        "symbol": "Host::parse_opaque",
+        "kind": "returned",
+        "value": "Err(EmptyHost)"
+      },
+      "program": "fn main() {\n    println!(\"{:?}\", url::Host::parse_opaque(\"\"));\n}",
+      "control": {
+        "call": "url::Host::parse_opaque(\"a\")",
+        "value": "Ok(Domain(\"a\"))"
+      }
+    }
+  },
+  {
+    "url": "https://github.com/servo/rust-url/pull/1212",
+    "merged": "2026-12-17T21:21:51Z",
+    "base": "270d956f6669fcecc47dba458af17e94881ec20e",
+    "head": "24bfed96b116c22715b1b141c028badb449069b3",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "url",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/rust-lang/regex/pull/1380",
+    "merged": "2026-11-18T02:02:51Z",
+    "base": "2b527599eb9eea0dcc288c704584f242f26a5c61",
+    "head": "e8b164b5df09cf70341d214adc253df77e8cbaba",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "regex-automata",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/rust-lang/regex/pull/1394",
+    "merged": "2026-11-18T01:43:49Z",
+    "base": "72d650cb0a880a01ab6dc2137c0888e8f89740f7",
+    "head": "af91fe136bc59cc5eec826980b467a43ff143e0c",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "regex-syntax",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 15,
+    "witness": {
+      "call": "{ let mut obj = regex_syntax::ast::parse::Parser::new(); let _ = obj.parse_with_comments(\"a\"); obj.parse_with_comments(\"a\") }",
+      "before": {
+        "path": "regex-syntax/src/ast/parse.rs",
+        "line": 380,
+        "symbol": "Parser::reset",
+        "kind": "panic",
+        "value": "panic"
+      },
+      "after": {
+        "path": "regex-syntax/src/ast/parse.rs",
+        "line": 380,
+        "symbol": "Parser::reset",
+        "kind": "returned",
+        "value": "Ok(WithComments { ast: Literal(Literal { span: Span(Position(o: 0, l: 1, c: 1), Position(o: 1, l: 1, c: 2)), kind: Verbatim, c: 'a' }), comments: [] })"
+      },
+      "program": "fn main() {\n    println!(\"{:?}\", { let mut obj = regex_syntax::ast::parse::Parser::new(); let _ = obj.parse_with_comments(\"a\"); obj.parse_with_comments(\"a\") });\n}"
+    }
+  },
+  {
+    "url": "https://github.com/unicode-rs/unicode-segmentation/pull/198",
+    "merged": "2026-12-28T05:51:03Z",
+    "base": "b1427789b3f5c39431dfa78f68e70b114b979064",
+    "head": "cf49992b09633530c3aa278c47819b72bacd4de6",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "unicode-segmentation",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/BurntSushi/jiff/pull/737",
+    "merged": "2026-11-29T15:09:46Z",
+    "base": "a440235ff22eb5a975709c956c6de9fa915e1567",
+    "head": "68206f008d48f7cd7feca85bb28c2fbed3bb3a59",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "jiff",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 2,
+    "witness": {
+      "call": "jiff::SignedDuration::MIN.checked_sub(jiff::SignedDuration::MIN)",
+      "before": {
+        "path": "crates/jiff/src/signed_duration.rs",
+        "line": 1143,
+        "symbol": "SignedDuration::checked_sub",
+        "kind": "returned",
+        "value": "None"
+      },
+      "after": {
+        "path": "crates/jiff/src/signed_duration.rs",
+        "line": 1143,
+        "symbol": "SignedDuration::checked_sub",
+        "kind": "returned",
+        "value": "Some(0s)"
+      },
+      "program": "fn main() {\n    println!(\"{:?}\", jiff::SignedDuration::MIN.checked_sub(jiff::SignedDuration::MIN));\n}",
+      "control": {
+        "call": "jiff::SignedDuration::MIN.checked_sub(jiff::SignedDuration::MAX)",
+        "value": "None"
+      }
+    }
+  },
+  {
+    "url": "https://github.com/BurntSushi/jiff/pull/792",
+    "merged": "2026-12-13T13:10:22Z",
+    "base": "3ddb4ce8d5e4d0c7b59a91697b8ef5830dfa9516",
+    "head": "7ae3d81c0364b5b36a330e16c4b56846bc1adcc6",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "jiff",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/BurntSushi/jiff/pull/795",
+    "merged": "2026-12-13T20:02:32Z",
+    "base": "7a73ccd9ea29860c2a4c168c89cc00042c8a6dc4",
+    "head": "539a006812aa9f53a569a89573eb3805b152fff9",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "jiff",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/BurntSushi/jiff/pull/798",
+    "merged": "2026-12-14T00:49:08Z",
+    "base": "3ddb4ce8d5e4d0c7b59a91697b8ef5830dfa9516",
+    "head": "d2dadc7dad77ad8f594ddccbc3230310f6ffefad",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "jiff",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/BurntSushi/jiff/pull/705",
+    "merged": "2026-11-15T01:55:31Z",
+    "base": "95f343d3f137e5596288d862f4a04dc3be52b07b",
+    "head": "4207ea2f63d4fdf23ea685a38774edda118fe5b4",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "jiff-core",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 25,
+    "reason": "No stable difference reached a paired function in this search."
+  },
+  {
+    "url": "https://github.com/BurntSushi/jiff/pull/724",
+    "merged": "2026-11-24T11:45:06Z",
+    "base": "ff7d56599c93ca559b06fef9b0377dbb3da07f60",
+    "head": "7adb1ccf671923d3a4db37e35a8de07ccc2072eb",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "jiff",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/BurntSushi/jiff/pull/743",
+    "merged": "2026-11-29T19:12:51Z",
+    "base": "c97956d1f7d2209baadb81dbc9096576530b6599",
+    "head": "b2495ad020c4bb703cef58f17aad096aa0a71614",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "jiff",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/dtolnay/proc-macro2/pull/546",
+    "merged": "2026-12-26T03:28:54Z",
+    "base": "3bb0ff897740ffc1e54ac6afb155bf7a58fc2f0d",
+    "head": "8e27b8250ac5c0462676a4d49a8e2472fa9e46d1",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "proc-macro2",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/dtolnay/proc-macro2/pull/550",
+    "merged": "2026-12-26T17:05:58Z",
+    "base": "d1de9ba2366bdf35f2959ac7cc478fe5bfb556b7",
+    "head": "33121cd69323a4101ad985f0f9ee83a763115c76",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "proc-macro2",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/rust-lang/regex/pull/1415",
+    "merged": "2026-11-18T01:59:30Z",
+    "base": "3d79fe92666a9f191d7677ebc123ac165eac200c",
+    "head": "fd23f731908de81b408f53c60937acca19d52245",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "regex-automata",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 0,
+    "reason": "No common callable client completed. See build and search details."
+  },
+  {
+    "url": "https://github.com/servo/rust-url/pull/1159",
+    "merged": "2026-11-30T20:42:55Z",
+    "base": "ad1c66cbff6e318393d872641e30589ff9687b9c",
+    "head": "b4282a335f09f206f00b8c87c1ca1c50f4346411",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "url",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 720,
+    "reason": "No stable difference reached a paired function in this search."
+  },
+  {
+    "url": "https://github.com/servo/rust-url/pull/1161",
+    "merged": "2026-11-19T19:59:28Z",
+    "base": "e219288fc2702301803e72f7efb66d3c5c25c980",
+    "head": "712efbe8e008357d9060d5356340fa10ecb464f2",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "url",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 247,
+    "witness": {
+      "call": "url::Url::parse(\"a://a:1\\\\\")",
+      "before": {
+        "path": "url/src/parser.rs",
+        "line": 1094,
+        "symbol": "Parser::parse_port",
+        "kind": "returned",
+        "value": "Ok(Url { scheme: \"a\", cannot_be_a_base: false, username: \"\", password: None, host: Some(Domain(\"a\")), port: Some(1), path: \"/\\\\\", query: None, fragment: None })"
+      },
+      "after": {
+        "path": "url/src/parser.rs",
+        "line": 1094,
+        "symbol": "Parser::parse_port",
+        "kind": "returned",
+        "value": "Err(InvalidPort)"
+      },
+      "program": "fn main() {\n    println!(\"{:?}\", url::Url::parse(\"a://a:1\\\\\"));\n}",
+      "control": {
+        "call": "url::Url::parse(\"a://a:1\")",
+        "value": "Ok(Url { scheme: \"a\", cannot_be_a_base: false, username: \"\", password: None, host: Some(Domain(\"a\")), port: Some(1), path: \"\", query: None, fragment: None })"
+      }
+    }
+  },
+  {
+    "url": "https://github.com/servo/rust-url/pull/1194",
+    "merged": "2026-12-24T19:16:39Z",
+    "base": "6d06d128ad789e1c7f17dafd20e71867885c5deb",
+    "head": "a9efa591bd99ea5d9d057487352a0893cab71470",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "url",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 570,
+    "witness": {
+      "call": "url::Url::parse(\"a://@\")",
+      "before": {
+        "path": "url/src/parser.rs",
+        "line": 869,
+        "symbol": "Parser::parse_userinfo",
+        "kind": "returned",
+        "value": "Ok(Url { scheme: \"a\", cannot_be_a_base: false, username: \"\", password: None, host: None, port: None, path: \"\", query: None, fragment: None })"
+      },
+      "after": {
+        "path": "url/src/parser.rs",
+        "line": 869,
+        "symbol": "Parser::parse_userinfo",
+        "kind": "returned",
+        "value": "Err(EmptyHost)"
+      },
+      "program": "fn main() {\n    println!(\"{:?}\", url::Url::parse(\"a://@\"));\n}",
+      "control": {
+        "call": "url::Url::parse(\"a://\")",
+        "value": "Ok(Url { scheme: \"a\", cannot_be_a_base: false, username: \"\", password: None, host: None, port: None, path: \"\", query: None, fragment: None })"
+      }
+    }
+  },
+  {
+    "url": "https://github.com/servo/rust-url/pull/1197",
+    "merged": "2026-12-08T23:40:11Z",
+    "base": "e1b0e9c6010108f67277607b36d6902a8cd81732",
+    "head": "61becca2eb4bf2069d110751eb4453a1bfac9d53",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "url",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 698,
+    "reason": "No stable difference reached a paired function in this search."
+  },
+  {
+    "url": "https://github.com/servo/rust-url/pull/1214",
+    "merged": "2026-12-21T19:38:02Z",
+    "base": "8bb36990f93d10646cd2326b47ba8a8e747a6775",
+    "head": "ef0e001e21decc2555be8f49c64e68a5ab4e7af3",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "url",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 696,
+    "reason": "No stable difference reached a paired function in this search."
+  },
+  {
+    "url": "https://github.com/rust-lang/rustc-demangle/pull/105",
+    "merged": "2026-12-10T11:58:43Z",
+    "base": "407f454d5bf29db897d1952604f476d66b36f353",
+    "head": "d7b794fcad164af8ad2139be1334ed6abd0d7db0",
+    "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "package": "rustc-demangle",
+    "notes": [
+      "Development build, default features. Outputs use Rust Debug or an observed panic.",
+      "Source links point to executed regions in modified functions. They do not prove causality.",
+      "Base dependencies resolved during replay. No committed Cargo.lock.",
+      "Head dependencies resolved during replay. No committed Cargo.lock."
+    ],
+    "tried": 14,
+    "witness": {
+      "call": "rustc_demangle::demangle(\"_RNvNvNvCs7qp2U7fqm6G_7mycrate7EXAMPLE7___getit5___KEY$tlv$init\")",
+      "before": {
+        "path": "src/lib.rs",
+        "line": 92,
+        "symbol": "demangle",
+        "kind": "returned",
+        "value": "mycrate[567e63b0a19c5b38]::EXAMPLE::__getit::__KEY"
+      },
+      "after": {
+        "path": "src/lib.rs",
+        "line": 92,
+        "symbol": "demangle",
+        "kind": "returned",
+        "value": "mycrate[567e63b0a19c5b38]::EXAMPLE::__getit::__KEY$tlv$init"
+      },
+      "program": "fn main() {\n    println!(\"{:?}\", rustc_demangle::demangle(\"_RNvNvNvCs7qp2U7fqm6G_7mycrate7EXAMPLE7___getit5___KEY$tlv$init\"));\n}",
+      "control": {
+        "call": "rustc_demangle::demangle(\"a\")",
+        "value": "a"
+      }
+    }
+  }
+]

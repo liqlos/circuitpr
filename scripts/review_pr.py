@@ -236,6 +236,47 @@ def materialize(repo, sha, destination, limit):
     check_disk(destination.parent, limit)
 
 
+def check_snapshot(root, rev, project):
+    """Check every archived path against the pinned Git tree, including build inputs."""
+    raw = git(root, ["ls-tree", "-rz", "--full-tree", rev], offline=True).stdout
+    expected = {}
+    for entry in raw.split(b"\0"):
+        if not entry:
+            continue
+        meta, name = entry.split(b"\t", 1)
+        mode, kind, oid = meta.split()
+        if kind != b"blob" or mode not in (b"100644", b"100755", b"120000"):
+            raise RuntimeError("Replay cannot materialize a Git submodule or special file")
+        path = os.fsdecode(name)
+        expected[path] = (mode, oid)
+    actual = set()
+    for directory, dirs, files in os.walk(project, followlinks=False):
+        for name in list(dirs):
+            if (Path(directory) / name).is_symlink():
+                dirs.remove(name)
+                files.append(name)
+        for name in files:
+            path = Path(directory) / name
+            relative = str(path.relative_to(project))
+            actual.add(relative)
+            if relative not in expected:
+                raise RuntimeError("Archive contains an untracked path")
+            mode, oid = expected[relative]
+            if mode == b"120000":
+                if not path.is_symlink():
+                    raise RuntimeError("Archive changed a symlink")
+                data = os.fsencode(os.readlink(path))
+            else:
+                if path.is_symlink() or not path.is_file():
+                    raise RuntimeError("Archive changed a regular file")
+                data = path.read_bytes()
+            digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest().encode()
+            if digest != oid:
+                raise RuntimeError("Archive differs from the pinned Git tree")
+    if actual != expected.keys():
+        raise RuntimeError("Archive omitted tracked paths")
+
+
 def ensure_cargo_lockfile(project, env):
     lock = project / "Cargo.lock"
     if lock.is_file():
@@ -311,8 +352,9 @@ def main():
     parser.add_argument("--report", type=Path, help="Write the schema diff JSON report")
     parser.add_argument("--entry", help="Explicit Rust symbol for the schema diff")
     parser.add_argument("--mir", action="store_true", help="Compare materialized projects using MIR builds")
+    parser.add_argument("--replay", action="store_true", help="Search for public behavior differences in isolated builds")
     parser.add_argument("--trust-builds", action="store_true", help="Authorize Cargo to run code from both PR revisions and dependencies")
-    parser.add_argument("--package", help="Cargo package for MIR builds")
+    parser.add_argument("--package", help="Cargo package for MIR builds or public replay")
     parser.add_argument("--since", help="Commit SHA, review/comment URL or last-review (latest other User account)")
     parser.add_argument("--against-current", action="store_true", help="Use the current target branch for an unmerged PR")
     parser.add_argument("--observations", type=Path, help="Separately supplied observation table (JSON)")
@@ -336,14 +378,18 @@ def main():
         raise ValueError("--report requires --entry")
     if args.entry is not None and not args.entry.strip():
         raise ValueError("--entry must not be empty")
+    if args.replay and (args.entry or args.mir or args.observations):
+        raise ValueError("--replay cannot be combined with --entry, --mir or --observations")
+    if args.replay and not args.trust_builds:
+        raise ValueError("--replay requires --trust-builds to authorize building and running both revisions")
     if args.mir and not args.entry:
         raise ValueError("--mir requires --entry")
     if args.mir and not args.trust_builds:
         raise ValueError("--mir requires --trust-builds because Cargo may execute PR code and dependencies")
-    if args.trust_builds and not args.mir:
-        raise ValueError("--trust-builds requires --mir")
-    if args.package and not args.mir:
-        raise ValueError("--package requires --mir")
+    if args.trust_builds and not (args.mir or args.replay):
+        raise ValueError("--trust-builds requires --mir or --replay")
+    if args.package and not (args.mir or args.replay):
+        raise ValueError("--package requires --mir or --replay")
     binary = args.bin.expanduser().resolve()
     if not binary.is_file() or not os.access(binary, os.X_OK):
         raise ValueError(f"Circuit executable not found: {binary}. Build it first or use --bin.")
@@ -432,13 +478,16 @@ def main():
         if since and since != base:
             hashes.update(changed_blobs(root, base, head, paths_only=True))
         base_project = head_project = None
-        if args.mir:
+        if args.mir or args.replay:
             base_project = project_root / "base-project"
             head_project = project_root / "head-project"
             materialize(repo, since or base, base_project, limit)
             materialize(repo, head, head_project, limit)
             env = cargo_env(root)
             for label, rev, project in (("Base", since or base, base_project), ("Head", head, head_project)):
+                if args.replay:
+                    check_snapshot(root, rev, project)
+                    continue
                 check_archived_lock(root, rev, project)
                 assumption = ensure_cargo_lockfile(project, env)
                 if assumption:
@@ -487,10 +536,23 @@ def main():
             cmd.extend(["--html", str(args.html.resolve())])
         if args.budget:
             cmd.append("--budget=" + args.budget)
-        if not args.mir:
+        if args.replay:
+            hydrate(root, hashes, limit)
+            from public_replay import run_replay
+            review_path = project_root / "review.json"
+            report_path = project_root / "replay.json"
+            review_cmd = [str(binary), "-C", str(root), "review", "--base", base,
+                          "--head", head, "--json", "--budget", "0"]
+            if since:
+                review_cmd.extend(["--since", since])
             env = git_env(root, offline=True)
+            with review_path.open("wb") as f:
+                subprocess.run(review_cmd, stdout=f, env=env, check=True)
+            run_replay(base_project, head_project, review_path, args.package, report_path)
+            cmd.extend(["--replay-report", str(report_path)])
+        env = git_env(root, offline=True) if not args.mir else env
         result = subprocess.run(cmd, env=env)
-        requested = 0 if args.mir else len(hashes)
+        requested = 0 if args.mir or args.replay else len(hashes)
         print(f"Git data {size / 1024 / 1024:.1f} MiB, {requested} requested blobs, "
               f"{time.monotonic() - start:.1f}s", file=sys.stderr)
         return result.returncode
@@ -499,6 +561,6 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (ValueError, RuntimeError, KeyError, OSError, subprocess.TimeoutExpired) as e:
+    except (ValueError, RuntimeError, KeyError, OSError, subprocess.SubprocessError) as e:
         print(f"review_pr: {e}", file=sys.stderr)
         sys.exit(1)

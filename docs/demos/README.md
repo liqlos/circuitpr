@@ -1,5 +1,7 @@
 # CircuitPR examples
 
+[Public replay screenshot](public-replay.png) shows the direct empty-host call on rust-url #1204. Regenerate it with the [public comparison](../GUIDE.md#compare-public-behavior) and the [recorded revision pair](../../research/reviews/public-replay/cases.json). Chrome viewport 1120 × 780 after fonts load. The README uses the actual report with the reproduction panel collapsed.
+
 Open any HTML report below in a browser. The reports are self-contained snapshots and work offline. To run CircuitPR on a current project or regenerate a report, follow [Run and reproduce](../GUIDE.md).
 
 - [Embassy USB queue](buffer.html) shows an experiment with buffer switching disabled. The call returns the expected answer while the next state differs from the model. The mutation exists only in the control copy.

@@ -42,6 +42,9 @@ pub struct Args {
     pub context: Option<String>,
     #[arg(long)]
     pub observations: Option<PathBuf>,
+    /// Импорт результатов отдельного запуска публичных вызовов.
+    #[arg(long)]
+    pub replay_report: Option<PathBuf>,
     #[arg(long)]
     pub html: Option<PathBuf>,
     /// Время для проверки моделей и графов действий. 0 отключает проверки.
@@ -149,6 +152,9 @@ pub struct FragmentCheck {
     pub exact: Option<circuit_model::Expr>,
 }
 
+#[path = "replay.rs"]
+mod replay;
+
 #[derive(Serialize)]
 pub struct AutoReview {
     #[serde(flatten)]
@@ -162,6 +168,8 @@ pub struct AutoReview {
     pub scope: String,
     pub full_changes: Option<Vec<GitChange>>,
     pub checks: Vec<ScalarCheck>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub replay: Option<replay::Report>,
 }
 
 fn lines(old: &str, new: &str) -> (BTreeSet<usize>, BTreeSet<usize>) {
@@ -872,7 +880,21 @@ pub fn read(root: &Path, args: &Args) -> Result<AutoReview> {
             .collect::<BTreeMap<_, _>>();
         shifts.sort_by_key(|s| priority[&*after[s.after.section].path]);
     }
+    let replay = args
+        .replay_report
+        .as_deref()
+        .map(|path| {
+            replay::load(
+                path,
+                since.as_deref().unwrap_or(&base),
+                &head,
+                &before,
+                &after,
+            )
+        })
+        .transpose()?;
     Ok(AutoReview {
+        replay,
         pr: args.pr.clone(),
         review_event: args.review_event.clone(),
         reading: Reading {
@@ -926,6 +948,9 @@ pub fn text(review: &AutoReview) -> String {
         review.since.as_deref().or(r.base.as_deref()).unwrap_or(""),
         r.head
     );
+    if let Some(replay) = &review.replay {
+        out.push_str(&replay.summary());
+    }
     if let Some(context) = &r.context {
         out.push_str(context);
         out.push('\n');
@@ -1062,6 +1087,9 @@ pub fn brief(review: &AutoReview) -> String {
         review.since.as_deref().or(r.base.as_deref()).unwrap_or(""),
         r.head
     );
+    if let Some(replay) = &review.replay {
+        out.push_str(&replay.summary());
+    }
     if let Some(t) = &review.pr {
         let fragment = review
             .review_event

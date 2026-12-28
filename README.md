@@ -2,9 +2,15 @@
 
 An AI agent can change a dozen files in minutes. As the reviewer, you still need to answer **what will happen differently, for whom, and how can I check?**
 
-Consider a [DataFusion change](research/reviews/physical/README.md#when-the-optimizer-replaces-a-query-result). Ten rows each match twice after a join. The old optimizer replaces a sum with the constant **10**. The new plan computes **20**. A separate native experiment reproduced that difference. CircuitPR's own proof for the selected planner function remains open.
+CircuitPR helps an AI agent review a Rust pull request. It searches for a public call that behaves differently, runs the same caller against both revisions and links the result to the code that ran. The reviewer decides whether the change fits the intended rule.
 
-CircuitPR is a proof of concept for bringing that kind of evidence into a pull request. **Rust is the first experiment and the only language supported for executable models today.**
+![CircuitPR ran the same empty host input before and after the change. The public API now returns EmptyHost.](docs/demos/public-replay.png)
+
+In [rust-url #1204](https://github.com/servo/rust-url/pull/1204), CircuitPR found that `Host::parse_opaque("")` used to accept an empty domain. The new revision returns `Err(EmptyHost)`. The input `"a"` still works in both builds. A reviewer can open either source link or copy the Rust program to reproduce the example.
+
+In [Jiff #737](https://github.com/BurntSushi/jiff/pull/737), subtracting the minimum signed duration from itself changed from `None` to `Some(0s)`. The old implementation overflowed while negating the second argument. In [regex #1394](https://github.com/rust-lang/regex/pull/1394), the generator reused one parser twice and observed a panic before the patch and a successful parse afterwards.
+
+This Rust prototype found repeatable examples in **7 of 22 selected PRs**. [See every attempt and the blind review results](research/reviews/public-replay/README.md). Each result covers one input and build configuration. [Run a public comparison](docs/GUIDE.md#compare-public-behavior).
 
 ## Review a change
 

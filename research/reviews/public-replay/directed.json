@@ -1,0 +1,296 @@
+[
+  {
+    "pr": "1161",
+    "session": 2,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Calling url::Url::parse(\"a://a:1\\\\\") previously returns a URL with port 1 and path / followed by a backslash. The new revision returns Err(InvalidPort). The backslash is no longer accepted as a port terminator for this scheme. An adjacent call, url::Url::parse(\"a://a:1\"), succeeds in both revisions with port 1 and an empty path. The changed condition permits a backslash to terminate the port only when default_port() is present. A maintainer should check the relationship between that predicate and special-scheme handling, especially for custom schemes. The observed case establishes the result for this input, while other separators and parser contexts require separate consideration."
+  },
+  {
+    "pr": "1161",
+    "session": 3,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Call url::Url::parse with the Rust string literal \"a://a:1\\\\\". Previously it returned a URL with scheme a, host a, port 1 and a path containing the backslash. It now returns Err(InvalidPort). The adjacent call url::Url::parse(\"a://a:1\") still succeeds with port 1 and an empty path. The port parser now treats a backslash as a delimiter only when the scheme has a default port. Check the relationship between that test and the parser's special scheme classification. The existing slash, question mark and fragment delimiters remain accepted, and numeric overflow still fails independently of the new condition."
+  },
+  {
+    "pr": "1161",
+    "session": 4,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Parsing `url::Url::parse(\"foo://example.com:80\\\\path\")` previously accepts the backslash as a port terminator. The new parser returns `Err(InvalidPort)` for this nonspecial scheme. An adjacent slash case, `Url::parse(\"foo://example.com:80/path\")`, still succeeds with port 80 and path `/path`. For a special scheme such as HTTP, the backslash remains a permitted terminator. The changed condition uses the presence of a default port to distinguish special schemes in this context. Check that this predicate matches the parser's classification of special schemes and that context outside URL parsing retains its intended behavior. The distinction affects acceptance of malformed authority strings."
+  },
+  {
+    "pr": "1161",
+    "session": 5,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Call url::Url::parse(\"a://a:1\\\\\"). Previously this returns Ok with host a, port 1 and path containing a slash followed by a backslash. The revised parser returns Err(InvalidPort). The adjacent call url::Url::parse(\"a://a:1\") returns Ok with host a and port 1 in both revisions. The port parser now accepts a backslash as a terminator only when the scheme has a default port. Check special schemes such as http and the distinction between URL parsing and other parser contexts. The default-port test determines scheme classification here, so its relationship to special schemes matters for the intended delimiter behavior."
+  },
+  {
+    "pr": "1161",
+    "session": 0,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Call `url::Url::parse(\"a://a:1\\\\\")` with one backslash after the digit in the input. Previously it returned a URL with scheme a, host a, port 1 and a path containing the backslash. It now returns InvalidPort. The adjacent input `url::Url::parse(\"a://a:1\")` returns a URL with host a and port 1 in both revisions. The port parser now accepts a backslash as a terminator only when the default-port lookup succeeds. Check schemes with unusual default-port handling and remember that this condition uses that lookup directly. Slash, question mark and hash remain accepted terminators regardless of that lookup."
+  },
+  {
+    "pr": "1161",
+    "session": 1,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Consider url::Url::parse(r\"foo://example.com:80\\path\"). Previously the port scanner stopped at the backslash, allowing parsing to continue. Now it returns InvalidPort because the scheme has no default port. For the adjacent special scheme, url::Url::parse(r\"http://example.com:80\\path\") still accepts the backslash as a delimiter and produces a URL with a slash before path. The port is the HTTP default and is omitted from serialization. Check the default_port predicate against the parser's definition of special schemes, especially schemes without a numeric default port. Also distinguish the URL parsing context from setters, since the changed condition applies only to Context::UrlParser."
+  },
+  {
+    "pr": "1394",
+    "session": 5,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Let p = regex_syntax::ast::parse::Parser::new(); call p.parse_with_comments(\"a\") twice on the same parser. Before, the first call succeeds and the second panics because the offset is no longer zero. Afterward both return Ok with the literal a and no comments. A fresh parser parsing \"a\" once returns that same successful result in both revisions. The reset now clears capture numbering, capture names and scratch storage along with the existing position and group state. Check reuse after an invalid expression and after named captures as well. The removed assertion alone would not establish that every piece of state has been restored."
+  },
+  {
+    "pr": "1394",
+    "session": 4,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Creating a `regex_syntax::ast::parse::Parser` and calling `parse_with_comments(\"a\")` twice previously panics on the second call. It now returns Ok with the literal a and an empty comments list. An adjacent single call with the same pattern returns that successful result in both revisions. The reset now clears the capture index, capture names and scratch storage alongside the existing parser state. Check reuse after a failed parse as well as reuse with different capture names and whitespace settings. The removed assertion previously rejected a parser whose position had advanced. Successful reuse depends on resetting all state that can influence the next parse, including state accumulated before an error."
+  },
+  {
+    "pr": "1394",
+    "session": 0,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Construct one `regex_syntax::ast::parse::Parser`, then call its parse method twice with `(a)`. The first call succeeds in both revisions. Previously the second call can panic at the offset assertion because the parser retains its position. After the change it succeeds with a fresh AST. A newly constructed parser parsing `(a)` once succeeds in both revisions. Reset now clears the capture index, capture names and scratch storage as well as the existing position and stacks. Check reuse after a malformed pattern and verify that capture numbering starts at one again. Configuration such as the initial whitespace setting should survive reuse."
+  },
+  {
+    "pr": "1394",
+    "session": 3,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Create a regex_syntax::ast::parse::Parser with Parser::new(), then call parse(\"a\") twice on the same mutable parser. Previously the second call could panic at the assertion that the offset must be zero. It now returns a successful AST again. On a fresh parser, parsing \"a\" once succeeds in both revisions. Reset now clears capture numbering, capture names and scratch storage as well as the existing parser state. A maintainer should check reuse after a failed parse and after patterns containing named captures, since stale state could otherwise affect later numbering or cause duplicate name errors."
+  },
+  {
+    "pr": "1394",
+    "session": 2,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Create a regex_syntax::ast::parse::Parser and call parse_with_comments(\"a\") twice on it. The second call previously panics because the parser retains its offset. After the change it returns Ok with a literal a and no comments. Parsing a once on a fresh parser returns that same successful result in both revisions. Reset now clears the capture index, capture names and scratch storage alongside the existing position and stack state. Maintainers should check reuse after an unsuccessful parse as well as reuse with named captures. Those cases exercise state that the simple literal example does not cover, particularly when a prior parse stopped before consuming the entire expression."
+  },
+  {
+    "pr": "1394",
+    "session": 1,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Create a regex_syntax::ast::parse::Parser with Parser::new(), call parse_with_comments(\"a\") and then call it again on the same parser. Previously the second call panicked because the offset was no longer zero. Now it returns Ok with a verbatim literal a spanning offsets zero through one and no comments. A single parse of a returns that same result in both revisions. Reset now clears capture_index, capture_names and scratch alongside existing parser state. Check reuse after a failed parse and after patterns with named captures or comments, since stale state could affect subsequent results. The removed assertion previously enforced single use."
+  },
+  {
+    "pr": "1194",
+    "session": 4,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Calling `url::Url::parse(\"a://@\")` previously succeeds with no host or username. It now returns `Err(EmptyHost)`. The adjacent input `Url::parse(\"a://\")` still succeeds with an empty authority in both revisions. The parser now checks the text following the last at sign before handling the special case where the at sign occurs first. End of input and authority delimiters trigger the empty host error, with backslash treated as a delimiter for special schemes. Check cases with multiple at signs and with actual host text after the final one. The new check should reject an explicitly introduced empty host without rejecting the permitted absence of an authority."
+  },
+  {
+    "pr": "1194",
+    "session": 0,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Call `url::Url::parse(\"a://@\")`. Previously the empty user information could be consumed and the non-special URL returned with an empty host. The changed authority parser returns EmptyHost. An adjacent input, `url::Url::parse(\"a://@/\")`, returns EmptyHost in both revisions because the old check already recognized the slash after the initial at sign. The new check examines the remainder after the last at sign and rejects EOF as well as authority delimiters. Backslash is a delimiter only for special schemes. Check multiple at signs and nonempty text after the last one, since those take a different user information path."
+  },
+  {
+    "pr": "1194",
+    "session": 3,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Call url::Url::parse(\"a://@\"). Previously the empty authority following the at sign could be accepted as an empty host for this nonspecial scheme. The new check returns Err(EmptyHost). The adjacent call url::Url::parse(\"a://a\") still succeeds with host a. The new validation examines the character immediately after the last at sign before the existing user information handling runs. EOF, slash, question mark and fragment delimiters all trigger failure, with backslash included for special schemes. A maintainer should check multiple at signs and the difference between special and nonspecial schemes when deciding whether the remaining authority has a host."
+  },
+  {
+    "pr": "1194",
+    "session": 1,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Call url::Url::parse(\"a://@\"). Previously this returned Ok with an empty host and no username. Now it returns Err(EmptyHost). The adjacent url::Url::parse(\"a://\") still succeeds with an empty host in both revisions. The parser now checks the character after the last at sign before handling either empty or nonempty user information. End of input, slash, question mark and hash all trigger failure there. Backslash also triggers failure for special schemes. Check that the early check uses the last at sign and preserves valid non-special empty authorities when no at sign occurred."
+  },
+  {
+    "pr": "1194",
+    "session": 2,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "url::Url::parse(\"a://@\") previously succeeds with no host, empty username and no password. The new version returns Err(EmptyHost). By comparison, url::Url::parse(\"a://\") succeeds with no host in both revisions. The difference is the presence of the at sign without any following host characters. The new check examines the input after the last at sign and rejects end of input or an authority delimiter. A backslash also counts as a delimiter for special schemes. Maintainers should check URLs with actual user information followed by an empty host, and ensure the no-at-sign empty-authority case remains accepted where the scheme permits it."
+  },
+  {
+    "pr": "1194",
+    "session": 5,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Call url::Url::parse(\"a://@\"). Before the change it returns Ok with scheme a, no host and empty username. Afterward it returns Err(EmptyHost). In contrast, url::Url::parse(\"a://\") returns Ok with no host in both revisions. The authority parser now checks the characters following the last at sign before taking the zero-length userinfo shortcut. End of input and authority delimiters trigger an empty-host error. Check cases with repeated at signs and special schemes, where backslash also acts as a delimiter. The empty authority without an at sign remains permitted for this non-special scheme, so treating all empty hosts alike would change behavior beyond the intended case."
+  },
+  {
+    "pr": "105",
+    "session": 4,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Formatting `rustc_demangle::demangle(\"_RNvNvNvCs7qp2U7fqm6G_7mycrate7EXAMPLE7___getit5___KEY$tlv$init\")` previously yields `mycrate[567e63b0a19c5b38]::EXAMPLE::__getit::__KEY`. It now retains the suffix and yields the same name followed by `$tlv$init`. An adjacent ordinary input, `rustc_demangle::demangle(\"a\")`, still formats as `a` in both revisions. The changed branch recognizes a dollar sign after the demangled symbol and leaves the suffix available for formatting. Check the separate handling of dot suffixes and invalid suffixes when reviewing this change. Mach-O thread local names can carry this spelling, so callers using formatted names as identifiers may see different strings."
+  },
+  {
+    "pr": "105",
+    "session": 3,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Call rustc_demangle::demangle(\"_RNvNvNvCs7qp2U7fqm6G_7mycrate7EXAMPLE7___getit5___KEY$tlv$init\") and format the result with Display. Previously the output ended at __KEY. It now includes $tlv$init after __KEY. A normal symbol followed by .llvm.ABC still loses that suffix in both revisions. The handling depends on the first character of the suffix and, for a dotted suffix, whether it resembles a symbol or an LLVM identifier. A maintainer should check the distinction between retaining a dollar suffix and discarding an LLVM suffix, including empty LLVM identifiers, since the character predicate accepts an empty string. Invalid suffix forms can still invalidate demangling entirely."
+  },
+  {
+    "pr": "105",
+    "session": 2,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Format rustc_demangle::demangle(\"_ZN3foo3barE$tlv$init\") using its Display implementation. Previously the result is foo::bar, with the dollar-prefixed suffix discarded. After the change the suffix is retained, producing foo::bar$tlv$init. An adjacent ordinary symbol, _ZN3foo3barE, formats as foo::bar in both revisions. The suffix handling now leaves dollar-prefixed suffixes intact, while dot-prefixed suffixes are subject to the symbol-like and LLVM checks. Maintainers should check formatting for platform-generated thread-local symbols and for LLVM suffixes separately. The behavior depends on the suffix classification, so the same base mangled name can display differently depending on the trailing text."
+  },
+  {
+    "pr": "105",
+    "session": 5,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Call rustc_demangle::demangle(\"_ZN3foo3barE$tlv$init\").to_string(). Previously the result is foo::bar because the dollar suffix is discarded. Afterward the displayed result retains the suffix, yielding foo::bar$tlv$init. An ordinary legacy symbol such as _ZN3foo3barE demangles to foo::bar in both revisions. The revised branch preserves dollar-prefixed suffixes, while the dot-prefixed branch still applies a heuristic to discard LLVM hexadecimal suffixes and non-symbol-like suffixes. Check formatting with alternate formatting options and mixed suffix characters, since suffix retention affects the displayed output. The symbol itself must still parse successfully for the retained suffix to accompany a demangled name."
+  },
+  {
+    "pr": "105",
+    "session": 1,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Call rustc_demangle::demangle(\"_RNvNvNvCs7qp2U7fqm6G_7mycrate7EXAMPLE7___getit5___KEY$tlv$init\"). Formatting previously omitted the dollar suffix and now retains $tlv$init after the demangled name. An ordinary input such as rustc_demangle::demangle(\"a\") still formats as a in both revisions. The dollar branch no longer clears the suffix, while the dot branch now discards nonsymbol suffixes and LLVM hexadecimal suffixes and preserves other symbol-like suffixes. Check the exact suffix classification when adding regression cases, since punctuation and uppercase hexadecimal characters affect the outcome. The returned display wrapper carries the suffix for formatting."
+  },
+  {
+    "pr": "105",
+    "session": 0,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Call `rustc_demangle::demangle(\"_RNvNvNvCs7qp2U7fqm6G_7mycrate7EXAMPLE7___getit5___KEY$tlv$init\")` and format the result. Previously the displayed name ended at `__KEY`. Afterwards it ends at `__KEY$tlv$init`, preserving the suffix. The adjacent input `rustc_demangle::demangle(\"a\")` displays a in both revisions. The dollar-prefixed suffix branch no longer clears the suffix. Check consumers that compare displayed names or use them as keys, since their output can change without a change to the demangled core. Dot-prefixed suffixes still follow the symbol-like and LLVM hexadecimal checks, and other suffixes can invalidate demangling."
+  },
+  {
+    "pr": "1204",
+    "session": 0,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Call `url::Host::parse_opaque(\"\")`. Previously it returned Ok with an empty Domain. It now returns Err(EmptyHost). The adjacent call `url::Host::parse_opaque(\"a\")` returns Ok with Domain a in both revisions. The public wrapper checks for empty input before invoking the existing opaque-host parser. Check callers that construct hosts directly and currently use an empty string to represent absence. The URL parser still calls the internal helper directly to handle empty hosts in URL contexts, so the public API change alone does not establish that parsing an empty host inside every URL now fails. Nonempty input continues through the existing implementation."
+  },
+  {
+    "pr": "1204",
+    "session": 1,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Call url::Host::parse_opaque(\"\"). Previously the public wrapper passed the empty string to parse_opaque_cow and returned an empty opaque domain. Now it immediately returns Err(ParseError::EmptyHost). With url::Host::parse_opaque(\"example.com\"), both versions return an opaque domain containing example.com. The check lives at the public entry point, so callers inside URL parsing can still use parse_opaque_cow directly when an empty host is permitted. A maintainer should check that this distinction remains intentional when changing host parsing, particularly for URLs whose authority can be empty. The ordinary Host::parse entry point already rejects empty input, according to the new API documentation."
+  },
+  {
+    "pr": "1204",
+    "session": 5,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Call url::Host::parse_opaque(\"\"). Previously it returns Ok(Domain(\"\")); afterward it returns Err(EmptyHost). Calling url::Host::parse_opaque(\"a\") returns Ok(Domain(\"a\")) in both revisions. The public wrapper now checks for empty input before delegating to the internal opaque host parser. The internal function remains available to the URL parser, which can handle empty hosts separately. Check whether callers rely on constructing an empty opaque domain directly and whether URL parsing still accepts empty authorities where appropriate. This change specifically affects the public entry point, so behavior of URL parsing cannot be inferred solely from the new guard on that entry point."
+  },
+  {
+    "pr": "1204",
+    "session": 4,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Calling `url::Host::parse_opaque(\"\")` previously returns an opaque host containing an empty string. It now returns `Err(ParseError::EmptyHost)`. An adjacent call such as `url::Host::parse_opaque(\"example.com\")` still succeeds with an opaque host containing the supplied name. The public wrapper checks for an empty string before invoking the existing internal parser. Check callers of the internal parser separately, since URL parsing can still use it directly for cases where an empty host is permitted. The distinction matters for applications calling the public host parser independently of URL parsing. The change does not itself establish how every URL with an empty authority is handled."
+  },
+  {
+    "pr": "1204",
+    "session": 3,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Call url::Host::parse_opaque(\"\"). Previously it returned Ok(Domain(\"\")); it now returns Err(EmptyHost). The adjacent call url::Host::parse_opaque(\"a\") returns Ok(Domain(\"a\")) in both revisions. The new guard applies at the public entry point before the shared opaque host parser is called. The internal parser remains available to the URL parser, which handles empty hosts according to its own URL rules. A maintainer should check that this distinction survives any future refactoring of the shared parser, since rejecting empty input inside that helper could also change URL parsing behavior."
+  },
+  {
+    "pr": "1204",
+    "session": 2,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Calling url::Host::parse_opaque(\"\") previously returns Ok(Domain(\"\")); the new version returns Err(EmptyHost). Calling url::Host::parse_opaque(\"a\") returns Ok(Domain(\"a\")) in both revisions. The public entry point now checks for empty input before delegating to parse_opaque_cow. The internal function remains available to URL parsing, which handles empty hosts separately. Maintainers should check that distinction when changing callers. In particular, a URL that legitimately has an empty host may still parse successfully even though passing an empty string to this standalone host API now fails. The change applies at the public wrapper and does not itself alter the internal parser."
+  },
+  {
+    "pr": "1200",
+    "session": 2,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Call percent_encoding::NON_ALPHANUMERIC.add(128) at runtime. Previously the set update indexes beyond the ASCII mask and panics. The new implementation returns a set unchanged by the non-ASCII argument. Calling NON_ALPHANUMERIC.remove(128) likewise changes from a bounds panic to returning the original set. An adjacent ASCII operation such as NON_ALPHANUMERIC.add(b'A') returns a set containing A in both revisions. The mask only represents ASCII bytes, while should_percent_encode already selects every non-ASCII byte regardless of membership. Maintainers should check both add and remove at the boundary between 127 and 128. In a constant expression the old out-of-bounds access can instead be rejected during compilation."
+  },
+  {
+    "pr": "1200",
+    "session": 4,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Calling `percent_encoding::AsciiSet::EMPTY.remove(u8::MAX)` previously panics while indexing the mask. It now returns the empty set. Likewise, adding a non ASCII byte now leaves the set unchanged. As an adjacent case, `AsciiSet::EMPTY.add(b' ').remove(b' ')` returns the empty set in both revisions. The mask represents ASCII membership, whereas the encoding decision already treats every non ASCII byte as requiring encoding. Check that both operations guard the indexing expression, including at 128 and 255, and that adding or removing an ASCII byte still changes its corresponding bit. The change does not provide a way to exempt non ASCII bytes from percent encoding."
+  },
+  {
+    "pr": "1200",
+    "session": 5,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Using an empty AsciiSet, call add(255). Previously the byte indexes beyond the ASCII mask and panics. The revised call returns an unchanged empty set. Likewise remove(255) now leaves the set unchanged instead of indexing beyond the mask. For an ASCII byte such as b'A', adding it produces a set containing A in both revisions. The new condition limits mask updates to ASCII bytes, consistent with the encoding predicate always encoding non-ASCII bytes. Check the boundary at 127 and 128 and both add and remove, including constant evaluation if used there. The returned set for non-ASCII additions deliberately carries no extra bit."
+  },
+  {
+    "pr": "1200",
+    "session": 0,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Call `percent_encoding::AsciiSet::EMPTY.remove(u8::MAX)`. Previously the call panicked when indexing beyond the mask. Afterwards it returns the empty set. An adjacent ASCII call, `percent_encoding::AsciiSet::EMPTY.remove(b'A')`, returns the empty set in both revisions. Both add and remove now test whether the byte is ASCII before indexing the mask. Non-ASCII bytes are always percent encoded by the encoding predicate, so changing a set cannot make those bytes pass through. Check callers that construct sets in constant expressions as well as at runtime. The new check avoids the out-of-range index for either use, while ASCII mask operations remain unchanged."
+  },
+  {
+    "pr": "1200",
+    "session": 1,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Evaluate percent_encoding::AsciiSet::EMPTY.remove(u8::MAX). Previously the mask indexing panicked. Now the call returns the unchanged empty set. For the adjacent ASCII case, EMPTY.remove(b'A') also returns an empty set in both revisions. The new branch checks is_ascii before indexing, and the corresponding add method applies the same guard. Non-ASCII bytes are always encoded by should_percent_encode regardless of the stored mask. Check that property when changing the mask representation, since it explains why ignoring non-ASCII additions and removals preserves encoding behavior. These methods are const, so the previous panic could also prevent constant evaluation."
+  },
+  {
+    "pr": "1200",
+    "session": 3,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Call percent_encoding::AsciiSet::EMPTY.remove(u8::MAX). Previously the call panicked while indexing the set's mask. It now returns an empty AsciiSet. An adjacent call, percent_encoding::AsciiSet::EMPTY.remove(b'A'), returns an empty set in both revisions. The same new ASCII check also applies to add, so adding a byte above the ASCII range leaves the set unchanged. The representation only stores ASCII membership, while non-ASCII bytes are always percent encoded by the encoding logic. A maintainer should check both boundary values, 127 and 128, and ensure the const methods remain usable in constant expressions."
+  },
+  {
+    "pr": "737",
+    "session": 1,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Call jiff::SignedDuration::MIN.checked_sub(jiff::SignedDuration::MIN). Previously this returned None because negating the right operand overflowed. It now returns Some(0s). The adjacent call MIN.checked_sub(MAX) still returns None because the actual difference is outside the representable range. The new fallback adds one second to the left operand and adds the representable negation of the right operand after its one-second adjustment. Check boundary cases involving fractional nanoseconds and the checked addition of the left operand. The fallback relies on overflow of that addition implying overflow of the final subtraction. Ordinary right operands still use checked_neg followed by checked_add."
+  },
+  {
+    "pr": "737",
+    "session": 4,
+    "arm": "text",
+    "bits": "111",
+    "answer": "Calling `jiff::SignedDuration::MIN.checked_sub(jiff::SignedDuration::MIN)` previously returns None and now returns Some(0s). Negating the right operand overflows in isolation even though the difference is representable. The adjacent call `SignedDuration::MIN.checked_sub(SignedDuration::MAX)` returns None in both revisions because its actual difference is outside the representable range. The new branch moves one second into the left operand and adds the negated remainder of the right operand. Check the normalization of the nanosecond component and the checked addition boundaries when reviewing this transformation, especially for negative fractional durations. An intermediate overflow must still imply that the final subtraction cannot be represented."
+  },
+  {
+    "pr": "737",
+    "session": 5,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "Call jiff::SignedDuration::MIN.checked_sub(jiff::SignedDuration::MIN). Previously this returns None because negating the right operand overflows. The revised method returns Some(0s), the representable difference. By comparison, MIN.checked_sub(MAX) returns None in both revisions because the difference itself exceeds the representable range. The new path handles failed negation by adding one second to the left operand and combining it with the adjusted opposite of the right operand. Check boundary values with nonzero fractional nanoseconds as well as left operands near the maximum. The intermediate addition can fail, and the implementation relies on that failure implying the final subtraction cannot fit."
+  },
+  {
+    "pr": "737",
+    "session": 2,
+    "arm": "screen",
+    "bits": "111",
+    "answer": "jiff::SignedDuration::MIN.checked_sub(jiff::SignedDuration::MIN) previously returns None. It now returns Some(0s), since subtracting a duration from itself is representable. An adjacent case, MIN.checked_sub(MAX), returns None in both revisions because the difference is outside the representable range. Previously subtraction first attempted to negate the right operand, which fails for the minimum duration. The new branch offsets the operands by one second before adding the representable negation. Maintainers should examine fractional nanoseconds and values near both bounds when checking this path. The initial checked addition can itself fail, and the final addition must still detect genuine overflow."
+  },
+  {
+    "pr": "737",
+    "session": 3,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Call jiff::SignedDuration::from_secs(-1).checked_sub(jiff::SignedDuration::from_secs(i64::MIN)). Previously the result was None because negating the right operand overflowed. It now returns Some containing a duration of i64::MAX seconds. The adjacent call SignedDuration::from_secs(0).checked_sub(SignedDuration::from_secs(i64::MIN)) still returns None because the actual difference exceeds the representable range. The new path adds one second to the left operand and combines it with the representable negation of the adjusted right operand. A maintainer should check the nanosecond sign and normalization at the extreme boundary, as well as overflow when adding the extra second to the left operand."
+  },
+  {
+    "pr": "737",
+    "session": 0,
+    "arm": "diff",
+    "bits": "111",
+    "answer": "Evaluate `SignedDuration::from_secs(-1).checked_sub(SignedDuration::from_secs(i64::MIN))`. Previously this returned None because negating the right operand overflowed. Now it returns Some containing the duration of i64::MAX seconds. The adjacent expression `SignedDuration::ZERO.checked_sub(SignedDuration::from_secs(i64::MIN))` returns None in both revisions because the actual difference is outside the representable range. When negation fails, the new implementation adds one second to the left operand and adds a representable adjusted right operand. Check fractional negative durations at the minimum seconds boundary and the intermediate checked addition. The ordinary path still negates the right operand and delegates to checked addition."
+  }
+]

@@ -11,6 +11,42 @@ from review_pr import pr_address, sha, reviewed_commit, last_review, snapshot_bl
 
 
 class PublicPrInputTests(unittest.TestCase):
+    def test_replay_requires_trust_before_network(self):
+        import subprocess
+        result = subprocess.run(
+            ["python3", "-B", str(Path(__file__).with_name("review_pr.py")),
+             "https://github.com/foo/bar/pull/1", "--replay"],
+            capture_output=True, text=True)
+        self.assertIn("--replay requires --trust-builds", result.stderr)
+
+    def test_replay_rejects_mixed_modes_before_network(self):
+        import subprocess
+        result = subprocess.run(
+            ["python3", "-B", str(Path(__file__).with_name("review_pr.py")),
+             "https://github.com/foo/bar/pull/1", "--replay", "--trust-builds", "--entry", "f"],
+            capture_output=True, text=True)
+        self.assertIn("--replay cannot be combined", result.stderr)
+
+    def test_replay_snapshot_checks_all_paths(self):
+        import subprocess
+        from review_pr import check_snapshot
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q", repo], check=True)
+            (repo / "build.rs").write_text("original")
+            subprocess.run(["git", "-C", repo, "add", "."], check=True)
+            subprocess.run(["git", "-C", repo, "-c", "user.name=Test", "-c",
+                            "user.email=test@example.org", "commit", "-qm", "snapshot"], check=True)
+            snapshot = root / "snapshot"
+            snapshot.mkdir()
+            (snapshot / "build.rs").write_text("original")
+            check_snapshot(repo, "HEAD", snapshot)
+            (snapshot / "build.rs").write_text("changed")
+            with self.assertRaises(RuntimeError):
+                check_snapshot(repo, "HEAD", snapshot)
+
     def test_accepts_only_github_pull_urls(self):
         self.assertEqual(pr_address("https://github.com/cberner/redb/pull/1449"), ("cberner/redb", 1449))
         for url in ("https://github.com.evil.invalid/a/b/pull/1",
