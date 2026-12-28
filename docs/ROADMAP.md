@@ -10,6 +10,8 @@ At 2026-12-28 04:38 UTC, target-aware MIR normalization and unsigned `div_ceil` 
 
 At 2026-12-28 04:48 UTC, the proved real-PR schema completed a standalone `compile → lift → verify --mir --native --strict` cycle. `.tools/embedded-graphics-832-roundtrip/verify.json` records a proved MIR check, two matching native panic observations and zero uncovered functions. The sbtc #2225 decoder comparison remains open on its slice input (`.tools/sbtc-2225-mir.json`), so it is not promoted to a proof.
 
+At 2026-12-28 05:46 UTC, the public-PR adapter gained stale-lockfile recovery and sibling materialized project roots. Full workspace, root/driver clippy, Python suites, formatting and rendered-report checks pass. Stabby #150 and nearcore #16963 now produce complete `rustc-mir` comparisons (`.tools/stabby-150-mir-layout-final.html` and `.tools/nearcore-16963-mir-layout-final.json`), but their selected nodes remain open on unsupported owners and inputs. These adapter improvements do not change the need for a human developer pilot or a fully general MIR-backed proof.
+
 An independent read-only architecture review at 2026-12-28 01:54 UTC found the product direction sound but not yet acceptance-ready. Its main concern is two disconnected pipelines: lightweight AST/source-flow review for public PRs and schema/MIR-based comparison and generation for local projects.
 
 ## Current product priorities
