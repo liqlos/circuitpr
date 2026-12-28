@@ -2,6 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 14:11 UTC · Active · Public replay and reviewer comprehension
+
+- Main from `b795607`. Implement automatic public replay, blind Luna review and UI checks plus README. Sources: local loader, compiler and GH merged Rust PRs, build both revisions. Check identities, reachability, repeated observations, leakage and scope.
+- UI, loader and importer landed locally. Public callers discovered and executed on six projects including Jiff, URL and regex. UI reviewers correctly read examples, requested commands and a source qualifier. Tested pinned source in .tools/public-replay. Next grade six blind packets following research/reviews/public-replay, check open searches and screenshots.
+
 ## 2026-12-28 14:04 UTC · Complete · Automatic witness pilot
 
 - Main from `dade2b9`. [Evidence and research](../research/reviews/witness/README.md). Six of eleven selected patches yielded local numeric pairs. Six Rust primitive replays passed, six independent Luna readers returned 36 answers. One example failed caller reachability. No demonstrated diagram advantage.
