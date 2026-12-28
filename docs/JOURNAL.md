@@ -2,6 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 15:34 UTC · Active · Diagram overreach
+
+- Main from `84f8e8c`. User requests hardware review methods and replay on five prior PRs. Primary material: EQY safe replacement, SBY, IC3 and processor refinement. Added trial markers under .tools/inclusion and protocol under research/reviews/containment. Five instrumented test builds passed. One prior optional loop deletion looks vacuous. Next extract compiler graphs, certify product results against controls and write evidence. Compare log hashes with diagram-check/paths.json.gz and keep scope open beyond projections. Local only.
+
 ## 2026-12-28 15:25 UTC · Complete · Blind diagram mutation study
 
 - Main from `4f3c026`. Five independent model authors, one generic Rust probe implementer and four isolated caption reviewers. The [study](../research/reviews/diagram-check/README.md) takes priority over the pending human pilot. Kept first drafts, seeded variants, actual paths, diagrams, repeatable builds and negatives. Two Rust and three Python checks passed. Stable named libtest output fixed live attribution. A fresh checkout of each head reproduced 2,419 passes and all 748 nonempty traces. All 15 operational restrictions were contradicted. Captions and ten weakened versions escaped trace checks. Long-term conclusions remain open.
