@@ -297,6 +297,14 @@ enum Cmd {
         since: Option<String>,
         #[arg(long)]
         observations: Option<PathBuf>,
+        #[arg(long)]
+        mir: bool,
+        #[arg(long)]
+        base_dir: Option<PathBuf>,
+        #[arg(long)]
+        head_dir: Option<PathBuf>,
+        #[command(flatten)]
+        build: CargoArgs,
     },
     /// Исполнить одно вычисление или все сохранённые сценарии.
     Run {
@@ -1218,9 +1226,55 @@ pub fn run() -> Result<u8> {
             scope_note,
             since,
             observations,
+            mir,
+            base_dir,
+            head_dir,
+            build,
         } => {
-            let mut d =
-                review::compare_with_since(&root, &base, &head, since.as_deref(), &entry, budget)?;
+            ensure!(
+                mir || (base_dir.is_none() && head_dir.is_none()),
+                "Materialized directories require --mir"
+            );
+            let mut d = if mir {
+                let base_dir = base_dir.context("--mir requires --base-dir")?;
+                let head_dir = head_dir.context("--mir requires --head-dir")?;
+                let old = project::read_files(&base_dir)?;
+                let new = project::read_files(&head_dir)?;
+                let comparison = since.as_deref().unwrap_or(&base);
+                let changes = if head == "WORKTREE" || head.is_empty() {
+                    circuit_patch::working_changes(&root, comparison)?
+                } else {
+                    circuit_patch::changed(&root, comparison, &head)?
+                };
+                let deadline = Instant::now() + budget;
+                let old_scratch = tempfile::tempdir()?;
+                let new_scratch = tempfile::tempdir()?;
+                let old_build = build.compile(&base_dir, &old, old_scratch.path(), deadline)?;
+                let new_build = build.compile(&head_dir, &new, new_scratch.path(), deadline)?;
+                let mut report = review::compare_files(
+                    old,
+                    new,
+                    changes,
+                    review::CompareScope {
+                        base: &base,
+                        head: &head,
+                        entry: &entry,
+                    },
+                    budget,
+                    Some((&old_build, &new_build)),
+                )?;
+                if let Some(since) = since {
+                    report.since = Some(circuit_patch::resolve_revision(&root, &since)?);
+                    report.full_changes = Some(if head == "WORKTREE" {
+                        circuit_patch::working_changes(&root, &base)?
+                    } else {
+                        circuit_patch::changed(&root, &base, &head)?
+                    });
+                }
+                report
+            } else {
+                review::compare_with_since(&root, &base, &head, since.as_deref(), &entry, budget)?
+            };
             d.pr = pr;
             d.review_event = review_event;
             d.title = title;

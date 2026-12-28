@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Review a public GitHub PR in a temporary, read-only bare repository."""
 import argparse
+import io
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from urllib.parse import quote, urlsplit
@@ -214,6 +216,25 @@ def snapshot_blobs(root, rev, limit):
     return hashes
 
 
+def materialize(repo, sha, destination, limit):
+    result = subprocess.run(
+        ["gh", "api", "--hostname", "github.com", f"repos/{repo}/tarball/{sha}"],
+        capture_output=True,
+        timeout=180,
+    )
+    if result.returncode:
+        raise RuntimeError("GitHub archive: " + result.stderr.decode(errors="replace").strip()[-800:])
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
+        with tarfile.open(fileobj=io.BytesIO(result.stdout), mode="r:gz") as archive:
+            archive.extractall(tmp, filter="data")
+        children = list(Path(tmp).iterdir())
+        if len(children) != 1 or not children[0].is_dir():
+            raise RuntimeError("Unexpected GitHub archive root")
+        children[0].rename(destination)
+    check_disk(destination.parent, limit)
+
+
 def hydrate(root, hashes, limit):
     hashes = sorted(hashes)
     for i in range(0, len(hashes), 512):
@@ -235,6 +256,8 @@ def main():
     parser.add_argument("--html", type=Path)
     parser.add_argument("--report", type=Path, help="Write the schema diff JSON report")
     parser.add_argument("--entry", help="Explicit Rust symbol for the schema diff")
+    parser.add_argument("--mir", action="store_true", help="Compare materialized projects using MIR builds")
+    parser.add_argument("--package", help="Cargo package for MIR builds")
     parser.add_argument("--since", help="Commit SHA, review/comment URL or last-review (latest other User account)")
     parser.add_argument("--against-current", action="store_true", help="Use the current target branch for an unmerged PR")
     parser.add_argument("--observations", type=Path, help="Separately supplied observation table (JSON)")
@@ -258,6 +281,10 @@ def main():
         raise ValueError("--report requires --entry")
     if args.entry is not None and not args.entry.strip():
         raise ValueError("--entry must not be empty")
+    if args.mir and not args.entry:
+        raise ValueError("--mir requires --entry")
+    if args.package and not args.mir:
+        raise ValueError("--package requires --mir")
     binary = args.bin.expanduser().resolve()
     if not binary.is_file() or not os.access(binary, os.X_OK):
         raise ValueError(f"Circuit executable not found: {binary}. Build it first or use --bin.")
@@ -343,14 +370,25 @@ def main():
         hashes = changed_blobs(root, since or base, head)
         if since and since != base:
             hashes.update(changed_blobs(root, base, head, paths_only=True))
-        if args.entry:
-            hashes.update(snapshot_blobs(root, since or base, limit))
-            hashes.update(snapshot_blobs(root, head, limit))
-        hydrate(root, hashes, limit)
+        base_project = head_project = None
+        if args.mir:
+            base_project = root / "base-project"
+            head_project = root / "head-project"
+            materialize(repo, since or base, base_project, limit)
+            materialize(repo, head, head_project, limit)
+        else:
+            if args.entry:
+                hashes.update(snapshot_blobs(root, since or base, limit))
+                hashes.update(snapshot_blobs(root, head, limit))
+            hydrate(root, hashes, limit)
         size = check_disk(root, limit)
         if args.entry:
             cmd = [str(binary), "-C", str(root), "diff", "--base", base, "--head", head,
                    "--entry", args.entry, "--pr", pr_url, "--title=" + pr["title"]]
+            if args.mir:
+                cmd.extend(["--mir", "--base-dir", str(base_project), "--head-dir", str(head_project)])
+                if args.package:
+                    cmd.extend(["--package", args.package])
             if args.json:
                 cmd.append("--json")
             if args.report:
@@ -383,8 +421,16 @@ def main():
         if args.budget:
             cmd.append("--budget=" + args.budget)
         env = git_env(root, offline=True)
+        if args.mir:
+            env["CARGO_HOME"] = os.environ.get("CARGO_HOME", str(Path.home() / ".cargo"))
+            env["RUSTUP_TOOLCHAIN"] = os.environ.get("RUSTUP_TOOLCHAIN", "stable")
+            env["RUSTUP_SKIP_UPDATE_CHECK"] = "1"
+            toolchain_bin = Path.home() / ".rustup" / "toolchains" / env["RUSTUP_TOOLCHAIN"] / "bin"
+            if toolchain_bin.is_dir():
+                env["PATH"] = str(toolchain_bin) + os.pathsep + env.get("PATH", "")
         result = subprocess.run(cmd, env=env)
-        print(f"Git data {size / 1024 / 1024:.1f} MiB, {len(hashes)} requested blobs, "
+        requested = 0 if args.mir else len(hashes)
+        print(f"Git data {size / 1024 / 1024:.1f} MiB, {requested} requested blobs, "
               f"{time.monotonic() - start:.1f}s", file=sys.stderr)
         return result.returncode
 

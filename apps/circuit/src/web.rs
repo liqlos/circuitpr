@@ -680,10 +680,13 @@ fn handle(app: &Arc<App>, action: &str, mut req: Request) -> Result<Value> {
                 before,
                 files,
                 changes,
-                "Исходный пример",
-                "Сейчас",
-                entry,
+                review::CompareScope {
+                    base: "Исходный пример",
+                    head: "Сейчас",
+                    entry,
+                },
                 remaining(),
+                None,
             )?
         } else {
             review::compare(

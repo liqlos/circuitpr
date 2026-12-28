@@ -392,7 +392,14 @@ pub fn compare_with_since(
             circuit_patch::changed(root, comparison, head)?,
         )
     };
-    let mut report = compare_files(old, new, changes, base, head, entry, remaining())?;
+    let mut report = compare_files(
+        old,
+        new,
+        changes,
+        CompareScope { base, head, entry },
+        remaining(),
+        None,
+    )?;
     if let Some(since) = since {
         report.since = Some(circuit_patch::resolve_revision(root, since)?);
         report.full_changes = Some(if head == "WORKTREE" {
@@ -404,26 +411,65 @@ pub fn compare_with_since(
     Ok(report)
 }
 
+pub struct CompareScope<'a> {
+    pub base: &'a str,
+    pub head: &'a str,
+    pub entry: &'a str,
+}
+
+fn verification_settings<'a>(
+    remaining: &impl Fn() -> Duration,
+    stages: u32,
+    mir: Option<&'a circuit_mir::Build>,
+) -> Settings<'a> {
+    Settings {
+        budget: remaining() / stages,
+        mir,
+        ..Default::default()
+    }
+}
+
 pub fn compare_files(
     old: FileMap,
     new: FileMap,
     changes: Vec<GitChange>,
-    base: &str,
-    head: &str,
-    entry: &str,
+    scope: CompareScope<'_>,
     budget: Duration,
+    mir: Option<(&circuit_mir::Build, &circuit_mir::Build)>,
 ) -> Result<Review> {
     let remaining = verify::remaining(budget);
     let diff = Plan::between(&old, &new)?.diff();
-    let b = Workspace::new(new, entry).context("Не удалось прочитать новую версию")?;
-    let a = Workspace::new(old, entry).context("Не удалось прочитать базовую версию")?;
-    let options = |stages| Settings {
-        budget: remaining() / stages,
-        ..Default::default()
+    let (b, a) = if let Some((old_build, new_build)) = mir {
+        let deadline = Instant::now() + budget;
+        let old_schema = verify::lift_mir(&old, old_build, &[scope.entry.to_owned()], deadline)?;
+        let new_schema = verify::lift_mir(&new, new_build, &[scope.entry.to_owned()], deadline)?;
+        let mut a = Workspace::from(old, Some(old_schema), scope.entry)
+            .context("Не удалось прочитать базовую MIR-версию")?;
+        let mut b = Workspace::from(new, Some(new_schema), scope.entry)
+            .context("Не удалось прочитать новую MIR-версию")?;
+        a.raw = a.view.schema.clone();
+        b.raw = b.view.schema.clone();
+        (b, a)
+    } else {
+        (
+            Workspace::new(new, scope.entry).context("Не удалось прочитать новую версию")?,
+            Workspace::new(old, scope.entry).context("Не удалось прочитать базовую версию")?,
+        )
     };
-    let mut cache = Cache::default();
-    let before = verify::run(&a, &options(4), &mut cache, |_, _| {});
-    let after = verify::run(&b, &options(3), &mut cache, |_, _| {});
+    let mut before_cache = Cache::default();
+    let mut after_cache = Cache::default();
+    let before = verify::run(
+        &a,
+        &verification_settings(&remaining, 4, mir.map(|m| m.0)),
+        &mut before_cache,
+        |_, _| {},
+    );
+    let after = verify::run(
+        &b,
+        &verification_settings(&remaining, 3, mir.map(|m| m.1)),
+        &mut after_cache,
+        |_, _| {},
+    );
     let mut implementation = code_diff(&a, &b, remaining() / 2);
     let specification = schema_diff(&a.view.schema, &b.view.schema, remaining());
     let tracked = |v: &View, path: &str| {
@@ -461,8 +507,8 @@ pub fn compare_files(
     let fragments =
         crate::coverage::fragments_until(&a, &b, &changes, Instant::now().checked_add(remaining()));
     Ok(Review {
-        base: base.into(),
-        head: head.into(),
+        base: scope.base.into(),
+        head: scope.head.into(),
         changes,
         uncovered_files,
         fragments,

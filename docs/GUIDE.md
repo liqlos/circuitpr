@@ -44,7 +44,16 @@ python3 -B scripts/review_pr.py "$PR_URL" --entry 'module::function' \
   --html "$out/pr-schema.html" --report "$out/pr-schema.json"
 ```
 
-`--entry` is required in this mode so an unrelated fallback function cannot become the diagram. The report retains the PR URL, title, review event, selected `--since` revision, optional observations, source locations, uncovered files and open checks. This first mode is source-lifted; an `engine` value of `source` is not a MIR proof. A fully MIR-backed PR review requires separate materialized builds and matching MIR extraction on both sides.
+`--entry` is required in this mode so an unrelated fallback function cannot become the diagram. The report retains the PR URL, title, review event, selected `--since` revision, optional observations, source locations, uncovered files and open checks. This first mode is source-lifted; an `engine` value of `source` is not a MIR proof.
+
+For a fully MIR-backed comparison, add `--mir` and the Cargo package. The loader materializes both project archives and invokes matching builds and MIR extraction on each side:
+
+```sh
+python3 -B scripts/review_pr.py "$PR_URL" --entry 'module::function' \
+  --mir --package 'package-name' --html "$out/pr-mir.html" --report "$out/pr-mir.json"
+```
+
+`circuit diff` also accepts `--base-dir` and `--head-dir` for already materialized projects. An `engine` value of `rustc-mir` identifies build-backed checks; unsupported effects and other open coverage remain explicitly open.
 
 ## Propose a change
 
