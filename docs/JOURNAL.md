@@ -2,6 +2,14 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 13:50 UTC · Active · Automatic witnesses
+
+Main dade2b9. Screen fresh GitHub patches via gh, find executable differences automatically, hold back tests, compare diff/text/graph on fresh Luna sessions. Next inspect available fixtures and extraction.
+Research map: Home Lab search for primary regression differential testing, reachability and empirical review studies. Check original methods and outcomes, watch proxy metrics and transfer to Rust. Distinguish local expressions from API behavior.
+14:02 UTC. Matched six of eleven selected PRs. Frozen rubric and generator in research/reviews/witness. Next run six shuffled packets from .tools/witness and score before decoding.
+
+
+
 ## 2026-12-28 13:47 UTC · Complete · Three-way Luna Low review pilot
 
 - Main from `d42a967`, previously pending commits pushed and verified. [Pilot](../research/reviews/luna-dec28/README.md) and review index updated. Verified both revisions of eleven Rust files. Two C++ imports yielded no functions. Fifteen independent sessions returned 72 answers. Corrected a grader index and excluded the flawed directed Tokio key before decoding. No observed visual advantage.
