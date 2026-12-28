@@ -33,6 +33,15 @@ Additional fresh source/action cases are `dimforge/rapier#1007` (base `b82079ac4
 
 The participant and owner set acceptable quality loss and effort limits before seeing results. Small samples are reported as observations, not population estimates.
 
+## Autonomous model observations — not a human pilot
+
+At 2026-12-28 04:15 UTC, two independent read-only model reviewers examined the ordinary diff and the CircuitPR report separately. They are observations about the prepared materials, not developer sessions and not entries in the human measures above.
+
+- The ordinary-diff reviewer approved the upstream DataFusion change from primary source. It identified a skew outer-join/`LIMIT 500` case where the base preserves an input NDV of 100 while the limited result is 6, and an inner-join case where the old folded result is 100 instead of 10. It did not run the DataFusion tests locally; reported CI success is not independent local reproduction. It left a follow-up question about whether `Statistics::with_fetch` should demote exact column statistics when a limit caps an inexact row estimate.
+- The CircuitPR-report reviewer also approved the upstream change with reservations. It explicitly retained the source-lifted `engine=source`, open checks, uncovered files and uncovered functions. It used the separate native replay only as behavioral evidence and did not claim a MIR proof.
+
+These reviews do not establish review time, voluntary return, human approval or human manual repair. The human pilot remains pending.
+
 ## Reproduce the materials
 
 ```sh

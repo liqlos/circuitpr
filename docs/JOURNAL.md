@@ -2,6 +2,22 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 04:15 UTC · Active · Autonomous pilot observations and loader fix
+
+- Branch `main`, current local commit `ebb3096218878fb04f17b01d5b6bedc967f9f013`, ahead of `origin/main` by six and not pushed; UTC is 04:15:48. Two independent read-only model reviews were completed for the DataFusion `#28730` pilot materials. The ordinary-diff reviewer approved the upstream change from source and identified the limiting skew join and inner-join distinctions; the CircuitPR reviewer approved with reservations while retaining source-lifted/open coverage and keeping native replay separate. Neither result is a human developer-pilot measurement. `research/reviews/pilot.md` now records both observations explicitly.
+- The fresh `rust-itertools/itertools#1131` MIR adapter run also exposed a missing-lockfile case. `scripts/review_pr.py` now generates a lockfile only when the materialized archive lacks one, and `scripts/test_review_pr.py` has a regression; all seven Python loader tests pass. Both itertools revisions built with `rustc-mir`, but the selected node remained opaque because crate-level conditional attributes require compiler definition facts. The Home Lab driver build failed with missing `rustc-dev` crates; installation of that component was attempted. Changed paths for this checkpoint: `scripts/review_pr.py`, `scripts/test_review_pr.py`, `research/reviews/pilot.md`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: verify the driver component, rebuild with `CIRCUIT_RUSTC`, rerun the fresh PR comparison, and preserve the resulting evidence separately from source and native observations.
+
+## 2026-12-28 04:10 UTC · Active · Fresh Rust PR MIR experiment started
+
+- Branch `main`, current local commit `ebb3096218878fb04f17b01d5b6bedc967f9f013`, ahead of `origin/main` by six and not pushed; UTC is approximately 04:10. The next experiment uses `rust-itertools/itertools#1131`, a fresh Rust PR with a pinned base `a409cdd86c6bb19a9cbe181315d735807514cf02` and head `7ed4bbfcf28e63901e23da8d4167c76b95f2ff5b`. Its changed binomial and iterator code provides a different system from the completed DataFusion run. The experiment will use materialized Cargo builds and will keep source-only and native evidence separate. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: run the MIR adapter on this PR, inspect any unsupported operations, and add only a focused semantic extension if the changed pure computation remains open.
+
+## 2026-12-28 03:59 UTC · Active · Autonomous pilot evidence started
+
+- Branch `main`, current local commit `ebb3096218878fb04f17b01d5b6bedc967f9f013`, ahead of `origin/main` by six and not pushed; UTC is 03:59:12. Started two independent read-only model reviews for the prepared DataFusion `#28730` pilot materials: one using the ordinary diff and one using the CircuitPR report. These are model observations, not a human developer pilot. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: collect both reports, compare behavior judgment, approval and manual repair, record the result separately from the pending human session, and continue other objective work while the reviewers run.
+
 ## 2026-12-28 03:57 UTC · Active · Archive materialization regression added
 
 - Branch `main`, current local commit `bae2fcd82061cb4dc9b85cdc313a518d0fc673ab`, ahead of `origin/main` by five and not pushed; UTC is 03:57:36. Added a focused `materialize` regression in `scripts/test_review_pr.py` using an in-memory tar archive and a mocked GitHub response. All six Python PR-reader tests pass. Changed paths for this checkpoint: `scripts/test_review_pr.py`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.

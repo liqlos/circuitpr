@@ -6,7 +6,7 @@ from pathlib import Path
 
 from unittest.mock import Mock, patch
 
-from review_pr import pr_address, sha, reviewed_commit, last_review, snapshot_blobs, materialize
+from review_pr import pr_address, sha, reviewed_commit, last_review, snapshot_blobs, materialize, ensure_cargo_lockfile
 
 
 class PublicPrInputTests(unittest.TestCase):
@@ -71,6 +71,19 @@ class PublicPrInputTests(unittest.TestCase):
             destination = Path(tmp) / "project"
             materialize("owner/repo", "a" * 40, destination, 1024 * 1024)
             self.assertEqual((destination / "src/lib.rs").read_bytes(), data)
+
+    @patch("review_pr.subprocess.run")
+    def test_missing_cargo_lockfile_is_generated(self, run):
+        run.return_value = Mock(returncode=0, stderr=b"")
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            ensure_cargo_lockfile(project)
+            run.assert_called_once_with(
+                ["cargo", "generate-lockfile"], cwd=project, capture_output=True, timeout=180
+            )
+            (project / "Cargo.lock").write_text("version = 4\n")
+            ensure_cargo_lockfile(project)
+            run.assert_called_once()
 
 
 if __name__ == "__main__":

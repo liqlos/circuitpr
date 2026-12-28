@@ -235,6 +235,19 @@ def materialize(repo, sha, destination, limit):
     check_disk(destination.parent, limit)
 
 
+def ensure_cargo_lockfile(project):
+    if (project / "Cargo.lock").is_file():
+        return
+    result = subprocess.run(
+        ["cargo", "generate-lockfile"],
+        cwd=project,
+        capture_output=True,
+        timeout=180,
+    )
+    if result.returncode:
+        raise RuntimeError("Cargo lockfile: " + result.stderr.decode(errors="replace").strip()[-800:])
+
+
 def hydrate(root, hashes, limit):
     hashes = sorted(hashes)
     for i in range(0, len(hashes), 512):
@@ -376,6 +389,8 @@ def main():
             head_project = root / "head-project"
             materialize(repo, since or base, base_project, limit)
             materialize(repo, head, head_project, limit)
+            ensure_cargo_lockfile(base_project)
+            ensure_cargo_lockfile(head_project)
         else:
             if args.entry:
                 hashes.update(snapshot_blobs(root, since or base, limit))
