@@ -1,4 +1,6 @@
-# CircuitPR roadmap
+# CircuitPR roadmap (historical)
+
+**Closed.** The [decision and evidence](../README.md#why-we-stopped) supersede the priorities below. Resume only on an explicit new request.
 
 ## Acceptance and next priorities
 

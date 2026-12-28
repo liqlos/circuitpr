@@ -2,9 +2,9 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
-## 2026-12-28 19:52 UTC · Complete · Cross-module authoring trial
+## 2026-12-28 20:16 UTC · Complete · Cross-module authoring trial
 
-- Main from de8cac7. User chose standard MIT and requested history cleanup. Squashed the two license changes into a1e77aa using a checked lease. Anonymous GitHub API confirms MIT and identical LICENSE bytes. Compared three arms over five changes at the pinned serde_json revision. research/workflow/handoff stores requests, deltas, public checks and fault controls. All 15 restored trees matched. Each arm passed 5688 client checks. All had conflicting upstream tests under both flags. Schema caught a decision fault and missed manual label drift. Rerun from research/workflow/handoff/README.md. Scratch under .tools/handoff is local. README.md, research/workflow/README.md and docs/ROADMAP.md updated. Next verify the published result. No pending edits to the verifier. Human review pilot remains deferred.
+- Main from de8cac7. README.md now links directly to LICENSE with the label MIT. Release documentation consolidated in one commit. Project closed. Human review pilot remains deferred.
 
 ## 2026-12-28 19:35 UTC · Complete · Public release and editing comparison
 
