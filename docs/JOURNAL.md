@@ -4,13 +4,8 @@ Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project prior
 
 ## 2026-12-28 15:00 UTC · Active · Blind mutation test for generated diagrams
 
-- Main from `4f3c026`. User requests real PR diagrams by LLM and blinded fault detection without project rules. Put human pilot on hold. Independent syn instrumenter and five isolated authors. Recovery in research/reviews/diagram-check. GH Git heads verified, clean and --arms passed 2419 tests each. Second pair running with named tests under .tools/diagram-check. All five originals received from static packets only. Next freeze checker, prepare faults without looking at sequences, then evaluate. No equivalence claims.
-
-## 2026-12-28 14:59 UTC · Complete · Public replay and reviewer comprehension
-
-- Main from `b795607`. Added public replay to scripts/replay, review_pr.py, CLI and Studio. Documented usage in GUIDE.md, updated README with a native rust-url screenshot. [Study and PR identities](../research/reviews/public-replay/README.md). UI reviewers requested commands and executed-source labels. Included both after comprehension checks.
-- Seven of 22 repeatable differences, all seven rechecked with the full GH loader. The dead-branch Docker regression stayed open. Two rounds of six independent Luna Low sessions, 84 answers. No diagram advantage. Workspace tests, 17 Python checks including Docker, 21 browser tests and mobile layout passed. Local .tools/public-replay contains disposable builds and original packets. Next follow the human decision test on the roadmap. Run the Jiff command in GUIDE.md to reproduce. Human outcomes remain unknown.
-
+- Main from `4f3c026`. Human pilot interrupted for public PR diagram experiment. Independent probe implementer and five fresh static-only authors. Frozen originals and generic checker at bc8c4c8. Clean and instrumented named repeats passed in .tools/diagram-check. Seeded four errors and one presentation control per project before comparing traces. Thirty opaque packets via python3 -B pack.py ../../../.tools/diagram-check/packets from research/reviews/diagram-check. Next check stable events against all variants, keep open cases and report nuisance errors. All local.
+ 
 ## 2026-12-28 14:04 UTC · Complete · Automatic witness pilot
 
 - Main from `dade2b9`. [Evidence and research](../research/reviews/witness/README.md). Six of eleven selected patches yielded local numeric pairs. Six Rust primitive replays passed, six independent Luna readers returned 36 answers. One example failed caller reachability. No demonstrated diagram advantage.

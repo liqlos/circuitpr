@@ -1,0 +1,122 @@
+{
+  "clap-6575": {
+    "omit": [
+      "remove",
+      "(11)*",
+      "",
+      "Collect reverse overrides without removing them from the matcher."
+    ],
+    "swap": [
+      "groups",
+      "17 18",
+      "18 17",
+      "Write the group value before opening the group."
+    ],
+    "condition": [
+      "start",
+      "(13 remove)?",
+      "(13 remove)",
+      "Run removal even for a source other than the command line."
+    ],
+    "caption": [
+      "4",
+      "Check the declared override without modifying the matcher."
+    ]
+  },
+  "1394": {
+    "omit": [
+      "reset",
+      "7 8 9",
+      "7 9",
+      "Retain the set of capture names from the previous parse."
+    ],
+    "swap": [
+      "parse",
+      "10 reset 11",
+      "11 10 reset",
+      "Initialize the concatenation before resetting the parser."
+    ],
+    "condition": [
+      "finish",
+      "25?",
+      "25",
+      "Always construct a successful result after entering the nesting check."
+    ],
+    "caption": [
+      "3",
+      "Keep the previous capture index unchanged between calls."
+    ]
+  },
+  "rust-url-1194": {
+    "omit": [
+      "scan",
+      "20 21",
+      "20",
+      "Skip recording the first at sign."
+    ],
+    "swap": [
+      "authority",
+      "30 host",
+      "host 30",
+      "Parse the host before returning unchanged input on the no-credentials path."
+    ],
+    "condition": [
+      "scan",
+      "(19 21)*",
+      "(19 21)+",
+      "Require a second at sign before any credential path can finish."
+    ],
+    "caption": [
+      "27",
+      "Accept end-of-input after the at sign as a valid empty domain."
+    ]
+  },
+  "ratatui-3060": {
+    "omit": [
+      "bounds",
+      "14 15",
+      "14",
+      "Skip computing the upper padded bound."
+    ],
+    "swap": [
+      "apply",
+      "3 padding 4 bounds",
+      "4 bounds 3 padding",
+      "Compute final bounds before searching for usable padding."
+    ],
+    "condition": [
+      "padding",
+      "height*",
+      "height+",
+      "Always evaluate at least one candidate height."
+    ],
+    "caption": [
+      "9",
+      "Use the requested padding as the loop bound even if it exceeds the number of items."
+    ]
+  },
+  "pulldown-cmark-1194": {
+    "omit": [
+      "accepted",
+      "15 16",
+      "16",
+      "Return success without saving the new cell alignment."
+    ],
+    "swap": [
+      "next",
+      "35 36",
+      "36 35",
+      "Advance the cursor before storing the column."
+    ],
+    "condition": [
+      "rejected",
+      "(11 (12 | 13 | 14))?",
+      "(11 (12 | 13 | 14))",
+      "Even invalid token conversions go through alignment classification."
+    ],
+    "caption": [
+      "12",
+      "Accept whitespace immediately after a leading colon before the required hyphen."
+    ]
+  }
+}
