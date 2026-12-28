@@ -2,6 +2,21 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 05:45 UTC · Complete · Materialized project layout verified
+
+- Branch `main`, current local commit `1511adfa1fa0ac19e7f6c37d6fee11ba1dea404d`, ahead of `origin/main` by twenty-two and not pushed; UTC is 05:45:41. `scripts/review_pr.py` now places `repository.git`, `base-project` and `head-project` in sibling directories under the temporary run, avoiding Cargo’s bare-parent fingerprint failure while retaining disk accounting. All ten PR-reader tests, 31 compiler tests, nine measurement tests, full workspace tests, root/driver clippy, formatting and diff checks pass. With the required toolchain `LD_LIBRARY_PATH`, stabby #150 produced `.tools/stabby-150-mir-layout-final.html` and `.json`; both engines are `rustc-mir`, and the rendered report was browser-verified. `Layout::concat` remains explicitly open on its unsupported owner and effects. Nearcore #16963 remains running in background PID `12710`; no result is claimed. Changed paths for this checkpoint: `scripts/review_pr.py`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: save the authorized local commit, then collect the nearcore background result without starting a duplicate job. No push is performed.
+
+## 2026-12-28 05:18 UTC · Active · Materialized project layout fix
+
+- Branch `main`, current local commit `1511adfa1fa0ac19e7f6c37d6fee11ba1dea404d`, ahead of `origin/main` by twenty-two and not pushed; UTC is 05:18:28. Both stabby and nearcore builds failed before MIR because Cargo treated the temporary bare repository as the project’s parent and could not determine build-script fingerprints. The next change places `repository.git`, `base-project` and `head-project` in separate sibling directories under the temporary run, while retaining the same disk budget. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: update `scripts/review_pr.py`, run its tests, and retry stabby/nearcore to verify that Cargo no longer sees a bare parent repository.
+
+## 2026-12-28 05:17 UTC · Active · nearcore arithmetic experiment
+
+- Branch `main`, current local commit `1511adfa1fa0ac19e7f6c37d6fee11ba1dea404d`, ahead of `origin/main` by twenty-two and not pushed; UTC is 05:17:27. The next independent candidate is `near/nearcore#16963`, base `13eba0a1ffa0f4b2b142c14cd7ddcab32072b935`, head `b99fe2c465229a90602f09c90d61364012bf068c`. Its shared approval-verification change replaces unchecked `prev_block_height + 1` with `checked_add`; custom argument and callee types must remain explicit if MIR cannot model them. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: run the materialized MIR adapter with the exact shared function and preserve any build or extraction boundary.
+
 ## 2026-12-28 05:17 UTC · Complete · Stale lockfile handling verified
 
 - Branch `main`, current local commit `e03dae3555d2b62335ca0085b0a3010882aced6f`, ahead of `origin/main` by twenty-one and not pushed; UTC is 05:17:09. `scripts/review_pr.py` now checks an existing `Cargo.lock` with full locked Cargo metadata, regenerates only when Cargo reports `cannot update the lock file`, and keeps other metadata errors fail-closed. `scripts/test_review_pr.py` covers missing, valid, stale and unrelated-error cases. All ten PR-reader tests, 31 compiler tests and nine measurement tests pass. Retrying slotmap #172 gets past lockfile handling and reaches the already recorded missing shared constructor symbol; it still has no MIR proof. Changed paths for this checkpoint: `scripts/review_pr.py`, `scripts/test_review_pr.py`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.

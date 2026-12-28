@@ -359,7 +359,9 @@ def main():
         if not since.startswith(args.since.lower()):
             raise RuntimeError("GitHub resolved a different --since commit")
     with tempfile.TemporaryDirectory(prefix="circuit-pr-") as tmp:
-        root = Path(tmp)
+        project_root = Path(tmp)
+        root = project_root / "repository.git"
+        root.mkdir()
         free = shutil.disk_usage(root).free
         limit = free // 2 if args.max_mb is None else min(free, args.max_mb * 1024 * 1024)
         git(root, ["init", "--bare", "--template=", "-q"])
@@ -379,7 +381,7 @@ def main():
                        "--depth=1", "origin", f"+{base_tip}:refs/circuit/target"], limit=limit)
             if local_sha(root, "refs/circuit/target") != base_tip:
                 raise RuntimeError("Fetched a different target-branch commit")
-        check_disk(root, limit)
+        check_disk(project_root, limit)
         deepen(root, base, head, limit)
         deepen(root, base, base_tip, limit)
         actual = git(root, ["merge-base", base_tip, head], offline=True).stdout.decode().strip()
@@ -395,8 +397,8 @@ def main():
             hashes.update(changed_blobs(root, base, head, paths_only=True))
         base_project = head_project = None
         if args.mir:
-            base_project = root / "base-project"
-            head_project = root / "head-project"
+            base_project = project_root / "base-project"
+            head_project = project_root / "head-project"
             materialize(repo, since or base, base_project, limit)
             materialize(repo, head, head_project, limit)
             ensure_cargo_lockfile(base_project)
@@ -406,7 +408,7 @@ def main():
                 hashes.update(snapshot_blobs(root, since or base, limit))
                 hashes.update(snapshot_blobs(root, head, limit))
             hydrate(root, hashes, limit)
-        size = check_disk(root, limit)
+        size = check_disk(project_root, limit)
         if args.entry:
             cmd = [str(binary), "-C", str(root), "diff", "--base", base, "--head", head,
                    "--entry", args.entry, "--pr", pr_url, "--title=" + pr["title"]]
