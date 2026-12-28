@@ -24,11 +24,9 @@ The Payout calculation node opens a rule. All amounts are in minor units of one 
 | `amount < 5_000_000` | 15 000 | `min(amount, 15_000)` | `amount − fee` |
 | `amount ≥ 5_000_000` | 10 000 | `min(amount, 10_000)` | `amount − fee` |
 
-**Without code.** Create `quote` with one input and two outputs in the same units. Enter the two table rows, name the tariff column, and reference it in `fee = min(amount, tariff)`. Enter `net = amount − fee` with exact subtraction. If both rows exclude 5 000 000, the editor shows the uncovered input between them. Clicking it puts that number into the trial run. The author decides where the boundary belongs.
+An agent proposes the `quote` rule from the implementation or a description. The reviewer sees the tariff table, the fee cap and the payout formula. If both rows exclude 5 000 000, the uncovered input is visible and can be tried directly. The person decides which range owns the boundary; the agent can update the model.
 
-Add a Quota node with 4 990 000 remaining. Connect `net` to the amount to deduct, update the balance on acceptance, and preserve it on rejection. Specify request order. Run the batch in [§1.3](example.md#section-1-3) and see the balance after each step before connecting a database. Connecting `fee` in place of `net` type-checks. Comparing the connections leaves 4 980 000 instead of zero after the first request. The author chooses the port.
-
-Choose Implement → Rust, select a module, and open the proposed files and exported signature. The unconnected sending step has a visible execution boundary. Build and check the calculation separately. Once a real adapter is connected, rerun the batch with a substituted external provider in a test environment and compare steps up to the actual request. Click the amount field to trace its origin.
+Connect `net` to the quota amount, update the balance on acceptance, and preserve it on rejection. Run the batch in [§1.3](example.md#section-1-3) to see the balance after each request. Connecting `fee` instead of `net` type-checks, but leaves 4 980 000 instead of zero after the first request. The reviewer chooses the intended connection. When a provider adapter is available, a controlled replay can compare the actual request with the decision and trace its amount back to the rule.
 
 One valid implementation combines tariff selection and fee capping. It need not retain a separate Rust function for each block.
 

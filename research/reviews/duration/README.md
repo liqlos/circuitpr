@@ -2,7 +2,7 @@
 
 ## Question
 
-This small example tests the representation of a numeric condition. It builds three constructor versions and records [results](results.tsv). Archive it with the blind comparison results.
+This small example tests the representation of a numeric condition. It builds three constructor versions and records [results](results.tsv).
 
 ## Sources
 

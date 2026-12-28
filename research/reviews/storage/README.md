@@ -48,4 +48,4 @@ Commit version and local handle state are distinct conditions. Equal IDs permit 
 
 A state class keyed only by ID merges two distinguishable continuations. The short sequence above exposes the difference. Before merging states, check equal observable responses and successor classes for every allowed action. One-step condition checks help localize the issue. Whole-transaction behavior requires an effects model and an invariant across handles. The observed scenario and explanation apply to the specified revisions.
 
-redb uses MIT or Apache 2.0. Local checkouts support reproduction and can be archived with the reports after the research.
+redb uses MIT or Apache 2.0.

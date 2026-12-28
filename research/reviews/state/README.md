@@ -2,7 +2,7 @@
 
 ## Question and scope
 
-Two real PRs illustrate how a plausible individual result can hide a defect exposed by the next call. [results.json](results.json) records observations, shortest sequences and metrics. Archive with research results. Iterator sources come from `research/reviews/sequences/sources`; Ratatui is built from pinned Git revisions.
+Two real PRs illustrate how a plausible individual result can hide a defect exposed by the next call. [results.json](results.json) records observations, shortest sequences and metrics. Iterator sources come from `research/reviews/sequences/sources`; Ratatui is built from pinned Git revisions.
 
 ## Reproduce
 

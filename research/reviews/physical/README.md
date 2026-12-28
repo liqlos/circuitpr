@@ -2,7 +2,7 @@
 
 ## Question and scope
 
-When does a queued batch release its resources, and when can the optimizer replace a query with a constant? This directory contains two reproducible experiments with the standard DataFusion executor. Sources and results refer to pinned revision pairs. Source copies and builds in `.tools/pr-lab/physical` can be archived after validation and retrieved again by SHA.
+When does a queued batch release its resources, and when can the optimizer replace a query with a constant? This directory contains two reproducible experiments with the standard DataFusion executor. Sources and results refer to pinned revision pairs. Source copies and builds are kept in `.tools/pr-lab/physical` and can be retrieved again by SHA.
 
 ## Batch lifecycle when the receiver stops
 

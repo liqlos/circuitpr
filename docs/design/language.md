@@ -8,9 +8,9 @@
 
 ## 2.1. What the project stores
 
-`circuit.json` is a versioned editable project model with stable IDs. Large projects are divided into modules along ownership boundaries. Each module has one definition, referenced by the others. The model stores types, rules, links, state machines, observable effects, contracts, and entry points. Manually assigned names, groups, and placement survive updates.
+The proposed `circuit.json` is a versioned project model with stable IDs. An agent can create and update it; people review the behavior and can edit the representation when useful. Large projects are divided into modules along ownership boundaries. Each module has one definition, referenced by the others. The model stores types, rules, links, state machines, observable effects, contracts, and entry points. Manually assigned names, groups, and placement survive updates.
 
-The model has three views.
+The model can be presented in three views.
 
 | View | What users can see and edit |
 |---|---|
@@ -22,13 +22,13 @@ These are projections of the same data. Editing a table changes its model node a
 
 Formulas, tables, and state diagrams edit operations with stable IDs. Textual changes appear in the graph and vice versa. Transformations require preserved meaning. A sequence with an early exit and a database write cannot silently become a pure table. Show the action call and link to its state machine. Conditions, actions, and explanatory comments are visually distinct.
 
-Project structure and author-pinned groups are shared. Zoom, selection, automatic layout, and open panels remain local. Changing views, zooming, and navigating create no Git diff. Shared placement is saved only when explicitly pinned.
+Project structure and explicitly shared groups can survive updates. Navigation and temporary view state should not create repository changes.
 
 <a id="section-2-2"></a>
 
 ## 2.2. Serialization example
 
-A standalone model of the original calculation from [§1](example.md). The order of `results` matches positions in the returned tuple. Views reference one definition of the threshold and tariffs.
+Illustrative serialization of the original calculation from [§1](example.md). The order of `results` matches positions in the returned tuple. Views reference one definition of the threshold and tariffs.
 
 ~~~json
 {
@@ -71,7 +71,7 @@ A conditional evaluates only the selected branch. Early exit preserves effects a
 
 Language constructs expand into typed expressions and transitions. A new operator needs execution semantics, an analysis method, a human representation, and an example distinguishing it from a nearby incorrect implementation. While formal semantics are incomplete, preserve the exact source computation in an expandable binding and continue analyzing inputs, outputs, and influence. It remains in scope.
 
-**Check interface meaning.** For each changed operator, reconstruct the checkable form from the visible rule data and compare it with the original node. In the browser check actual symbols, arrow direction, row order, and navigation to code. A rendering-only mutation from ≥ to > must fail the interface check even if the pair proof succeeds.
+**Check interface meaning.** A visible ≥ must mean the same thing as the underlying operation. A rendering error from ≥ to > can mislead a reviewer even when the code and model agree.
 
 <a id="section-2-4"></a>
 
@@ -109,11 +109,9 @@ Calculation.net ──▶ [ { } Withholding · MANUAL · ! No rule ] ──▶ Q
                 [Open code] [Show impact] [Define rule]
 ~~~
 
-1. On the connection choose + → Insert block → Custom Rust. With the keyboard, select an output, invoke the same action through command search, and select an input. A block can also be created in empty space. While the change is a draft, the active connection remains intact.
-2. Choose Bind function or Write here. Find the symbol by module and signature, open its body, and check it in the current build. Alternatively, obtain an editable signature from the ports, select a file, and write the body in the embedded editor or IDE. An empty body remains incomplete. An existing IDE function is never copied.
-3. Specify names, input and output meaning, units, errors, permitted effects, and state access. Record unknowns explicitly. An absent declaration does not prove absence of effects. For a `Result`, propose a separate error route and show the unconnected port until a choice is made.
-4. Show old and new connections, call site, code changes, and affected conclusions. Check the build, types, available structural requirements, and specified properties. Allow saving working code without a formula with the gap marked. Cancel creates no files. Confirmation writes the selected patch under [§4.2](editing.md#section-4-2).
-5. Retain a Manual indicator and code icon. A separate amber dashed border and text explain what is unknown. A confirmed difference uses red and an error symbol. Collapsed groups show counts of manual blocks and open questions. All distinctions are available without color, hover, or a mouse.
+The agent can propose a block on the connection and bind an existing function, or leave the implementation for a person. The reviewer can open the code and see which downstream decisions depend on it. A signature alone leaves behavior and effects unknown. The proposed connection can be previewed before it is applied.
+
+Specify or recover the input and output meaning, units, errors and permitted effects as evidence allows. A `Result` may require a separate error route. A working implementation can remain manual while its rule is unknown.
 
 **Storage model.** This fragment has no behavior definition. The implementation references an existing module. `unknown` means effects have not been established. Latest verification results do not belong in this record.
 
@@ -139,6 +137,6 @@ Calculation.net ──▶ [ { } Withholding · MANUAL · ! No rule ] ──▶ Q
 
 If `adjust` is unknown, the original fee formula may remain checked. The actual payout and decisions depending on it remain open without independent proof. With unknown effects, also consider shared memory, failure, and other external paths. Do not treat an unknown call as a pure function. Show impact explains each affected link and the first boundary at which a conclusion becomes independent again.
 
-**Bring a block under specification.** Define rule opens manual authoring or recovery from code. Checking removes only the gap it establishes. Manual ownership remains. Permission to generate a body changes through a separate action with a preview. Returning to manual ownership preserves the rule. Review approval does not turn an observation into proof.
+A rule can be recovered from code or supplied separately. Checking it closes only the claim established; manual ownership remains independent. Changing permission to regenerate the body requires a preview of the proposed changes.
 
-**Acceptance.** Insert a block, open it from a collapsed group, edit a neighboring rule, and import again. The body must remain byte-identical. A signature change shows affected calls and offers an adapter or manual edit. Define and prove the rule, then break the implementation. Switching ownership must not remove the difference. Removing a rule shows the lost guarantee relative to the base and retains access to the previous version's difference.
+**Example check.** After editing a neighboring rule or importing again, the manual body should remain intact. If its signature changes, show affected calls. Defining a rule and then breaking its implementation should leave the difference visible regardless of ownership.

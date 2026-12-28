@@ -8,4 +8,4 @@ Run from the repository root:
 python3 -B research/reviews/itertools/run.py --output .tools/itertools-1131-native.json
 ```
 
-The output records the source revisions, extracted functions, compiler version, native outcomes and independent expected values. The harness changes only the function names and the head helper's `itertools::` qualification so it can run without building the upstream crate. This is native behavioral evidence, not a MIR proof or a full upstream test run. The generated JSON and harness can be archived with the other `.tools` experiments when the investigation is superseded.
+The output records the source revisions, extracted functions, compiler version, native outcomes and independent expected values. The harness changes only the function names and the head helper's `itertools::` qualification so it can run without building the upstream crate. This is native behavioral evidence, not a MIR proof or a full upstream test run.

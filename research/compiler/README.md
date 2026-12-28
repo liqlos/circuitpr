@@ -81,5 +81,3 @@ Import counts vary with archive selection and alone do not establish verdict cha
 The `byte_to_bcd2(10)` witness remains `(1, 16)` versus `(1, 0)`. H563 `wait_for_out_packet_memory` remains open on `wait::block_for_ns`. Atomic store/fetch remain unsupported at raw-pointer/UnsafeCell projections. The atomic shared-cache replay had zero hits in the six compared contexts. Positive independent-build reuse is covered by the acceptance test.
 
 The current reader marks scoped findings as `bounded` in metrics and records string domains and atomic snapshot assumptions in per-configuration evidence. Restricted-domain agreement remains `unknown`. A concrete string difference can refute equality, while fixed atomic reads cannot establish concurrent equivalence. Replaying the same 110 frozen builds with these checks and `--shared-cache` preserved all six verdicts and per-PR totals.
-
-For standard `min` and `max` call proofs, rebuild the driver with `compiler/build.sh` and export `CIRCUIT_RUSTC="$PWD/compiler/target/release/circuit-rustc"` from the repository root before new builds. Archived facts lacking unique driver evidence leave these calls open.

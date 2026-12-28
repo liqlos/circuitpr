@@ -30,4 +30,4 @@ For attached `-na file.txt`, all three CLIs use `a` as the separator. For `-n 3`
 
 For `-n=3 -t -n file.txt`, the old version fails on `ile.txt`, the fix reads the file with tab and width 5, and GNU uses separator `=` and width 3. Contract N does not define repeated `-n`. For `-h -n=3 -t file.txt` and `-- -n=3`, the fixed version preserves the whole argument like GNU, while the old version splits it into `-n` and `=3`.
 
-Archive this directory after the experiment with results, source revisions and licenses. Saved snapshots suffice to check recorded results.
+Saved snapshots suffice to check recorded results.

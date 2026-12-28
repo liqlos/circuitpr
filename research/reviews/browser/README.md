@@ -20,5 +20,3 @@ The first command compiles the local snapshots with rustc in a clean environment
 ## Contract and interpretation
 
 For comparison, use `review.rs#TextInput::redraw` and `fixed.rs#TextInput::redraw`. The neutral contract updates IME information for both the cursor and selection when redrawing a focused window. Cursor blinking is scheduled only for a single index. An unfocused window makes no calls.
-
-This directory can be archived with the evaluations, keeping snapshots, results and license.

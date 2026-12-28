@@ -26,4 +26,4 @@ python3 research/reviews/engine/run.py --fetch
 
 On first run the script fetches source files through `gh`, verifies SHA-256 and compares extracted expressions with the saved wrappers. Subsequent runs use `.tools/pr-lab/engine`. `--fetch` downloads sources again for comparison. Only `rustc` is required for execution. The original projects and their build scripts do not run. `--write-sources` explicitly overwrites the wrappers after checking hashes.
 
-The Rapier excerpts use Apache License 2.0, copied in [LICENSE](LICENSE). Archive this directory with the A/B results after validating the harness.
+The Rapier excerpts use Apache License 2.0, copied in [LICENSE](LICENSE).

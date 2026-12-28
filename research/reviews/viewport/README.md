@@ -13,7 +13,7 @@ python3 research/reviews/viewport/run.py
 python3 research/reviews/viewport/run.py --repo /path/to/ratatui --offline
 ```
 
-Checkouts and separate logs live in `.tools/pr-lab/viewport`. Archive the directory after checking the result. [Results](results.txt) apply to the standard TestBackend and specified action sequence.
+Checkouts and separate logs live in `.tools/pr-lab/viewport`. [Results](results.txt) apply to the standard TestBackend and specified action sequence.
 
 ## Additional check of the fixed version
 

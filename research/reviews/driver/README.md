@@ -34,4 +34,4 @@ The model state contains the directory root reference, links between allocated c
 
 The shared selector is `embedded-sdmmc/src/volume_mgr.rs#VolumeManager::delete_entry_in_dir`. The next method is `embedded-sdmmc/src/fat/volume.rs#FatVolume::truncate_cluster_chain` for the base and `#FatVolume::free_cluster_chain` for the fix. `circuit flow` shows branches and changed lines. Method calls, buffer changes and device writes remain syntactic observations. `inspect --entry` returns zero functions for these generic methods, so an editable scalar schema and correspondence proof remain open.
 
-Sources and image use upstream MIT/Apache-2.0 licenses. Archive this directory with the research when the experiment is no longer needed.
+Sources and image use upstream MIT/Apache-2.0 licenses.

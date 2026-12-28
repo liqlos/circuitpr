@@ -25,4 +25,4 @@ Twelve runs per combination produced
 | fixed | ShutdownRuntime | yes | panic | no |
 | both | Ignore | no | 42 | yes |
 
-This reproduces one event ordering on native Tokio. It does not prove the absence of a race when shutdown occurs during polling. Comparison with the internals uses both source revisions. A diagram needs to expose the first poll and shutdown check in order, even when both versions report shutdown. Archive this directory with the results after review and model validation.
+This reproduces one event ordering on native Tokio. It does not prove the absence of a race when shutdown occurs during polling. Comparison with the internals uses both source revisions. A diagram needs to expose the first poll and shutdown check in order, even when both versions report shutdown.

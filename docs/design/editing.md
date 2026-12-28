@@ -29,7 +29,7 @@ Example conflict. The base threshold is ≥ 5 000 000. The diagram changes it to
 
 ## 4.2. Patch the current implementation
 
-**Survive code movement and splitting.** Store stable bindings in Git alongside the model. Each records sets of rule and port IDs, implementation locations, and roles such as calculation, read, send, or confirmation. Identify a location by module, program item, and an anchor within it. Recompute line numbers. Preserve predecessor IDs across splits and merges. Recheck mappings after renaming. A binding suggests where to look and establishes no proof by itself.
+**Survive code movement and splitting.** Bind rules to implementation regions, including roles such as calculation, read, send, or confirmation. Recheck mappings after renaming or splitting code. A binding suggests where to look and establishes no proof by itself.
 
 When both sides change, compare structure and contracts against the common base too. Even if diagram and code produce the same new fee, duplicating a formula may violate the requirement that payouts use a shared calculation. Show loss of an explicit requirement as a conflict and avoid automatic merging.
 
@@ -40,9 +40,9 @@ When both sides change, compare structure and contracts against the common base 
 1. Compute changes by stable IDs and operation meaning. Distinguish representation, implementation, interface, and required constraints.
 2. Find dependencies and the smallest write region, often smaller than the recheck region. Start with replacing an expression, then try rewriting a block, extracting a function, or changing node composition. Trace macros back to their generation site.
 3. Check the patch in a working copy. Match new code and diagram, preserving unaffected contracts, manual optimizations, and structural requirements. Explain which dependency required a larger write region.
-4. Show a unified diff of diagram, bindings, code, and behavioral changes. Separate existing user edits from the proposal. For partial selection, rebuild a consistent set including dependencies and recheck that exact set.
+4. Show a unified diff of diagram, bindings, code, and behavioral changes. Separate existing user edits from the proposal. If partial selection is supported, recheck the selected changes together.
 5. Apply only the reviewed set. In the IDE compare affected buffer versions, including unsaved text, and disk files. A standalone CLI sees only disk and makes that boundary explicit. If versions changed, preserve working files and show an updated preview. Agent regeneration cannot replace the reviewed patch.
-6. Prepare reversible changes before writing. A failure between writes or restart must allow finishing or undoing this operation. If another edit followed, recover through comparison with the base. Never reset the working directory. Do not create a commit without a user command.
+6. Preserve existing work if writing fails. Compare affected files with the preview before retrying; never reset the working directory.
 
 Check untouched portions by original bytes outside declared fragments. For a performance-sensitive changed function, separately check allocation, call, and agreed measurement constraints. Equal return values do not establish these.
 

@@ -2,7 +2,7 @@
 
 ## Question and method
 
-Material for blind comparison of a SQL aggregate change. `sources/` holds exact snapshots of `datafusion/functions-aggregate/src/sum.rs`. `harness.rs` and `run.py` execute the unmodified extracted `Sum::value_from_stats` method with a small type adapter. `results.tsv` contains inputs, results from both versions and an independent expectation. Archive after comparison, keeping snapshots for reproduction. Licenses and notices are included.
+Material for blind comparison of a SQL aggregate change. `sources/` holds exact snapshots of `datafusion/functions-aggregate/src/sum.rs`. `harness.rs` and `run.py` execute the unmodified extracted `Sum::value_from_stats` method with a small type adapter. `results.tsv` contains inputs, results from both versions and an independent expectation. Licenses and notices are included.
 
 ## Independent review contract
 

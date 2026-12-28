@@ -2,7 +2,7 @@
 
 ## Question and scope
 
-This example checks STM32 driver logic by computing clock divisors in memory using ordinary Rust. It does not access a device, write registers or build Embassy. Archive the reproducible experiment with the research results after comparison.
+This example checks STM32 driver logic by computing clock divisors in memory using ordinary Rust. It does not access a device, write registers or build Embassy.
 
 ## Source
 

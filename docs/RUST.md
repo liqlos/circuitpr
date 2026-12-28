@@ -18,7 +18,7 @@ A `trace` node has `behavior.states` with entry index 0. States contain action k
 
 <a id="compiler-identity"></a>
 
-**Ordinary `verify --mir` works without `rustc-dev`.** It reads Cargo's textual MIR. The [optional compiler driver](../compiler/README.md) adds definition checks and provides typed data for the separate revision experiment. To prove standard `min` and `max` calls, build it with `compiler/build.sh` and export `CIRCUIT_RUSTC="$PWD/compiler/target/release/circuit-rustc"` from the repository root. Missing or ambiguous evidence leaves the proof open.
+**Ordinary `verify --mir` works without `rustc-dev`.** It reads Cargo's textual MIR. The [optional compiler driver](../compiler/README.md) adds definition checks and provides typed data for the separate revision experiment. Follow the [driver setup](../compiler/README.md#local-checks) when a call requires compiler identity. A local module or trait can give a function the same printed name as a standard operation.
 
 For a trusted Ratatui checkout without a saved model, try the following.
 

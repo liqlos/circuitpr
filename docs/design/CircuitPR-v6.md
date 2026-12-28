@@ -2,7 +2,7 @@
 
 **Proposal.** Rust is the first test of a broader idea. Can a developer review an AI-generated patch, change its behavior through an executable rule and keep working after a manual refactor?
 
-For the working prototype, see the [guide](../GUIDE.md). For current work, see the [roadmap](../ROADMAP.md). The sections below describe design goals and experiments. Proposed commands may be unavailable.
+For the working prototype, see the [guide](../GUIDE.md). For current work, see the [roadmap](../ROADMAP.md). The chapters below describe design goals and experiments. Only the guide describes the supported interface.
 
 ~~~text
                        change assessed by a person
@@ -26,7 +26,7 @@ People decide what behavior they want. The vertical checks ask whether code impl
 | 6. [Loops and input classes](loops.md) | How can a check cover more inputs without losing a difference? |
 | 7. [State and concurrency](effects.md) | Which actions are observable across retries, failures and cancellation? |
 | 8. [Review and editing UI](review.md) | What should a reviewer see first, and how do they get back to code? |
-| 9. [Architecture and proposed CLI](architecture.md) | Where are the boundaries between extraction, proofs, editing and CI? |
+| 9. [Architecture and integration](architecture.md) | Where are the boundaries between extraction, proofs, editing and CI? |
 | 10. [Evaluation plan](evaluation.md) | Which results would make us reconsider the design? |
 | [Appendix · Worked checks](appendix.md) | What did the original examples actually establish? |
 
@@ -51,12 +51,10 @@ People decide what behavior they want. The vertical checks ask whether code impl
 
 <a id="entry"></a>
 
-## Three ways to start
+## How a developer starts
 
-**Open a PR.** The usual review interface offers one updated view of behavior changes. It includes a distinguishing example, source links, uncovered changes, and a detailed report. A browser suffices for an existing report. Comments remain in the PR discussion. The tool does not automatically post a warning on every line.
+**Review.** An agent prepares the changed decision, a distinguishing input if available and a link to the relevant revision. Start with the smallest presentation that answers the question. Show a diagram when following branches or events helps. Make missing evidence visible without requiring the reader to open the full model.
 
-**Open an existing project.** Select a function in the IDE. Without a registered diagram, build a temporary model from the actual build. Show discovered connections and unknown areas first. Allow opening code, running an example, and comparing against the base. Only Accept into project creates a versioned specification and bindings for the selected area. Users can leave without migration. External dependencies and missing access are visible immediately.
-
-**Create a system.** In an empty project, choose New rule, enter a signature and example, specify a formula or table, run the example, and connect ports. Each node can generate Rust, bind an existing symbol, or use a manually written body. Before implementation, show Model only. Simulation executes defined parts and stops when it needs an unknown result. Explicit scenario values are marked throughout the dependent trace. No placeholder implementation enters the build.
+**Develop.** Describe a change or point to existing code. The agent proposes a rule and an example, asking for clarification when two plausible interpretations produce different results. The author can adjust a field directly, inspect Rust or revise the request. Preview the patch before writing it. Keep manual implementations visible and distinguish model-only simulation from execution. Persist a rule only when the team chooses to maintain it.
 
 The experiences of [Infer](https://cacm.acm.org/research/scaling-static-analyses-at-facebook/), [Google](https://cacm.acm.org/research/lessons-from-building-static-analysis-tools-at-google/), and [model-driven engineering practice](https://research.monash.edu/en/publications/the-state-of-practice-in-model-driven-engineering/) motivate testing these entry points. They address feedback during review, unhelpful warnings, and models of critical system parts. CircuitPR's own usefulness still needs verification.

@@ -1,6 +1,6 @@
 # CircuitPR examples
 
-Self-contained HTML reports open from disk in a browser. They can be regenerated after rebuilding and older versions archived.
+Open any HTML report below in a browser. The reports are self-contained snapshots and work offline. To run CircuitPR on a current project or regenerate a report, follow [Run and reproduce](../GUIDE.md).
 
 - [Embassy USB queue](buffer.html) shows an experiment with buffer switching disabled. The call returns the expected answer while the next state differs from the model. The mutation exists only in the control copy.
 - [Ratatui inner margins](rect-inner.html) compare unchanged code to a stricter rule. Area agrees on all inputs. Position and dimensions can differ.
@@ -13,5 +13,3 @@ Self-contained HTML reports open from disk in a browser. They can be regenerated
 - [Warehouse dispatch](inventory.html) includes MIR checking of a generated project and four native calls.
 - [Embassy STM32 timer](watchdog.html) combines change analysis with a [separate experiment](../../research/reviews/watchdog/README.md).
 - [Real changes gallery](pull-requests.html) opens PR analyses with code navigation. Experimenter explanations and original comments are separate from automatic analysis.
-
-[Run and reproduce](../GUIDE.md)

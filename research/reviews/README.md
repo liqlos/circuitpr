@@ -2,6 +2,8 @@
 
 This directory contains reproducible slices of public Rust changes, behavior models, anonymized tasks and scores. The studies test how to represent behavior and what reviewers can infer from it. GitHub API working copies in `.tools/pr-lab` are needed only to rebuild the sample. See [development and review workflows](../workflow/README.md) for the wider process research and compiler matrix.
 
+Archive a case with its sources, results and licenses when it is retired from evaluation.
+
 ## Research questions
 
 Can reviewers predict a behavior change from a textual diagram? Which observations must the diagram preserve? Start with [the blind comparison](#results-of-three-series) for scores and limitations, or choose a case by the kind of reasoning it requires.
@@ -10,7 +12,7 @@ Can reviewers predict a behavior change from a textual diagram? Which observatio
 | --- | --- |
 | Order and ownership | [Tokio shutdown](tokio/README.md), [partition queues](physical/README.md), [SD clusters](driver/README.md), [I3C completion](i3c/README.md), [redb transactions](storage/README.md) |
 | Hidden state across calls | [Resize](viewport/README.md), [input position](browser/README.md), [state classes](state/README.md), [iterator and argument sequences](sequences/README.md) |
-| Numeric boundaries | [Chrono](duration/README.md), [Rapier](engine/README.md), [rounding](numeric/README.md), [LCD divisors](device/README.md), [watchdog timing](watchdog/README.md) |
+| Numeric boundaries | [Chrono](duration/README.md), [Rapier](engine/README.md), [rounding](numeric/README.md), [LCD divisors](device/README.md), [watchdog timing](watchdog/README.md), [bytes per row](embedded-graphics/README.md) |
 | Interpretation of inputs | [Ruff cells](editor/README.md), [SUM statistics](query/README.md), [ripgrep paths](../ripgrep/README.md) |
 
 ## Method and evidence

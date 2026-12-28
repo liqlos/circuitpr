@@ -7,19 +7,9 @@ Research on review work, agent proposals and revision tracking. Sources and meas
 - [Source analysis](#how-often-does-automated-review-produce-a-formal-result) and [compiler measurements](../compiler/README.md) compare revisions on a fixed sample.
 - [Reproduce the compiler run](../compiler/README.md#reproduce) or inspect [the effect of composition](../compiler/README.md#composition-results-and-limits).
 
-## Sources and criteria
-
-- Compare GitHub and GitLab statistics using the same periods and units. Separate opened, merged and closed PRs, commits, authors, review iterations, time to first substantive response and queue time. Aggregate growth does not establish individual workload growth.
-- Use public GitHub histories of mature Rust projects and comparable complete windows. Count human reviews separately from automated replies. Do not infer AI authorship from code style.
-- Prefer primary experiments, field observations and documented surveys for comprehension, trust and productivity. Separate perceived benefit from quality and time.
-- Check official Claude Code, Codex and GitHub documentation for revision binding and review workflows. Search for behavioral diff, executable specification, intent drift, change impact, semantic diff and review since last revision. Product documentation establishes advertised features, not comparative quality.
-- Selection effects, repository mix, seasonality, policy changes and off-platform discussion limit generalization.
-
 ## Observations
 
-The [GitHub sample](sample.md) covers October 1–14 in 2024, 2025 and 2026 across eight Rust projects. Opened PRs numbered 359, 472 and 1,019, including 328, 414 and 942 from User accounts. Visible authors also grew. [A study of one organization](https://arxiv.org/abs/2607.01904) found roughly twice the reviewer workload under an explicit doubling goal, without randomized assignment. [A 15-hour observation of 11 developers](https://arxiv.org/abs/2610.33588) found that prompting and checking together accounted for 33.4% of time. Neither estimates wasted time or general demand. Formal reviews by another person within seven days occurred in 115/170, 141/184 and 127/216 sampled PRs. This is not a causal estimate of agent usage or an industry-wide trend.
-
-[Platform throughput](throughput.md) distinguishes elapsed time from active review and queue delay. [Human studies](people.md) include observational work, controlled experiments and negative results. Faster comprehension cannot itself resolve a shortage of reviewers or ownership.
+The [Rust sample](sample.md) covers incoming PRs, repeated reviews and differences between the last reviewed commit and head. Public activity cannot measure time spent understanding a change or establish AI authorship. [Developer studies](people.md) cover review pressure, alternatives and the risks of overconfidence and specification drift. [Blind model reviews](../reviews/README.md#results-of-three-series) gave mixed results. No human benefit has been demonstrated.
 
 ## Existing tools
 
@@ -35,19 +25,7 @@ These are documented features. No comparative product trial was conducted.
 
 ## Research implications
 
-The linked arXiv versions are preprints. Independent replication and peer review are not assumed.
-
-- [Spec-Driven Development as Prescribed and as Practiced](https://arxiv.org/abs/2608.25202) combines interviews with 21 practitioners, 266 active repositories and a broader corpus. Corpus size is not adoption prevalence. Test whether maintained rules reduce later reconciliation effort.
-- [SpecPath](https://arxiv.org/abs/2608.09799) found history-sensitive failures in 35/100 complete blocks passing direct prompting. Its five tasks and 14 configurations do not estimate PR defect rates. Compare the current contract with and without obsolete conversation history.
-- [Diffs Are Cheap, Show Me the Trajectory](https://arxiv.org/abs/2611.31316) compares 339 implementations of 113 tasks against 882 synthetic findings. Full trajectory recall averaged 25.87% versus 23.03% for diff. Test compact evidence against equally sized plain text.
-- [Waypoint](https://arxiv.org/abs/2611.36197) reports better localized feedback with structured plans and increased time. Keep editing optional and expose structure at meaningful decisions.
-- A [survey of 239 practitioners](https://arxiv.org/abs/2610.11179) emphasizes ownership and understandable rationale. [Review responses](https://arxiv.org/abs/2607.03316) and [Python review comments](https://arxiv.org/abs/2607.21997) show why rejection or a behavior change cannot automatically be classified as a defect.
-- [ADAPT](https://arxiv.org/abs/2611.16114) reports differentiating tests for 383/426 PRs in its best configuration. [ORION](https://arxiv.org/abs/2610.35223) separates preservation from intended change, reporting F1 0.6125 on 154 Python PRs. These metrics are not directly comparable. Humans decide whether a change is desirable.
-- [ARCTIC](https://arxiv.org/abs/2607.29516) prioritizes review regions using inferred intent. Agreement with experts does not establish implementation correspondence.
-
-## Human study
-
-The [evaluation plan](../../docs/design/evaluation.md#e1-do-people-understand-and-make-the-change) defines the comparisons, measures and adoption checks. No human study has established a benefit for CircuitPR yet.
+[SpecPath](https://arxiv.org/abs/2608.09799) found history-sensitive failures in 35 of 100 complete blocks passing direct prompting. This motivates checking changes against the current rule independently of chat history. [ORION](https://arxiv.org/abs/2610.35223) separates preservation from intended change. [ARCTIC](https://arxiv.org/abs/2607.29516) prioritizes review regions using inferred intent. Neither inferred intent nor agreement with a reviewer establishes correspondence. See the [evaluation plan](../../docs/design/evaluation.md#experiments).
 
 ## Review revisions
 
@@ -58,10 +36,6 @@ The [evaluation plan](../../docs/design/evaluation.md#e1-do-people-understand-an
 [Diverged histories](diverged.json) initially yielded 6/10 matches in [the first attempt](diverged-first.json). Absolute depth from each SHA yielded 10/10 without changing heuristics. Median time was 5.87 s. Of 1,357 paths, 63 overlapped final paths and 18 were Rust. Two histories dominate the tail. Further tuning identified a CLI argument change in [Cargo #14631](https://github.com/rust-lang/cargo/pull/14631) and a changed `set_inena` argument in [Embassy #4733](https://github.com/embassy-rs/embassy/pull/4733). These were tuning cases. [Ratatui #2124](https://github.com/ratatui/ratatui/pull/2124) changes an impl lifetime outside the function, [Cargo #14677](https://github.com/rust-lang/cargo/pull/14677) changes Markdown, and [Embassy #4735](https://github.com/embassy-rs/embassy/pull/4735) removes a file outside the final paths. Path overlap does not establish intent or authorship.
 
 ## Agent proposals before a PR
-
-[An experiment with 86 programmers](https://arxiv.org/html/2607.08885) found correct postconditions recognized 73.9% of the time and incorrect ones 49.0%. Incomplete descriptions increased confidence to 4.25/5 versus 3.99 without a comment. This Python result needs a separate test for diagrams. Measure confident errors with incomplete explanations and code available.
-
-[How Coding Agents Fail Their Users](https://arxiv.org/html/2605.29442) analyzed 20,574 sessions from 1,639 repositories. Of 16,118 extracted misalignment episodes, only 9.33% had a visible outcome. Of those, 91.49% resolved after user objection. The extraction depends on developer response and cannot estimate the overall error rate. In a [manual sample of 100 agent-code deletions](https://arxiv.org/html/2604.20779), 92 did not appear in the commit, four returned with small edits and four retained similarity. This is not the fraction of all generated code discarded. [Scientific programmers](https://arxiv.org/html/2609.22049) mentioned running code in 52.8% of validation descriptions, automated tests in about 3%, and another person in about 2%. These are free-response mentions in a specific population.
 
 In [Tokio #8600](https://github.com/tokio-rs/tokio/pull/8600#pullrequestreview-5469759950), Luna low missed a removed reserve check when shown only macros. A second isolated run with surrounding actions noticed it. One PR and two runs do not establish an interface effect. A separate Qwen3.5-2B trial confused quota with fees in a Russian request. Name and term matching helped locate the block, but an unchanged formula was still proposed for a stricter fee threshold. In a separate [Ruff #29032](https://github.com/astral-sh/ruff/pull/29032) revision, an `if` exit became `?` with the same operand. [Embassy #7189](https://github.com/embassy-rs/embassy/pull/7189) changed the method with the same receiver and arguments. Independent examples must check the intended behavior before a patch is offered. See the [payout example](../../examples/payouts/README.md).
 

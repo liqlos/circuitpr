@@ -20,5 +20,3 @@ Input `\npip install requests` should be recognized as automagic. Before the fix
 ## Review contract
 
 Use selector `crates/ruff_notebook/src/cell.rs#Cell::is_magic_cell` to compare representations. The review contract classifies leading automagics and sequences of cell magics, skipping blank lines. Once Python code starts, later lines are no longer a cell header.
-
-Archive this directory with the results and pinned SHAs after comparison. Source links identify the exact revisions.

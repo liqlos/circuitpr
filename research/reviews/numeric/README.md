@@ -2,7 +2,7 @@
 
 ## Question and method
 
-This experiment checks which inputs can be grouped when searching for differences between implementations. `run.py` compiles the original computations through small adapters and checks each proposed grouping on a finite grid. `samples.json` contains results, controls and counterexamples to groupings. Archive with source excerpts after research.
+This experiment checks which inputs can be grouped when searching for differences between implementations. `run.py` compiles the original computations through small adapters and checks each proposed grouping on a finite grid. `samples.json` contains results, controls and counterexamples to groupings.
 
 Run from the root with `python3 research/reviews/numeric/run.py`. Python 3 and a `rustc` supporting edition 2024 are required. No network or upstream build is needed. Use `--output /path/to/new.json` for a new file. The script uses pinned sources and adapters from [DataFusion](../query/README.md) and [Rapier](../engine/README.md), checking SHA-256 for the DataFusion method and Rapier wrappers. Provenance and licenses are next to the sources.
 
