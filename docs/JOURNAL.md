@@ -2,6 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 13:38 UTC · Active · Blind PR experiment
+
+- Main from `d42a967`. Push existing work. Source map: gh PR histories, diffs, follow-up tests and fixes in the suggested projects and active Rust repositories. Select recent unrelated behavioral changes with a checkable outcome, exclude earlier cases. Compare diff alone, diff with matched text and diff with CircuitPR using independent Luna Low sessions. Freeze inputs and key before review. Watch for leakage, unsupported languages and differing evidence. Pushed through d42a967 and checked origin. 13:42 UTC verified eight PR slices, two C++ slices yielded no functions. Frozen key in research/reviews/luna-dec28. Next run nine isolated sessions on .tools/luna-dec28/run{0..8} and score blind.
+
 ## 2026-12-28 13:30 UTC · Complete · Evidence audit, cleanup and product direction
 
 - Local main from `86c18e9`. Commits `280eb2b`, `15a484f` and `993345b` cover compiler identity, native replay, restricted domains, trusted builds and report scope. The documentation revision retires v5, consolidates the journal and moves the reviewer decision ahead of additional engine coverage. No push.

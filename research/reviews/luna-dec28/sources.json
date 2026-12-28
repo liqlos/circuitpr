@@ -1,0 +1,74 @@
+[
+  {
+    "base": "277f98439b816ab639223c1ee5295e6fa23bf44d",
+    "changed_files": 2,
+    "commits": 1,
+    "created_at": "2026-12-19T10:35:47Z",
+    "head": "b756b635f9c31b6f46ff0980bda74b74d1c191e3",
+    "merged_at": "2026-12-19T21:12:56Z",
+    "url": "https://github.com/tokio-rs/tokio/pull/8935"
+  },
+  {
+    "base": "75ac95bd16c014ddbd5c77f1ea67d64fb41987c7",
+    "changed_files": 3,
+    "commits": 13,
+    "created_at": "2026-06-30T19:02:01Z",
+    "head": "881101f9d45075be663f8bb99c80b3bb9a957cb0",
+    "merged_at": "2026-12-13T16:26:39Z",
+    "url": "https://github.com/rust-itertools/itertools/pull/1112"
+  },
+  {
+    "base": "ede2aeedef33116f1696a5d3130c34b55a04e9c9",
+    "changed_files": 2,
+    "commits": 1,
+    "created_at": "2026-11-27T11:36:37Z",
+    "head": "5092ef39d8bb9dbd14107c91ff0f41eeb577cd7b",
+    "merged_at": "2026-12-01T01:36:38Z",
+    "url": "https://github.com/apache/arrow-rs/pull/12484"
+  },
+  {
+    "base": "afdb15f8e866674e59b6d290934b2d55c6f454f7",
+    "changed_files": 1,
+    "commits": 2,
+    "created_at": "2026-12-23T14:39:00Z",
+    "head": "f557e328c5dc38763a77633f5a5365127edc4c54",
+    "merged_at": "2026-12-26T02:49:19Z",
+    "url": "https://github.com/apache/arrow-rs/pull/12876"
+  },
+  {
+    "base": "f5f57e05a41f314aea65bf5526adea0f442cc72d",
+    "changed_files": 2,
+    "commits": 1,
+    "created_at": "2026-12-05T11:04:24Z",
+    "head": "5318c903859cd31123d005333163849daeb70a36",
+    "merged_at": "2026-12-05T19:51:03Z",
+    "url": "https://github.com/smallvec/smallvec/pull/925"
+  },
+  {
+    "base": "c63a84af15b5901705231ca667810e73062e3fa7",
+    "changed_files": 5,
+    "commits": 3,
+    "created_at": "2026-12-21T21:11:59Z",
+    "head": "bd46b50076494b01de5d20745fab8383370c944b",
+    "merged_at": "2026-12-22T17:28:20Z",
+    "url": "https://github.com/astral-sh/ruff/pull/32154"
+  },
+  {
+    "base": "0471f1a8404e6c982cc9af527b554341a81e425b",
+    "changed_files": 34,
+    "commits": 4,
+    "created_at": "2026-12-28T01:32:26Z",
+    "head": "1aa248834508e543cc62eebbdac159ed8a4ba056",
+    "merged_at": null,
+    "url": "https://github.com/raftedproc/dt-plugin/pull/9"
+  },
+  {
+    "base": "889370b9dcc3a55600ad86d8993cd06a9f06b883",
+    "changed_files": 11,
+    "commits": 1,
+    "created_at": "2026-12-27T20:32:05Z",
+    "head": "8aac7fe81aa07471dde6fd381d7a89ac0207ae5d",
+    "merged_at": null,
+    "url": "https://github.com/drrtuy/duckdb-engine/pull/48"
+  }
+]

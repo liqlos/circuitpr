@@ -1,0 +1,8 @@
+{
+  "8935": "Audit poll_acquire with concurrent close. Can this patch change the public outcome? Trace the decisive interleaving or explain why none is shown. Assume close as excerpted below and ordinary nonwrapping permit counts.",
+  "1112": "Audit InterleaveShortest::size_hint. Give exact bounds on a distinguishing pair of valid exact-size hints with curr first. Address overflow checks on and off. Helper min is appended.",
+  "12484": "Audit construction and validation of run arrays. Give a minimal concrete distinguishing array and trace both checks.",
+  "12876": "Audit ScalarBuffer::shrink_to_fit. Give a concrete distinguishing allocation and slice. Separate guaranteed calls from possible allocator behavior.",
+  "925": "Audit Borsh compatibility. Give actual bytes for a legacy one-element u8 vector and trace decoding with the new reader including remaining bytes. Address the write boundary.",
+  "32154": "Audit the queue changes. Construct a reachable PrintQueue state distinguishing both peek and pop and explain whether FitsQueue agrees. Separately assess suffix grouping and nesting."
+}
