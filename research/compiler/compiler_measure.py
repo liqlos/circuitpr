@@ -58,7 +58,7 @@ def inspect_matrix(directory, expected):
     )
 
 
-def read(n, side, which, rows, valid_builds=None):
+def read(n, side, which, rows, valid_builds=None, diagnostics=None):
     index = defaultdict(list)
     directory = sources / str(n) / side
     lines = {}
@@ -75,6 +75,8 @@ def read(n, side, which, rows, valid_builds=None):
                 raise ValueError(f"{n} {side} {path} does not match review")
             index[path, r["function"].split("::")[-1].removeprefix("r#")].append(i)
     result = defaultdict(list)
+    configs = set()
+    external_failures = {}
     marker = f"/.tools/compiler-sources/{n}/{side}/".encode()
     files = {json.dumps(path, ensure_ascii=False).encode()[1:-1]: path for path in lines}
     filename = re.compile(rb'"file":("(?:[^"\\]|\\.)*")')
@@ -85,14 +87,26 @@ def read(n, side, which, rows, valid_builds=None):
         ):
             continue
         config = str(success.parent.parent.relative_to(lab / str(n)))
+        configs.add(config)
         found_source = False
         for path in success.parent.glob("*.jsonl"):
             with path.open("rb") as f:
                 for line in f:
                     match = filename.search(line)
                     if match is None:
-                        if b'"external":' in line and "external" in json.loads(line):
-                            continue
+                        if b'"external":' in line:
+                            record = json.loads(line)
+                            if "external" in record:
+                                if (
+                                    diagnostics is not None
+                                    and record.get("program") is None
+                                    and record.get("unsupported") is not None
+                                    and "def" in record
+                                ):
+                                    external_failures.setdefault(
+                                        (config, record["def"]), record
+                                    )
+                                continue
                         raise ValueError(f"Invalid compiler row: {path}")
                     _, separator, suffix = match[1][1:-1].rpartition(marker)
                     if not separator:
@@ -114,21 +128,89 @@ def read(n, side, which, rows, valid_builds=None):
                 f"{success.parent}: no source facts under {marker.decode()}. "
                 "Check the archived PR, revision and source layout."
             )
+    if diagnostics is not None:
+        present = {(i, config) for i, config, _, _ in result}
+        definitions = defaultdict(set)
+        for (i, config, _, _), items in result.items():
+            if len(items) > 1:
+                definitions[i, "ambiguous definition"].add(config)
+        for config in configs:
+            for i in range(len(rows)):
+                if (i, config) not in present:
+                    definitions[i, "missing definition"].add(config)
+        for (i, operation), definition_configs in definitions.items():
+            diagnostics.append(
+                dict(
+                    row=i,
+                    side=which,
+                    stage="definition",
+                    operation=operation,
+                    configs=sorted(definition_configs),
+                    count=len(definition_configs),
+                )
+            )
+    if diagnostics is not None and external_failures:
+        callers = defaultdict(set)
+        for (i, config, _, _), facts in result.items():
+            for fact in facts:
+                for call in fact.get("calls", []):
+                    target = call.get("id")
+                    if target:
+                        callers[target, config].add(i)
+        for (config, def_id), record in external_failures.items():
+            reason = unsupported_reason(record)
+            for i in sorted(callers.get((def_id, config), ())):
+                diagnostics.append(
+                    dict(
+                        row=i,
+                        config=config,
+                        side=which,
+                        external=record["external"],
+                        **reason,
+                    )
+                )
     return {key: items[0] for key, items in result.items() if len(items) == 1}
 
 
-def measure(n, rows, seconds, complete=True, valid_builds=None):
-    left = read(n, "base", "before", rows, valid_builds)
-    right = read(n, "head", "after", rows, valid_builds)
+def unsupported_reason(fact):
+    if fact.get("program") is not None:
+        return None
+    if "unsupported" not in fact:
+        return dict(stage="legacy", operation="unsupported MIR")
+    detail = fact["unsupported"]
+    if detail is None:
+        return None
+    return dict(
+        stage=detail.get("stage", "lowering"),
+        operation=detail.get("operation", "unsupported MIR"),
+        block=detail.get("block"),
+        statement=detail.get("statement"),
+    )
+
+
+def measure(n, rows, seconds, complete=True, valid_builds=None, shared_cache=None):
+    diagnostics = []
+    left = read(n, "base", "before", rows, valid_builds, diagnostics)
+    right = read(n, "head", "after", rows, valid_builds, diagnostics)
+    diagnostics_by_row = defaultdict(list)
+    for diagnostic in diagnostics:
+        diagnostics_by_row[diagnostic["row"]].append(diagnostic)
     from composition import Context, definitions, obligations
 
+    paired_keys = left.keys() & right.keys()
     by_row = defaultdict(list)
-    for k in sorted(left.keys() & right.keys()):
+    for k in sorted(paired_keys):
         by_row[k[0]].append((k[1], left[k], right[k]))
+    unmatched_by_row = defaultdict(list)
+    for side, facts in (("before", left), ("after", right)):
+        for key, fact in facts.items():
+            if key not in paired_keys:
+                unmatched_by_row[key[0]].append((side, key[1], fact))
     seen = {k[0] for k in left} | {k[0] for k in right}
     graphs = {}
     contexts = {}
     for i, row in enumerate(rows):
+        row_diagnostics = list(diagnostics_by_row[i])
         pairs = by_row[i]
         flags = {
             "paired": bool(pairs),
@@ -139,6 +221,10 @@ def measure(n, rows, seconds, complete=True, valid_builds=None):
         evidence = []
         dependencies = []
         for cfg, a, b in pairs:
+            for side, fact in (("before", a), ("after", b)):
+                reason = unsupported_reason(fact)
+                if reason:
+                    row_diagnostics.append(dict(row=i, config=cfg, side=side, **reason))
             if a["body"] != b["body"]:
                 continue
             if cfg not in graphs:
@@ -146,6 +232,10 @@ def measure(n, rows, seconds, complete=True, valid_builds=None):
                     definitions(lab / str(n) / cfg / side) for side in ("base", "head")
                 )
             dependencies.append(dict(config=cfg, **obligations(a, b, *graphs[cfg])))
+        for side, cfg, fact in unmatched_by_row[i]:
+            reason = unsupported_reason(fact)
+            if reason:
+                row_diagnostics.append(dict(row=i, config=cfg, side=side, **reason))
         if dependencies:
             flags["local_chain"] = any(d["definitions"] > 1 for d in dependencies)
             flags["open_dependency"] = any(d["open"] for d in dependencies)
@@ -181,7 +271,7 @@ def measure(n, rows, seconds, complete=True, valid_builds=None):
                 ):
                     if cfg not in contexts:
                         contexts[cfg] = [
-                            Context(lab / str(n) / cfg / side)
+                            Context(lab / str(n) / cfg / side, cache=shared_cache)
                             for side in ("base", "head")
                         ]
                     programs = [
@@ -192,6 +282,8 @@ def measure(n, rows, seconds, complete=True, valid_builds=None):
                 if "context" in programs[0]:
                     comparison["proved_inputs"] = [len(c.proved) for c in contexts[cfg]]
                     comparison["reused"] = [c.reused for c in contexts[cfg]]
+                    if shared_cache is not None:
+                        comparison["cache_hits"] = [c.cache_hits for c in contexts[cfg]]
                 evidence.append(dict(config=cfg, **comparison))
             if any(e["status"] == "different" for e in evidence):
                 verdict = "different"
@@ -210,6 +302,7 @@ def measure(n, rows, seconds, complete=True, valid_builds=None):
             status=verdict,
             dependencies=dependencies,
             evidence=evidence,
+            diagnostics=row_diagnostics,
         )
 
 
@@ -235,7 +328,13 @@ def main():
     parser.add_argument(
         "--matrix-host", help="host triple used by the build machine, if different"
     )
+    parser.add_argument(
+        "--shared-cache",
+        action="store_true",
+        help="reuse supported normal-return summaries across builds when driver metadata matches",
+    )
     args = parser.parse_args()
+    shared_cache = {} if args.shared_cache else None
     if not lab.is_dir():
         parser.error(f"No compiler output at {lab}")
     expected = matrix(args.matrix_host)
@@ -250,21 +349,6 @@ def main():
     incomplete_prs = {name.split("/", 1)[0] for name in expected - accepted}
     census = json.loads((root / ".tools/compiler-sample/rows.json").read_text())
     sample = json.loads((here.parent / "workflow/measured.json").read_text())["rows"]
-    totals = {}
-    details = []
-    for item in sample:
-        n = int(item["url"].split("/")[-1])
-        rows = [r for r in census if r["number"] == n]
-        if any(r["repo"] not in item["url"] for r in rows) or len(rows) != sum(
-            item["scalar"].values()
-        ):
-            raise ValueError(f"Census changed for {n}")
-        results = list(
-            measure(n, rows, args.seconds, str(n) not in incomplete_prs, accepted)
-        )
-        totals[n] = summary(results)
-        print(n, totals[n], flush=True)
-        details.extend(results)
     imported = Counter()
     for marker in lab.glob("[0-9]*/**/ok"):
         if marker.parent.relative_to(lab).as_posix() not in accepted:
@@ -275,22 +359,96 @@ def main():
                 for line in lines:
                     if b'"external":' in line:
                         record = json.loads(line)
-                        if "external" in record:
+                        if "external" in record and record.get("program") is not None:
                             paths.add(record["def"])
         imported["definitions_per_build_sum"] += len(paths)
         imported["builds_with_external_mir"] += bool(paths)
-    report = dict(
-        matrix=completeness,
-        imports=dict(imported),
-        builds=len(accepted),
-        total=summary(details),
-        other_prs=summary([r for r in details if r["number"] != 7248]),
-        prs=totals,
-        results=[r for r in details if r["evidence"] or r["dependencies"]],
-    )
-    print(report["total"])
-    details_path.write_text(json.dumps(details, indent=2) + "\n")
-    args.out.write_text(json.dumps(report, indent=2) + "\n")
+    totals = {}
+    total = Counter()
+    other_prs = Counter()
+    first_failures = Counter()
+    failure_operations = Counter()
+    first_detail = True
+    first_result = True
+    with details_path.open("x") as details_file, args.out.open("x") as report_file:
+        details_file.write("[")
+        report_file.write(
+            "{"
+            + json.dumps(
+                {
+                    "matrix": completeness,
+                    "imports": dict(imported),
+                    "builds": len(accepted),
+                }
+            )[1:-1]
+            + ',"results":['
+        )
+        for item in sample:
+            n = int(item["url"].split("/")[-1])
+            rows = [r for r in census if r["number"] == n]
+            if any(r["repo"] not in item["url"] for r in rows) or len(rows) != sum(
+                item["scalar"].values()
+            ):
+                raise ValueError(f"Census changed for {n}")
+            results = list(
+                measure(
+                    n,
+                    rows,
+                    args.seconds,
+                    str(n) not in incomplete_prs,
+                    accepted,
+                    shared_cache=shared_cache,
+                )
+            )
+            totals[n] = summary(results)
+            print(n, totals[n], flush=True)
+            for result in results:
+                if not first_detail:
+                    details_file.write(",")
+                details_file.write("\n" + json.dumps(result, separators=(",", ":")))
+                first_detail = False
+                total["total"] += 1
+                total[result["status"]] += 1
+                for metric in result["metrics"]:
+                    total[metric] += 1
+                if result["number"] != 7248:
+                    other_prs["total"] += 1
+                    other_prs[result["status"]] += 1
+                    for metric in result["metrics"]:
+                        other_prs[metric] += 1
+                for diagnostic in result["diagnostics"]:
+                    key = f"{diagnostic['side']}:{diagnostic['stage']}"
+                    count = diagnostic.get("count", 1)
+                    first_failures[key] += count
+                    failure_operations[
+                        diagnostic["side"], diagnostic["stage"], diagnostic["operation"]
+                    ] += count
+                if result["evidence"] or result["dependencies"] or result["diagnostics"]:
+                    if not first_result:
+                        report_file.write(",")
+                    report_file.write("\n" + json.dumps(result, separators=(",", ":")))
+                    first_result = False
+        details_file.write("\n]\n")
+        ranked_operations = [
+            dict(side=side, stage=stage, operation=operation, count=count)
+            for (side, stage, operation), count in sorted(
+                failure_operations.items(), key=lambda item: (-item[1], item[0])
+            )
+        ]
+        report_file.write(
+            "],"
+            + json.dumps(
+                {
+                    "total": dict(total),
+                    "other_prs": dict(other_prs),
+                    "prs": totals,
+                    "first_failures": dict(first_failures),
+                    "failure_operations": ranked_operations,
+                }
+            )[1:-1]
+            + "}\n"
+        )
+    print(dict(total))
 
 
 if __name__ == "__main__":

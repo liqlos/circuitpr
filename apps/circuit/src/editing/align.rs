@@ -48,7 +48,7 @@ impl<'a> Expand<'a> {
         id
     }
     fn node(&mut self, n: &Node, params: Vec<usize>) -> Option<Vec<usize>> {
-        if n.kind != "pure" || n.effects.is_some() || params.len() != n.inputs.len() {
+        if n.kind != "pure" || n.has_effects() || params.len() != n.inputs.len() {
             return None;
         }
         let key = (n.id.clone(), params.clone());

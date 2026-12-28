@@ -1,5 +1,6 @@
 """Compare closed primitive MIR programs exported by circuit-rustc."""
 
+import itertools
 import time
 
 
@@ -137,12 +138,38 @@ def run(program, args, deadline):
             write(place, expr(value, locals_), locals_)
         kind = term[0]
         if kind == "return":
-            return [] if program["result"] == [] else locals_[0]
+            if program["result"] == []:
+                return []
+            if isinstance(program["result"], dict) and "token" in program["result"]:
+                return 0
+            return locals_[0]
         if kind == "call":
             values = [expr(arg, locals_) for arg in term[2]]
             result = program["context"].apply(term[1], values, deadline)
             write(term[3], clone(result), locals_)
             pc = term[4]
+        elif kind == "string":
+            _, method, shape, args, destination, next_pc = term
+            values = string_values(shape)
+            raw = [expr(arg, locals_) for arg in args]
+            if len(raw) != 2 or any(
+                not isinstance(value, int)
+                or isinstance(value, bool)
+                or not 0 <= value < len(values)
+                for value in raw
+            ):
+                raise ValueError("invalid string predicate input")
+            left, right = (values[value] for value in raw)
+            if method == "starts_with":
+                result = left.startswith(right)
+            elif method == "ends_with":
+                result = left.endswith(right)
+            elif method == "contains":
+                result = right in left
+            else:
+                raise ValueError(method)
+            write(destination, int(result), locals_)
+            pc = next_pc
         elif kind == "goto":
             pc = term[1]
         elif kind == "switch":
@@ -156,10 +183,58 @@ def run(program, args, deadline):
             raise ValueError(kind)
 
 
+def string_values(ty):
+    if not isinstance(ty, dict):
+        raise ValueError("invalid string shape")
+    spec = ty.get("string")
+    if not isinstance(spec, dict):
+        raise ValueError("invalid string shape")
+    alphabet = spec.get("alphabet")
+    max_len = spec.get("max_len")
+    if (
+        not isinstance(alphabet, list)
+        or not alphabet
+        or any(not isinstance(value, str) or len(value) != 1 for value in alphabet)
+        or len(set(alphabet)) != len(alphabet)
+        or not isinstance(max_len, int)
+        or isinstance(max_len, bool)
+        or not 0 <= max_len <= 8
+    ):
+        raise ValueError("invalid string shape")
+    values = [
+        "".join(chars)
+        for length in range(max_len + 1)
+        for chars in itertools.product(alphabet, repeat=length)
+    ]
+    if len(values) > 1024:
+        raise ValueError("string domain too large")
+    return values
+
+
 def type_key(ty):
     if isinstance(ty, list):
         return ("tuple", tuple(map(type_key, ty)))
     if isinstance(ty, dict):
+        if "reference" in ty:
+            return ("reference", type_key(ty["reference"]))
+        if "string" in ty:
+            return ("string", tuple(string_values(ty)))
+        if "token" in ty:
+            if "fields" not in ty:
+                raise ValueError("incomplete token shape")
+            return (
+                "token",
+                ty["token"],
+                tuple(type_key(field) for field in ty["fields"]),
+            )
+        if "atomic" in ty:
+            return ("atomic", ty["atomic"], type_key(ty["value"]))
+        if "record" in ty:
+            return (
+                "record",
+                ty["record"],
+                tuple(type_key(field) for field in ty["fields"]),
+            )
         return (
             "enum",
             ty["enum"],
@@ -176,6 +251,19 @@ def domain(ty):
             total *= domain(field)
         return total
     if isinstance(ty, dict):
+        if "reference" in ty:
+            return domain(ty["reference"])
+        if "string" in ty:
+            return len(string_values(ty))
+        if "token" in ty:
+            return 1
+        if "atomic" in ty:
+            return domain(ty["value"])
+        if "record" in ty:
+            total = 1
+            for field in ty["fields"]:
+                total *= domain(field)
+            return total
         return len(ty["variants"])
     return 1 << width(ty)
 
@@ -192,6 +280,26 @@ def input_at(ty, index):
             index //= size
         return logical, raw
     if isinstance(ty, dict):
+        if "reference" in ty:
+            return input_at(ty["reference"], index)
+        if "string" in ty:
+            values = string_values(ty)
+            if not 0 <= index < len(values):
+                raise ValueError("invalid string input")
+            return values[index], index
+        if "token" in ty:
+            return ty["token"], 0
+        if "atomic" in ty:
+            return input_at(ty["value"], index)
+        if "record" in ty:
+            logical, raw = [], []
+            for field in ty["fields"]:
+                size = domain(field)
+                name, value = input_at(field, index % size)
+                logical.append(name)
+                raw.append(value)
+                index //= size
+            return logical, raw
         name = sorted(name for name, _ in ty["variants"])[index]
         return name, dict(ty["variants"])[name]
     return signed(index, ty) if ty.startswith("i") else index, index
@@ -201,6 +309,26 @@ def encode(ty, logical):
     if isinstance(ty, list):
         return [encode(field, value) for field, value in zip(ty, logical)]
     if isinstance(ty, dict):
+        if "reference" in ty:
+            return encode(ty["reference"], logical)
+        if "string" in ty:
+            try:
+                return string_values(ty).index(logical)
+            except ValueError:
+                raise ValueError("invalid string") from None
+        if "token" in ty:
+            if logical != ty["token"]:
+                raise ValueError("invalid token")
+            return 0
+        if "atomic" in ty:
+            return encode(ty["value"], logical)
+        if "record" in ty:
+            if not isinstance(logical, list) or len(ty["fields"]) != len(logical):
+                raise ValueError("invalid record")
+            return [
+                encode(field, value)
+                for field, value in zip(ty["fields"], logical, strict=True)
+            ]
         return dict(ty["variants"])[logical]
     return logical & ((1 << width(ty)) - 1)
 
@@ -211,6 +339,30 @@ def output(ty, value):
             raise ValueError("invalid tuple")
         return [output(field, item) for field, item in zip(ty, value, strict=True)]
     if isinstance(ty, dict):
+        if "reference" in ty:
+            return output(ty["reference"], value)
+        if "string" in ty:
+            values = string_values(ty)
+            if (
+                not isinstance(value, int)
+                or isinstance(value, bool)
+                or not 0 <= value < len(values)
+            ):
+                raise ValueError("invalid string value")
+            return values[value]
+        if "token" in ty:
+            if value != 0:
+                raise ValueError("invalid token")
+            return ty["token"]
+        if "atomic" in ty:
+            return output(ty["value"], value)
+        if "record" in ty:
+            if not isinstance(value, list) or len(ty["fields"]) != len(value):
+                raise ValueError("invalid record")
+            return [
+                output(field, item)
+                for field, item in zip(ty["fields"], value, strict=True)
+            ]
         for name, discr in ty["variants"]:
             if discr == value:
                 return name
@@ -221,9 +373,14 @@ def output(ty, value):
 def compare(left, right, seconds=2.0):
     if not left or not right:
         return {"status": "unknown", "reason": "unsupported MIR", "checked": 0}
-    if list(map(type_key, left["inputs"])) != list(
-        map(type_key, right["inputs"])
-    ) or type_key(left["result"]) != type_key(right["result"]):
+    try:
+        left_types = list(map(type_key, left["inputs"]))
+        right_types = list(map(type_key, right["inputs"]))
+        left_result = type_key(left["result"])
+        right_result = type_key(right["result"])
+    except ValueError as error:
+        return {"status": "unknown", "reason": str(error), "checked": 0}
+    if left_types != right_types or left_result != right_result:
         return {"status": "unknown", "reason": "different types", "checked": 0}
     checked = 0
     deadline = time.monotonic() + seconds
@@ -258,6 +415,7 @@ def compare(left, right, seconds=2.0):
     except (
         RecursionError,
         TimeoutError,
+        AttributeError,
         ValueError,
         KeyError,
         IndexError,

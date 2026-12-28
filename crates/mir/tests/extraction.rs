@@ -14,6 +14,48 @@ fn quote_and_local_calls() {
 }
 
 #[test]
+fn missing_reachable_source_mapping_fails_closed() {
+    let sources = std::collections::BTreeMap::from([(
+        "caller".into(),
+        "pub fn caller(_1: u32) -> (u32, u32) { (0, 0) }".into(),
+    )]);
+    let result =
+        circuit_mir::parse_with_sources(include_str!("fixtures/calls.mir"), "caller", &sources);
+    assert!(result.schema.is_none());
+    assert!(result.diagnostics.iter().any(|diagnostic| {
+        diagnostic
+            .message
+            .contains("missing source mapping for helper")
+    }));
+}
+
+#[test]
+fn external_fact_fingerprint_is_deterministic_and_sensitive() {
+    let external = serde_json::json!({
+        "external": "other::inc",
+        "def": "other::inc",
+        "body": "x + 1",
+        "calls": [],
+        "effects": []
+    });
+    let local = serde_json::json!({
+        "name": "increment",
+        "def": "increment",
+        "body": "other::inc(x)",
+        "calls": [],
+        "effects": null
+    });
+    let facts = vec![external.clone(), local.clone()];
+    let forward = circuit_mir::fingerprint_facts(&facts).unwrap();
+    let mut reversed = facts.clone();
+    reversed.reverse();
+    assert_eq!(forward, circuit_mir::fingerprint_facts(&reversed).unwrap());
+    let mut changed = facts;
+    changed[0]["body"] = serde_json::json!("x + 2");
+    assert_ne!(forward, circuit_mir::fingerprint_facts(&changed).unwrap());
+}
+
+#[test]
 fn unsupported_and_cycles_are_not_proofs() {
     let mir = "fn bad(_1: u32) -> u32 {\n    bb0: {\n        _0 = opaque(copy _1) -> [return: bb1, unwind continue];\n    }\n    bb1: {\n        return;\n    }\n}\n";
     let result = parse(mir, "bad");

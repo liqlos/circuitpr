@@ -3,7 +3,11 @@ use circuit::{native, project::Workspace, verify::Inputs};
 use circuit_execute::Outcome;
 use circuit_mir::{Configuration, compile_with};
 use circuit_model::Value;
-use std::{fs, path::Path, process::Command};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 fn payouts() -> &'static Path {
     Path::new(concat!(
@@ -44,6 +48,299 @@ fn replays_real_payouts_and_uses_native_feedback() -> Result<()> {
         .unwrap()
         .file = Some("src/limits.rs".into());
     assert!(native::check(root, &w, &b, "fees::quote", None, Some(&input)).is_err());
+    Ok(())
+}
+
+#[test]
+fn external_fact_fingerprint_changes_build_identity() -> Result<()> {
+    let scratch = tempfile::tempdir()?;
+    let build = compile_with(
+        payouts(),
+        "payouts",
+        &scratch.path().join("target"),
+        &Configuration::default(),
+    )?;
+    let mut current_build = build.clone();
+    current_build.facts_fingerprint = Some("external revision".into());
+    let current = circuit::verify::Compiled::from(&current_build);
+    let mut changed = current_build.clone();
+    changed.facts_fingerprint = Some("changed revision".into());
+    assert_ne!(
+        circuit::verify::Compiled::from(&changed).mir_id,
+        current.mir_id
+    );
+    assert!(current.matches(&current_build));
+    assert!(!current.matches(&changed));
+    let mut legacy_build = current_build.clone();
+    legacy_build.facts_fingerprint = None;
+    let legacy = circuit::verify::Compiled::from(&legacy_build);
+    assert!(legacy.matches(&legacy_build));
+    assert!(!legacy.matches(&current_build));
+    assert!(!legacy.matches(&changed));
+    let mut incomplete = current_build.clone();
+    incomplete.facts_complete = false;
+    assert!(!current.matches(&incomplete));
+    let incomplete_wire = serde_json::to_value(&incomplete)?;
+    let decoded_incomplete: circuit_mir::Build = serde_json::from_value(incomplete_wire)?;
+    assert!(!decoded_incomplete.facts_complete);
+    let mut wire = serde_json::to_value(&current_build)?;
+    wire.as_object_mut().unwrap().remove("facts_fingerprint");
+    let decoded: circuit_mir::Build = serde_json::from_value(wire)?;
+    assert!(decoded.facts_fingerprint.is_none());
+    assert!(decoded.facts_complete);
+    assert_eq!(
+        circuit::verify::Compiled::from(&decoded).mir_id,
+        legacy.mir_id
+    );
+    Ok(())
+}
+
+#[test]
+fn legacy_native_replay_accepts_pre_fingerprint_reports() -> Result<()> {
+    let scratch = tempfile::tempdir()?;
+    let path = scratch.path().join("legacy-report.json");
+    let generated = Command::new(env!("CARGO_BIN_EXE_circuit"))
+        .arg("-C")
+        .arg(payouts())
+        .args(["verify", "--mir", "--strict", "--json", "--report"])
+        .arg(&path)
+        .env_remove("CIRCUIT_RUSTC")
+        .output()?;
+    assert!(
+        generated.status.success(),
+        "{}",
+        String::from_utf8_lossy(&generated.stderr)
+    );
+    let mut report: circuit::verify::Verification = serde_json::from_slice(&fs::read(&path)?)?;
+    let check = report
+        .checks
+        .iter_mut()
+        .find(|check| check.node == "fees::quote")
+        .unwrap();
+    check.proof.as_mut().unwrap().witness =
+        Some(Inputs::from([("amount".into(), Value::U32(5_000_000))]));
+    fs::write(&path, serde_json::to_vec(&report)?)?;
+    let output = Command::new(env!("CARGO_BIN_EXE_circuit"))
+        .arg("-C")
+        .arg(payouts())
+        .arg("replay")
+        .arg("--report")
+        .arg(&path)
+        .args(["--case", "fees::quote", "--native"])
+        .env_remove("CIRCUIT_RUSTC")
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(())
+}
+
+fn driver_workspace(
+    root: &Path,
+    encode_mir: bool,
+    alpha_member: bool,
+) -> Result<(PathBuf, PathBuf)> {
+    let alpha = if alpha_member {
+        root.join("alpha")
+    } else {
+        root.parent().expect("workspace parent").join("dependency")
+    };
+    let beta = root.join("beta");
+    fs::create_dir_all(alpha.join("src"))?;
+    fs::create_dir_all(beta.join("src"))?;
+    let members = if alpha_member {
+        "[\"alpha\", \"beta\"]"
+    } else {
+        "[\"beta\"]"
+    };
+    fs::write(
+        root.join("Cargo.toml"),
+        format!("[workspace]\nmembers = {members}\nresolver = \"3\"\n"),
+    )?;
+    fs::create_dir_all(root.join(".cargo"))?;
+    let config = if encode_mir {
+        "[build]\nrustflags = [\"-Zalways-encode-mir\"]\n[env]\nRUSTC_BOOTSTRAP = { value = \"1\", force = true }\n"
+    } else {
+        "[env]\nRUSTC_BOOTSTRAP = { value = \"1\", force = true }\n"
+    };
+    fs::write(root.join(".cargo/config.toml"), config)?;
+    fs::write(
+        alpha.join("Cargo.toml"),
+        "[package]\nname = \"alpha\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+    )?;
+    let dependency = if alpha_member {
+        "../alpha"
+    } else {
+        "../../dependency"
+    };
+    fs::write(
+        beta.join("Cargo.toml"),
+        format!(
+            "[package]\nname = \"beta\"\nversion = \"0.1.0\"\nedition = \"2024\"\n[dependencies]\nalpha = {{ path = \"{dependency}\" }}\n"
+        ),
+    )?;
+    fs::write(
+        alpha.join("src/lib.rs"),
+        "pub fn increment(x: u32) -> u32 { x + 1 }\n",
+    )?;
+    fs::write(
+        beta.join("src/lib.rs"),
+        "pub fn increment(x: u32) -> u32 { x + 1 }\npub fn external(x: u32) -> u32 { alpha::increment(x) }\n",
+    )?;
+    assert!(
+        Command::new("cargo")
+            .current_dir(root)
+            .args(["generate-lockfile", "--offline"])
+            .status()?
+            .success()
+    );
+    Ok((alpha, beta))
+}
+
+#[test]
+fn driver_external_revision_changes_replay_identity() -> Result<()> {
+    if std::env::var_os("CIRCUIT_RUSTC").is_none() || std::env::var_os("CIRCUIT_Z3").is_none() {
+        return Ok(());
+    }
+    let scratch = tempfile::tempdir()?;
+    let root = scratch.path().join("workspace");
+    let (alpha, beta) = driver_workspace(&root, true, true)?;
+    let build = compile_with(
+        &beta,
+        "beta",
+        &scratch.path().join("target"),
+        &Configuration::default(),
+    )?;
+    assert!(build.facts_fingerprint.is_some());
+    assert!(build.facts_complete);
+    let original = circuit::verify::Compiled::from(&build);
+    let w = Workspace::open(&beta, "increment")?;
+    let mut report = circuit::verify::run(
+        &w,
+        &circuit::verify::Settings {
+            mir: Some(&build),
+            ..Default::default()
+        },
+        &mut Default::default(),
+        |_, _| {},
+    );
+    report.compiled = Some(original.clone());
+    let check = report
+        .checks
+        .iter_mut()
+        .find(|check| check.node == "increment")
+        .unwrap();
+    check.proof.as_mut().unwrap().witness = Some(Inputs::from([("x".into(), Value::U32(1))]));
+    let path = scratch.path().join("report.json");
+    fs::write(&path, serde_json::to_vec(&report)?)?;
+    let mut legacy_build = build.clone();
+    legacy_build.facts_fingerprint = None;
+    let mut legacy_report = report.clone();
+    legacy_report.compiled = Some(circuit::verify::Compiled::from(&legacy_build));
+    let legacy_path = scratch.path().join("legacy-report.json");
+    fs::write(&legacy_path, serde_json::to_vec(&legacy_report)?)?;
+    fs::write(
+        alpha.join("src/lib.rs"),
+        "pub fn increment(x: u32) -> u32 { x + 2 }\n",
+    )?;
+    let changed = compile_with(
+        &beta,
+        "beta",
+        &scratch.path().join("target-changed"),
+        &Configuration::default(),
+    )?;
+    assert_ne!(
+        original.mir_id,
+        circuit::verify::Compiled::from(&changed).mir_id
+    );
+    assert!(!original.matches(&changed));
+    let output = Command::new(env!("CARGO_BIN_EXE_circuit"))
+        .arg("-C")
+        .arg(&beta)
+        .arg("replay")
+        .arg("--report")
+        .arg(&path)
+        .args(["--case", "increment", "--native"])
+        .output()?;
+    assert_eq!(output.status.code(), Some(2));
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("Сборка не совпала с отчётом"),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let legacy_output = Command::new(env!("CARGO_BIN_EXE_circuit"))
+        .arg("-C")
+        .arg(&beta)
+        .arg("replay")
+        .arg("--report")
+        .arg(&legacy_path)
+        .args(["--case", "increment", "--native"])
+        .output()?;
+    assert_eq!(legacy_output.status.code(), Some(2));
+    assert!(
+        String::from_utf8_lossy(&legacy_output.stderr).contains("Сборка не совпала с отчётом"),
+        "{}",
+        String::from_utf8_lossy(&legacy_output.stderr)
+    );
+    Ok(())
+}
+
+#[test]
+fn driver_dependency_body_changes_without_encoded_mir() -> Result<()> {
+    if std::env::var_os("CIRCUIT_RUSTC").is_none() {
+        return Ok(());
+    }
+    let scratch = tempfile::tempdir()?;
+    let root = scratch.path().join("workspace");
+    let (alpha, beta) = driver_workspace(&root, false, true)?;
+    let first = compile_with(
+        &beta,
+        "beta",
+        &scratch.path().join("target-without-mir"),
+        &Configuration::default(),
+    )?;
+    assert!(first.facts_fingerprint.is_some());
+    assert!(first.facts_complete);
+    let original = circuit::verify::Compiled::from(&first);
+    fs::write(
+        alpha.join("src/lib.rs"),
+        "pub fn increment(x: u32) -> u32 { x + 2 }\n",
+    )?;
+    let changed = compile_with(
+        &beta,
+        "beta",
+        &scratch.path().join("target-without-mir-changed"),
+        &Configuration::default(),
+    )?;
+    assert!(changed.facts_complete);
+    assert_ne!(
+        original.mir_id,
+        circuit::verify::Compiled::from(&changed).mir_id
+    );
+    assert!(!original.matches(&changed));
+    Ok(())
+}
+
+#[test]
+fn driver_incomplete_dependency_facts_fail_closed() -> Result<()> {
+    if std::env::var_os("CIRCUIT_RUSTC").is_none() {
+        return Ok(());
+    }
+    let scratch = tempfile::tempdir()?;
+    let root = scratch.path().join("workspace");
+    let (_, beta) = driver_workspace(&root, false, false)?;
+    let build = compile_with(
+        &beta,
+        "beta",
+        &scratch.path().join("target-incomplete"),
+        &Configuration::default(),
+    )?;
+    assert!(build.facts_fingerprint.is_some());
+    assert!(!build.facts_complete);
+    let compiled = circuit::verify::Compiled::from(&build);
+    assert!(!compiled.matches(&build));
     Ok(())
 }
 

@@ -56,6 +56,31 @@ pub enum Outcome {
     Panic { message: String },
     Open { message: String },
 }
+pub fn same_result_kind(a: &Outcome, b: &Outcome) -> bool {
+    match (a, b) {
+        (Outcome::Panic { message: a }, Outcome::Panic { message: b }) => a == b,
+        (Outcome::Returned { values: a }, Outcome::Returned { values: b }) => {
+            a.len() == b.len()
+                && a.iter()
+                    .zip(b)
+                    .all(|(x, y)| !matches!(x, Value::Bool(_)) || x == y)
+        }
+        _ => false,
+    }
+}
+fn flat(v: &[Value]) -> &[Value] {
+    if let [Value::Tuple(xs)] = v { xs } else { v }
+}
+pub fn outcome_difference(a: &Outcome, b: &Outcome) -> Option<bool> {
+    match (a, b) {
+        (Outcome::Open { .. }, _) | (_, Outcome::Open { .. }) => None,
+        (Outcome::Panic { .. }, Outcome::Panic { .. }) => Some(false),
+        (Outcome::Returned { values: a }, Outcome::Returned { values: b }) => {
+            Some(flat(a) != flat(b))
+        }
+        _ => Some(true),
+    }
+}
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Execution {
     pub outcome: Outcome,
@@ -655,10 +680,10 @@ impl Runner<'_> {
             });
             return Ok(v.clone());
         }
-        if n.effects.is_some() {
+        if n.has_effects() {
             self.impure = self.impure.saturating_add(1);
         }
-        let pure = n.effects.is_none();
+        let pure = !n.has_effects();
         let simulated_before = simulated || self.simulated;
         let key = (
             id.to_owned(),

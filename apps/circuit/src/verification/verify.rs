@@ -1,6 +1,7 @@
 use crate::project::{Workspace, at, scalar};
 use anyhow::{Context, Result, bail, ensure};
-use circuit_execute::{Execution, Outcome};
+pub use circuit_execute::outcome_difference as difference;
+use circuit_execute::{Execution, Outcome, same_result_kind};
 use circuit_model::{Binding, Expr, FileMap, Node, Schema, Value};
 use circuit_prove::{Options, Report, Status, compare};
 use serde::{Deserialize, Serialize};
@@ -97,22 +98,51 @@ pub struct Compiled {
     pub rustc_definitions: Option<usize>,
 }
 
-impl From<&circuit_mir::Build> for Compiled {
-    fn from(m: &circuit_mir::Build) -> Self {
+impl Compiled {
+    fn from_build(m: &circuit_mir::Build, with_facts: bool) -> Self {
+        let mir_id = if with_facts && m.facts_fingerprint.is_some() {
+            fingerprint(&(
+                &m.lib_file,
+                &m.target_name,
+                &m.target,
+                &m.mir,
+                &m.definitions,
+                &m.facts_fingerprint,
+            ))
+        } else {
+            fingerprint(&(
+                &m.lib_file,
+                &m.target_name,
+                &m.target,
+                &m.mir,
+                &m.definitions,
+            ))
+        };
         Self {
             package: m.package.clone(),
             target: m.target.clone(),
             config: m.config.clone(),
             rustc: m.rustc.trim().into(),
             rustc_definitions: m.definitions.as_ref().map(Vec::len),
-            mir_id: fingerprint(&(
-                &m.lib_file,
-                &m.target_name,
-                &m.target,
-                &m.mir,
-                &m.definitions,
-            )),
+            mir_id,
         }
+    }
+
+    pub fn matches(&self, m: &circuit_mir::Build) -> bool {
+        if !m.facts_complete {
+            return false;
+        }
+        if m.facts_fingerprint.is_some() {
+            self == &Self::from_build(m, true)
+        } else {
+            self == &Self::from_build(m, false)
+        }
+    }
+}
+
+impl From<&circuit_mir::Build> for Compiled {
+    fn from(m: &circuit_mir::Build) -> Self {
+        Self::from_build(m, true)
     }
 }
 
@@ -179,21 +209,6 @@ pub fn remaining(budget: Duration) -> impl Fn() -> Duration {
 
 pub fn time_ms(d: Duration) -> u64 {
     d.as_millis().min(u64::MAX as u128) as u64
-}
-
-fn flat(v: &[Value]) -> &[Value] {
-    if let [Value::Tuple(xs)] = v { xs } else { v }
-}
-
-pub fn difference(left: &Outcome, right: &Outcome) -> Option<bool> {
-    match (left, right) {
-        (Outcome::Open { .. }, _) | (_, Outcome::Open { .. }) => None,
-        (Outcome::Panic { .. }, Outcome::Panic { .. }) => Some(false),
-        (Outcome::Returned { values: a }, Outcome::Returned { values: b }) => {
-            Some(flat(a) != flat(b))
-        }
-        _ => Some(true),
-    }
 }
 
 pub fn positional(a: &Node, b: &Node, x: &Inputs) -> Inputs {
@@ -313,19 +328,6 @@ fn simplify(inputs: &mut Inputs, until: Instant, accept: impl Fn(&Inputs) -> boo
                 }
             }
         }
-    }
-}
-
-fn same_result_kind(a: &Outcome, b: &Outcome) -> bool {
-    match (a, b) {
-        (Outcome::Panic { message: a }, Outcome::Panic { message: b }) => a == b,
-        (Outcome::Returned { values: a }, Outcome::Returned { values: b }) => {
-            a.len() == b.len()
-                && a.iter()
-                    .zip(b)
-                    .all(|(x, y)| !matches!(x, Value::Bool(_)) || x == y)
-        }
-        _ => false,
     }
 }
 
@@ -943,7 +945,7 @@ pub fn run_native(
     let mut library = None;
     for c in &mut report.checks {
         let n = w.view.schema.node(&c.node).context("Нет выбранного узла")?;
-        if !scalar(n) || n.effects.is_some() {
+        if !scalar(n) || n.has_effects() {
             continue;
         }
         match crate::native::check_until(root, w, b, &c.node, c.proof.as_ref(), None, deadline) {
@@ -1103,7 +1105,7 @@ pub(crate) fn explore(
         ensure!(
             left.nodes
                 .iter()
-                .all(|n| n.effects.is_none() && n.has_rule() && scalar(n)),
+                .all(|n| !n.has_effects() && n.has_rule() && scalar(n)),
             "Для {id} нужны определённые правила без внешних эффектов"
         );
         if let Some(d) = w
@@ -1261,7 +1263,7 @@ fn run_node(
     checks: &[Check],
     remaining: Duration,
 ) -> Result<Check> {
-    if node.effects.is_some() {
+    if node.has_effects() {
         bail!("Узел объявляет внешние эффекты. Требуется отдельная модель наблюдений.");
     }
     if !scalar(node) {

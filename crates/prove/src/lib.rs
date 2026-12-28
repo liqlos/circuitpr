@@ -371,6 +371,7 @@ fn choose_inner(c: &Term, a: Term, b: Term) -> Result<Term, String> {
 }
 enum Arithmetic {
     Product([String; 2]),
+    Sum([String; 2]),
     UnsignedSub([String; 2], bool),
 }
 
@@ -424,6 +425,11 @@ impl<'a> Translation<'a> {
                 let same =
                     format!("(or (and (= {x} {u}) (= {y} {v})) (and (= {x} {v}) (= {y} {u})))");
                 Some(format!("(or {same} (and {} {}))", zero(x, y), zero(u, v)))
+            }
+            (Sum([x, y]), Sum([u, v])) => {
+                let same =
+                    format!("(or (and (= {x} {u}) (= {y} {v})) (and (= {x} {v}) (= {y} {u})))");
+                Some(same)
             }
             (UnsignedSub([x, y], sat_a), UnsignedSub([u, v], sat_b)) => {
                 // For mixed saturation, equal operands suffice only if there
@@ -744,13 +750,19 @@ fn eval_op_inner(
     if ["add", "sub", "mul"].contains(&base) && ["exact", "wrapping", "saturating"].contains(&mode)
     {
         let mut val = format!("(bv{base} {} {})", a.text, b.text);
-        if mode != "saturating" && (base == "mul" || (base == "sub" && !s)) {
+        let shared_add = base == "add" && mode == "wrapping";
+        let doubled_add = shared_add && a.text == b.text;
+        if mode != "saturating" && (base == "mul" || (base == "sub" && !s) || shared_add) {
             stack.name(a.ty.sort(), &mut val);
             let args = [a.text.clone(), b.text.clone()];
             stack.arithmetic.insert(
                 val.clone(),
                 if base == "mul" {
                     Arithmetic::Product(args)
+                } else if doubled_add {
+                    Arithmetic::Product([a.text.clone(), format!("(_ bv2 {n})")])
+                } else if shared_add {
+                    Arithmetic::Sum(args)
                 } else {
                     Arithmetic::UnsignedSub(args, false)
                 },
@@ -875,7 +887,7 @@ fn eval_node_inner(
         if node.kind != "pure" {
             return Err(format!("node {id} is not a pure rule"));
         }
-        if node.effects.as_ref().is_some_and(|e| !e.is_null()) {
+        if node.has_effects() {
             return Err(format!("node {id} declares effects"));
         }
         if node.is_manual() && node.results.is_empty() {

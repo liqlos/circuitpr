@@ -82,7 +82,11 @@ pub struct Node {
     pub implementation: Option<Implementation>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub behavior: Option<serde_json::Value>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_effects",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub effects: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub position: Option<[f64; 2]>,
@@ -95,9 +99,19 @@ pub struct Node {
     pub decisions: BTreeMap<String, String>,
 }
 
+fn deserialize_effects<'de, D>(deserializer: D) -> Result<Option<serde_json::Value>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    serde_json::Value::deserialize(deserializer).map(Some)
+}
+
 impl Node {
     pub fn has_rule(&self) -> bool {
         !self.results.is_empty()
+    }
+    pub fn has_effects(&self) -> bool {
+        self.effects.is_some()
     }
     pub fn symbol(&self) -> &str {
         self.implementation

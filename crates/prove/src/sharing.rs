@@ -273,3 +273,88 @@ fn region_search_can_certify_more_than_sixteen_boxes() {
     assert!(complete, "queries={}", session.queries);
     assert_eq!(boxes.len(), 17);
 }
+
+#[test]
+fn shared_equivalent_calls_match_exhaustive() {
+    if !have_solver() {
+        return;
+    }
+    let inc = node(
+        "inc",
+        vec![Port::new("n", "u8")],
+        vec![Binding::new(
+            "r",
+            Expr::op("add_exact", [Expr::var("n"), Expr::Val(Value::U8(1))]),
+        )],
+        &["r"],
+    );
+    let repeated = node(
+        "f",
+        vec![Port::new("x", "u8")],
+        vec![
+            Binding::new("a", Expr::op("call:inc", [Expr::var("x")])),
+            Binding::new("b", Expr::op("call:inc", [Expr::var("x")])),
+        ],
+        &["a", "b"],
+    );
+    let shared = node(
+        "f",
+        vec![Port::new("x", "u8")],
+        vec![Binding::new("d", Expr::op("call:inc", [Expr::var("x")]))],
+        &["d", "d"],
+    );
+    let schema = |entry| Schema {
+        entry: "f".into(),
+        nodes: vec![entry, inc.clone()],
+        ..Schema::default()
+    };
+    let repeated_schema = schema(repeated);
+    let shared_schema = schema(shared);
+    let options = Options {
+        intervals: false,
+        ..Options::default()
+    };
+    let report = compare(&repeated_schema, &shared_schema, &options);
+    assert_eq!(report.status, Status::Proved, "{}", report.reason);
+    assert_eq!(replay(&report.smt).lines().next(), Some("unsat"));
+    let mut panics = 0;
+    for x in 0..=u8::MAX {
+        let inputs = BTreeMap::from([("x".into(), Value::U8(x))]);
+        let left = circuit_execute::execute(&repeated_schema, "f", &inputs, &Default::default());
+        let right = circuit_execute::execute(&shared_schema, "f", &inputs, &Default::default());
+        match (left.outcome, right.outcome) {
+            (
+                circuit_execute::Outcome::Returned { values: a },
+                circuit_execute::Outcome::Returned { values: b },
+            ) => assert_eq!(a, b, "input {x}"),
+            (circuit_execute::Outcome::Panic { .. }, circuit_execute::Outcome::Panic { .. }) => {
+                panics += 1
+            }
+            (a, b) => panic!("outcomes differ at {x}: {a:?} versus {b:?}"),
+        }
+    }
+    assert_eq!(panics, 1);
+    let mut changed = shared_schema.clone();
+    changed.nodes[0].bindings.push(Binding::new(
+        "changed",
+        Expr::op("add_exact", [Expr::var("d"), Expr::Val(Value::U8(1))]),
+    ));
+    changed.nodes[0].results = vec![Output::new("d"), Output::new("changed")];
+    let changed_schema = schema(changed.nodes[0].clone());
+    let changed_report = compare(&repeated_schema, &changed_schema, &options);
+    assert_eq!(changed_report.status, Status::Refuted);
+    assert_eq!(replay(&changed_report.smt).lines().next(), Some("sat"));
+    let witness = changed_report.witness.expect("missing counterexample");
+    let inputs = BTreeMap::from([("x".into(), witness["x"].clone())]);
+    let left = circuit_execute::execute(&repeated_schema, "f", &inputs, &Default::default());
+    let right = circuit_execute::execute(&changed_schema, "f", &inputs, &Default::default());
+    let different = match (left.outcome, right.outcome) {
+        (
+            circuit_execute::Outcome::Returned { values: a },
+            circuit_execute::Outcome::Returned { values: b },
+        ) => a != b,
+        (circuit_execute::Outcome::Panic { .. }, circuit_execute::Outcome::Panic { .. }) => false,
+        _ => true,
+    };
+    assert!(different, "witness {:?}", witness);
+}

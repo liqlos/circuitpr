@@ -81,6 +81,22 @@ fn equal_and_changed_tariff() {
     );
 }
 #[test]
+fn serialized_null_effects_are_open() {
+    let mut schema = quote(false, 15_000);
+    schema.nodes[0].effects = Some(serde_json::Value::Null);
+    let wire = serde_json::to_string(&schema).unwrap();
+    let decoded: Schema = serde_json::from_str(&wire).unwrap();
+    assert!(decoded.nodes[0].has_effects());
+    let report = compare(&decoded, &decoded, &Options::default());
+    assert_eq!(report.status, Status::Open);
+    assert!(
+        report.reason.contains("declares effects"),
+        "{}",
+        report.reason
+    );
+}
+
+#[test]
 fn missing_solver_and_cancel_are_open() {
     let a = quote(false, 15_000);
     let o = Options {

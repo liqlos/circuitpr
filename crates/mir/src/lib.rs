@@ -48,6 +48,10 @@ pub struct Definition {
 pub struct Build {
     #[serde(default)]
     pub definitions: Option<Vec<Definition>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facts_fingerprint: Option<String>,
+    #[serde(default = "default_facts_complete", skip_serializing_if = "is_true")]
+    pub facts_complete: bool,
     pub mir: String,
     pub rustc: String,
     pub package: String,
@@ -67,7 +71,21 @@ pub struct Build {
     pub rlib: Option<PathBuf>,
 }
 
+fn default_facts_complete() -> bool {
+    true
+}
+
+fn is_true(value: &bool) -> bool {
+    *value
+}
+
 pub mod process;
+
+pub fn fingerprint_facts(facts: &[serde_json::Value]) -> anyhow::Result<String> {
+    let mut facts = facts.to_vec();
+    facts.sort_by_key(|value| serde_json::to_string(value).unwrap());
+    Ok(blake3::hash(&serde_json::to_vec(&facts)?).to_string())
+}
 
 fn rustc_host(version: &str) -> Option<&str> {
     version.lines().find_map(|line| line.strip_prefix("host: "))
@@ -339,29 +357,58 @@ pub fn compile_until(
         })
         .filter_map(|p| p.parent().map(Path::to_owned))
         .collect();
+    let mut facts_fingerprint = None;
+    let mut facts_complete = true;
     let definitions = if driver.is_some() {
         let mut definitions = None;
+        let mut facts = Vec::new();
         for entry in std::fs::read_dir(&run_dir)? {
             let path = entry?.path();
-            if path.extension().is_some_and(|e| e == "jsonl")
-                && path
+            if path.extension().is_some_and(|e| e == "jsonl") {
+                let selected = path
                     .file_stem()
                     .and_then(|s| s.to_str())
                     .and_then(|s| s.rsplit_once('-'))
-                    .is_some_and(|(name, _)| name == library.name)
-            {
-                anyhow::ensure!(definitions.is_none(), "ambiguous rustc output");
+                    .is_some_and(|(name, _)| name == library.name);
+                if selected {
+                    anyhow::ensure!(definitions.is_none(), "ambiguous rustc output");
+                }
                 let mut rows = Vec::new();
                 for line in std::fs::read_to_string(path)?.lines() {
-                    let mut row: Definition = serde_json::from_str(line)?;
+                    let value: serde_json::Value = serde_json::from_str(line)?;
+                    facts.push(value.clone());
+                    if !selected || value.get("external").is_some() {
+                        continue;
+                    }
+                    let mut row: Definition = serde_json::from_value(value)?;
                     if let Ok(relative) = row.file.strip_prefix(&project) {
                         row.file = relative.to_owned();
                         rows.push(row);
                     }
                 }
-                definitions = Some(rows);
+                if selected {
+                    definitions = Some(rows);
+                }
             }
         }
+        let defined: BTreeSet<String> = facts
+            .iter()
+            .filter_map(|row| row.get("def")?.as_str().map(str::to_owned))
+            .collect();
+        facts_complete = facts.iter().all(|row| {
+            row.get("def").and_then(|value| value.as_str()).is_some()
+                && row
+                    .get("calls")
+                    .and_then(|value| value.as_array())
+                    .is_some_and(|calls| {
+                        calls.iter().all(|call| {
+                            call.get("id")
+                                .and_then(|value| value.as_str())
+                                .is_some_and(|id| defined.contains(id))
+                        })
+                    })
+        });
+        facts_fingerprint = Some(fingerprint_facts(&facts)?);
         Some(
             definitions
                 .ok_or_else(|| anyhow::anyhow!("missing rustc definitions for {}", library.name))?,
@@ -371,6 +418,8 @@ pub fn compile_until(
     };
     Ok(Build {
         definitions,
+        facts_fingerprint,
+        facts_complete,
         dependency_dirs,
         mir: std::fs::read_to_string(&mir_path)?,
         rustc,
@@ -4004,7 +4053,7 @@ pub fn bind_at(
             return fail(format!("ambiguous source mapping for {raw}"));
         }
         let Some(qualified) = candidates.first() else {
-            continue;
+            return fail(format!("missing source mapping for {raw}"));
         };
         let source = &sources[*qualified];
         let short = qualified.rsplit("::").next().unwrap_or(qualified);

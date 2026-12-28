@@ -1015,8 +1015,7 @@ pub fn run() -> Result<u8> {
                     Some(deadline),
                 )?;
                 ensure!(
-                    project::read_files(&root)? == w.files
-                        && *previous == verify::Compiled::from(&b),
+                    project::read_files(&root)? == w.files && previous.matches(&b),
                     "Сборка не совпала с отчётом"
                 );
                 print_json(&crate::native::check_until(

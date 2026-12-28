@@ -476,7 +476,7 @@ fn exact_model(
         anyhow::ensure!(
             n.kind == "pure"
                 && n.has_rule()
-                && n.effects.is_none()
+                && !n.has_effects()
                 && (n.note.is_none() || receiver || circuit_lift::has_loop_summary(n))
                 && !n.outputs.is_empty()
                 && n.callees().iter().all(|id| m.schema.node(id).is_some())
@@ -524,7 +524,7 @@ fn fragment(
         (lifted.diagnostics.is_empty()
             && n.kind == "pure"
             && n.has_rule()
-            && n.effects.is_none()
+            && !n.has_effects()
             && n.callees().is_empty()
             && !n.outputs.is_empty()
             && (n.note.is_none() || circuit_lift::has_loop_summary(n)))
