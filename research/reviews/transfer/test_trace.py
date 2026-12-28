@@ -83,6 +83,14 @@ class Cases(unittest.TestCase):
                 self.check_word(mutant, "switch")
                 self.check_word(mutant, "open", **{disabled: False})
 
+    def test_callee_can_agree_with_caller_but_contradict_argument(self):
+        for seq in self.seq:
+            altered = seq.copy()
+            for index in (1, 2):
+                altered[index] += 1 if seq[index] % 2 else -1
+            self.check_word(altered, "switch")
+            self.check_word(altered, "open", arguments=False)
+
     def test_wrong_site(self):
         for seq in self.seq:
             valid = self.check_word(seq, "open")

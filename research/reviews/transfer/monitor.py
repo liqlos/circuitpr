@@ -8,7 +8,6 @@ import re
 from collections import deque
 from vectors import Sizes
 
-LOCAL = r"_\d+"
 USE = r"(?:copy|move) (_\d+)"
 JUMP = re.compile(r"switchInt\((?:copy|move) (_\d+)\) -> \[(.+)\];")
 NUM = re.compile(r"const (true|false|\d+_[iu]\w+)")
@@ -99,22 +98,33 @@ def origin(lines):
     # Repeated tests through temporaries can constrain the same unaliased place.
     links = {}
     for s in lines:
+        if " = " in s:
+            assigned = LOCALS.findall(s.partition(" = ")[0])
+        elif s.startswith(("StorageLive(", "StorageDead(")):
+            assigned = LOCALS.findall(s)
+        else:
+            continue
+        for v in assigned:
+            links = {k: x for k, x in links.items() if v not in (k, x)}
         if m := re.fullmatch(r"(_\d+) = (?:copy (_\d+)|discriminant\((_\d+)\));", s):
-            links[m[1]] = links.get(m[2] or m[3], m[2] or m[3])
+            src = m[2] or m[3]
+            links[m[1]] = links.get(src, src)
     return links
 
 
-def transition(body, route, guards=True, vectors=False, children=None):
+def transition(
+    body, route, guards=True, vectors=False, children=None, inputs=None, pause=False
+):
     blocks = body["blocks"]
-    env = {}
+    env = dict(inputs or {})
     sizes = Sizes(body["decl"])
     for i, p in enumerate(route):
         b = blocks[p]
         dest = route[i + 1] if i + 1 < len(route) else None
-        if dest is None:
+        if dest is None and not pause:
             if b["lines"][-1] != "return;":
                 return ("unfinished", p, None)
-        elif dest not in b["edges"]:
+        elif dest is not None and dest not in b["edges"]:
             return ("edge", p, dest)
         if vectors:
             sizes.boundary()
@@ -152,6 +162,8 @@ def transition(body, route, guards=True, vectors=False, children=None):
                             if x in b["sources"]:
                                 env[b["sources"][x]] = int(val)
                 continue
+            if pause and dest is None and s == b["lines"][-1]:
+                return "open", p, env
             if " -> " in s:
                 for a in body["escaped"]:
                     env.pop(a, None)

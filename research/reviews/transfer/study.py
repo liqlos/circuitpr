@@ -6,6 +6,7 @@ from pathlib import Path
 from collections import defaultdict
 from monitor import routes, prepare, transition
 from stack import replay
+from ingest import revisions
 
 ROOT = Path(__file__).resolve().parent
 
@@ -115,6 +116,7 @@ def study(bs):
         pool = [i for i, b in enumerate(bs) if bool(b["changed"]) == focus]
         stats = {
             "bodies": len(pool),
+            "touched_blocks": sum(len(bs[x]["changed"]) for x in pool),
             "old_vec": sum(bool(bs[i]["frozen"]) for i in pool),
         }
         for key in ["guard", "vector", "joint"]:
@@ -134,15 +136,31 @@ def study(bs):
                         break
             stats[key] = found
         stats["routes"] = sum(len(paths[i]) for i in pool)
+        stats["sites"] = sum(
+            "callee" in bb for i in pool for bb in bs[i]["blocks"].values()
+        )
+        stats["vec_operations"] = sum(
+            "Vec::<" in bb["lines"][-1] for i in pool for bb in bs[i]["blocks"].values()
+        )
         result[scope] = stats
     result["calls"] = list(calls(bs, paths))
+    for c in result["calls"]:
+        if c["conflict"]:
+            c["conflict"]["span"] = bs[c["caller"]]["blocks"][c["conflict"]["at"][1]][
+                "span"
+            ]
+        c["source"] = bs[c["caller"]]["blocks"][c["site"]]["span"]
+        c["from"] = bs[c["caller"]]["name"]
+        c["to"] = bs[c["callee"]]["name"]
     return result
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        sys.exit("Run with assertions enabled")
     work = Path(sys.argv[1])
     data = {}
-    for k in json.loads((ROOT / "heads.json").read_text()):
+    for k in revisions():
         bs = read(work, k)
         res = data[k] = study(bs)
         print(
@@ -162,4 +180,15 @@ if __name__ == "__main__":
             sum(bool(c["conflict"]) for c in res["calls"]),
             flush=True,
         )
+    archived = ROOT / "report.json"
+    selected = {}
+    for key, r in data.items():
+        contextual = dict(r["context"])
+        for reason in ("guard", "joint"):
+            contextual[reason] = len(contextual[reason])
+        selected[key] = dict(changed=r["changed"], context=contextual, calls=r["calls"])
+    if "--save" in sys.argv:
+        archived.write_text(json.dumps(selected, indent=2) + "\n")
+    elif json.loads(json.dumps(selected)) != json.loads(archived.read_text()):
+        sys.exit("Evidence changed. Inspect upstream inputs and toolchain.")
     (work / "measure.json").write_text(json.dumps(data, indent=2))

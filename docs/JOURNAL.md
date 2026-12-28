@@ -2,9 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
-## 2026-12-28 15:56 UTC · Active · Shared branches, calls and vector transfer
+## 2026-12-28 16:29 UTC · Complete · Shared decisions and matched calls
 
-- Main from d7a316d. Pending reviewer pilot deferred. Freeze general MIR rules before evaluation. Select new merged multi-function Rust changes by size and buildability using GitHub PR metadata and pinned Git heads. Check code-side exclusions against real executions and synthetic controls. Separate lost abstraction from confirmed errors. First seven heads built offline, 34 touched bodies, guard witnesses in two and return conflicts in two. No frozen Vec matches. New count summary found one contextual pop in syn. THIR call spans and return positions bind local sites. Ten observed controls passed and forty contradictory variants plus ten wrong resumes failed. Next lock the monitor before inspecting three new heads, then compare results. Run python3 -B study.py ../../../.tools/transfer from research/reviews/transfer. Local only.
+- Main from `d7a316d`. [Experiment](../research/reviews/transfer/README.md), index and roadmap updated. Ten pinned Rust PR heads across nine repositories. In 266 proposed paths through 43 touched bodies, three guard conflicts. Separate nested tests found two tag conflicts and rejected 23 deliberately wrong resumptions. Frozen vector summary matched zero. General counts excluded one empty pop in unchanged syn context. No changed Vec witness. Coverage of arbitrary projected diagram paths remains open.
+- THIR owner and call joins, matched frames, temporary invalidation and scalar binding verified. Fixed omitted last formal and JSON tuple comparison. The pre-extension and final reports agreed. 833 upstream test passes, 10 observed fixture controls, 60 rejected edits and 13 prior clap projections. Checked additional integration targets for empty serde library tests and syn feature requirement. Full replay compared with tracked report. From research/reviews/transfer rerun `python3 -B study.py ../../../.tools/transfer`. Ignored compiler inputs stay local. Next use projection-aware alignment and real positive trace controls alongside the deferred reviewer pilot. Verify remote after push.
 
 ## 2026-12-28 15:52 UTC · Complete · Extra paths in diagrams
 

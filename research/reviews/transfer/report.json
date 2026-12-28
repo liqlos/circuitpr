@@ -1,0 +1,847 @@
+{
+  "603": {
+    "changed": {
+      "bodies": 4,
+      "touched_blocks": 116,
+      "old_vec": 0,
+      "guard": [],
+      "vector": [],
+      "joint": [],
+      "routes": 20,
+      "sites": 7,
+      "vec_operations": 2
+    },
+    "context": {
+      "bodies": 491,
+      "touched_blocks": 0,
+      "old_vec": 0,
+      "guard": 0,
+      "vector": [],
+      "joint": 0,
+      "routes": 700,
+      "sites": 125,
+      "vec_operations": 33
+    },
+    "calls": [
+      {
+        "caller": 139,
+        "site": 20,
+        "callee": 121,
+        "resume": 21,
+        "other": [
+          123,
+          1
+        ],
+        "conflict": null,
+        "source": "src/ffi/sirocco.rs:309:43: 309:68",
+        "from": "sirocco::<impl at src/ffi/sirocco.rs:250:1: 250:32>::decompress_uninit",
+        "to": "ffi::initialize_buffer"
+      },
+      {
+        "caller": 135,
+        "site": 12,
+        "callee": 129,
+        "resume": 13,
+        "other": [
+          136,
+          23
+        ],
+        "conflict": null,
+        "source": "src/ffi/sirocco.rs:162:17: 162:39",
+        "from": "sirocco::<impl at src/ffi/sirocco.rs:108:1: 108:13>::start",
+        "to": "sirocco::grow"
+      },
+      {
+        "caller": 137,
+        "site": 0,
+        "callee": 127,
+        "resume": 1,
+        "other": [
+          140,
+          1
+        ],
+        "conflict": null,
+        "source": "src/ffi/sirocco.rs:253:40: 253:69",
+        "from": "sirocco::<impl at src/ffi/sirocco.rs:250:1: 250:32>::make",
+        "to": "format_from_bool"
+      }
+    ]
+  },
+  "1158": {
+    "changed": {
+      "bodies": 6,
+      "touched_blocks": 14,
+      "old_vec": 0,
+      "guard": [],
+      "vector": [],
+      "joint": [],
+      "routes": 6,
+      "sites": 2,
+      "vec_operations": 0
+    },
+    "context": {
+      "bodies": 1378,
+      "touched_blocks": 0,
+      "old_vec": 0,
+      "guard": 31,
+      "vector": [],
+      "joint": 0,
+      "routes": 2401,
+      "sites": 187,
+      "vec_operations": 52
+    },
+    "calls": [
+      {
+        "caller": 26,
+        "site": 0,
+        "callee": 22,
+        "resume": 1,
+        "other": [
+          27,
+          1
+        ],
+        "conflict": null,
+        "source": "src/adaptors/coalesce.rs:250:5: 250:34",
+        "from": "adaptors::coalesce::dedup_by_key",
+        "to": "adaptors::coalesce::dedup_by"
+      }
+    ]
+  },
+  "1384": {
+    "changed": {
+      "bodies": 13,
+      "touched_blocks": 206,
+      "old_vec": 0,
+      "guard": [
+        {
+          "body": "de::<impl at src/de.rs:1294:1: 1294:37>::ignore_raw_value",
+          "word": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            8,
+            14,
+            43,
+            44,
+            45,
+            47,
+            49,
+            53,
+            54,
+            55,
+            57,
+            58,
+            63,
+            65,
+            60,
+            74,
+            76,
+            78,
+            79,
+            131,
+            132,
+            133,
+            134,
+            136
+          ],
+          "at": 60,
+          "why": {
+            "local": "_140",
+            "value": 0,
+            "expected": 80,
+            "observed": 74
+          },
+          "span": "src/de.rs:1362:28: 1362:40"
+        }
+      ],
+      "vector": [],
+      "joint": [],
+      "routes": 99,
+      "sites": 14,
+      "vec_operations": 2
+    },
+    "context": {
+      "bodies": 1267,
+      "touched_blocks": 0,
+      "old_vec": 0,
+      "guard": 11,
+      "vector": [],
+      "joint": 0,
+      "routes": 2218,
+      "sites": 255,
+      "vec_operations": 44
+    },
+    "calls": [
+      {
+        "caller": 1135,
+        "site": 6,
+        "callee": 147,
+        "resume": 7,
+        "other": [
+          13,
+          2
+        ],
+        "conflict": null,
+        "source": "src/raw.rs:125:24: 125:74",
+        "from": "raw::<impl at src/raw.rs:121:1: 121:14>::from_borrowed",
+        "to": "error::<impl at src/error.rs:323:1: 323:11>::syntax"
+      },
+      {
+        "caller": 1142,
+        "site": 2,
+        "callee": 1139,
+        "resume": 3,
+        "other": [
+          1138,
+          5
+        ],
+        "conflict": null,
+        "source": "src/raw.rs:161:9: 161:86",
+        "from": "raw::<impl at src/raw.rs:157:1: 157:26>::to_owned",
+        "to": "raw::<impl at src/raw.rs:121:1: 121:14>::from_already_validated_owned"
+      }
+    ]
+  },
+  "2098": {
+    "changed": {
+      "bodies": 4,
+      "touched_blocks": 46,
+      "old_vec": 0,
+      "guard": [],
+      "vector": [],
+      "joint": [],
+      "routes": 33,
+      "sites": 6,
+      "vec_operations": 3
+    },
+    "context": {
+      "bodies": 2614,
+      "touched_blocks": 0,
+      "old_vec": 0,
+      "guard": 50,
+      "vector": [
+        {
+          "body": "expr::parsing::<impl at src/expr.rs:2343:5: 2343:26>::parse",
+          "word": [
+            0,
+            1,
+            2,
+            4,
+            7,
+            8,
+            9,
+            10,
+            11,
+            14,
+            15,
+            16,
+            19,
+            20,
+            21,
+            24,
+            25,
+            26,
+            28,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            123,
+            124,
+            58,
+            59,
+            65,
+            66,
+            68,
+            79
+          ],
+          "at": 59,
+          "why": {
+            "local": "_102",
+            "value": 0,
+            "expected": 65,
+            "observed": 60
+          },
+          "span": "src/expr.rs:2386:23: 2386:37"
+        }
+      ],
+      "joint": 0,
+      "routes": 5407,
+      "sites": 803,
+      "vec_operations": 212
+    },
+    "calls": [
+      {
+        "caller": 1703,
+        "site": 5,
+        "callee": 1392,
+        "resume": 6,
+        "other": [
+          1034,
+          1
+        ],
+        "conflict": null,
+        "source": "src/path.rs:319:53: 319:79",
+        "from": "path::parsing::<impl at src/path.rs:316:5: 316:35>::parse",
+        "to": "lifetime::<impl at src/lifetime.rs:25:1: 25:14>::parse_any"
+      },
+      {
+        "caller": 1213,
+        "site": 31,
+        "callee": 1705,
+        "resume": 34,
+        "other": [
+          1703,
+          16
+        ],
+        "conflict": null,
+        "source": "src/generics.rs:934:39: 934:75",
+        "from": "generics::parsing::<impl at src/generics.rs:923:5: 923:30>::parse",
+        "to": "const_argument"
+      },
+      {
+        "caller": 1230,
+        "site": 9,
+        "callee": 1236,
+        "resume": 10,
+        "other": [
+          1726,
+          10
+        ],
+        "conflict": null,
+        "source": "src/generics.rs:1384:17: 1384:54",
+        "from": "generics::printing::<impl at src/generics.rs:1375:5: 1375:33>::to_tokens",
+        "to": "print_const_argument"
+      },
+      {
+        "caller": 1726,
+        "site": 5,
+        "callee": 1236,
+        "resume": 10,
+        "other": [
+          1230,
+          10
+        ],
+        "conflict": null,
+        "source": "src/path.rs:799:21: 799:75",
+        "from": "path::printing::<impl at src/path.rs:792:5: 792:38>::to_tokens",
+        "to": "print_const_argument"
+      },
+      {
+        "caller": 1730,
+        "site": 3,
+        "callee": 1236,
+        "resume": 4,
+        "other": [
+          1230,
+          10
+        ],
+        "conflict": null,
+        "source": "src/path.rs:879:13: 879:74",
+        "from": "path::printing::<impl at src/path.rs:874:5: 874:33>::to_tokens",
+        "to": "print_const_argument"
+      },
+      {
+        "caller": 1703,
+        "site": 13,
+        "callee": 1704,
+        "resume": 14,
+        "other": [
+          1703,
+          55
+        ],
+        "conflict": {
+          "child_blocks": [
+            0,
+            1,
+            2,
+            6,
+            13
+          ],
+          "route": [
+            0,
+            1,
+            12,
+            13,
+            14,
+            18,
+            19,
+            20,
+            21,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            35,
+            37,
+            41,
+            24,
+            109,
+            128
+          ],
+          "returned": 1,
+          "at": [
+            1703,
+            14
+          ],
+          "detail": {
+            "local": "_19",
+            "value": 1,
+            "expected": 15,
+            "observed": 18
+          },
+          "span": "src/path.rs:322:16: 322:42"
+        },
+        "source": "src/path.rs:322:16: 322:42",
+        "from": "path::parsing::<impl at src/path.rs:316:5: 316:35>::parse",
+        "to": "peek_const_argument"
+      }
+    ]
+  },
+  "2197": {
+    "changed": {
+      "bodies": 6,
+      "touched_blocks": 136,
+      "old_vec": 0,
+      "guard": [
+        {
+          "body": "flags::<impl at src/flags.rs:96:1: 96:23>::msvc_arch",
+          "word": [
+            0,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            11,
+            13,
+            15,
+            16,
+            18,
+            19,
+            22,
+            23,
+            47,
+            25,
+            59,
+            24,
+            66,
+            67,
+            68,
+            69,
+            76,
+            80,
+            81,
+            82,
+            83,
+            10,
+            11,
+            14,
+            85,
+            86,
+            91,
+            92,
+            100,
+            101
+          ],
+          "at": 69,
+          "why": {
+            "local": "_83",
+            "value": 1,
+            "expected": 71,
+            "observed": 76
+          },
+          "span": "src/flags.rs:331:16: 331:22"
+        }
+      ],
+      "vector": [],
+      "joint": [],
+      "routes": 45,
+      "sites": 3,
+      "vec_operations": 0
+    },
+    "context": {
+      "bodies": 591,
+      "touched_blocks": 0,
+      "old_vec": 0,
+      "guard": 4,
+      "vector": [],
+      "joint": 0,
+      "routes": 1715,
+      "sites": 174,
+      "vec_operations": 112
+    },
+    "calls": [
+      {
+        "caller": 266,
+        "site": 0,
+        "callee": 265,
+        "resume": 1,
+        "other": [
+          268,
+          15
+        ],
+        "conflict": null,
+        "source": "src/flags.rs:280:33: 280:68",
+        "from": "flags::<impl at src/flags.rs:96:1: 96:23>::target_feature_cc_flag",
+        "to": "flags::<impl at src/flags.rs:96:1: 96:23>::split_target_feature"
+      },
+      {
+        "caller": 268,
+        "site": 13,
+        "callee": 265,
+        "resume": 15,
+        "other": [
+          266,
+          1
+        ],
+        "conflict": {
+          "child_blocks": [
+            0,
+            1,
+            3,
+            5,
+            6,
+            7,
+            10,
+            11
+          ],
+          "route": [
+            0,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            11,
+            13,
+            15,
+            17,
+            84,
+            10,
+            11,
+            14,
+            85,
+            86,
+            91,
+            92,
+            100,
+            101
+          ],
+          "returned": 1,
+          "at": [
+            268,
+            15
+          ],
+          "detail": {
+            "local": "_29",
+            "value": 1,
+            "expected": 16,
+            "observed": 17
+          },
+          "span": "src/flags.rs:316:17: 316:40"
+        },
+        "source": "src/flags.rs:316:43: 316:78",
+        "from": "flags::<impl at src/flags.rs:96:1: 96:23>::msvc_arch",
+        "to": "flags::<impl at src/flags.rs:96:1: 96:23>::split_target_feature"
+      }
+    ]
+  },
+  "2207": {
+    "changed": {
+      "bodies": 4,
+      "touched_blocks": 39,
+      "old_vec": 0,
+      "guard": [],
+      "vector": [],
+      "joint": [],
+      "routes": 24,
+      "sites": 5,
+      "vec_operations": 0
+    },
+    "context": {
+      "bodies": 599,
+      "touched_blocks": 0,
+      "old_vec": 0,
+      "guard": 5,
+      "vector": [],
+      "joint": 0,
+      "routes": 1751,
+      "sites": 175,
+      "vec_operations": 113
+    },
+    "calls": [
+      {
+        "caller": 166,
+        "site": 45,
+        "callee": 294,
+        "resume": 46,
+        "other": [
+          5,
+          12
+        ],
+        "conflict": null,
+        "source": "src/tool.rs:296:25: 299:22",
+        "from": "guess_family_from_stdout",
+        "to": "<impl at src/lib.rs:746:1: 746:11>::new"
+      },
+      {
+        "caller": 166,
+        "site": 15,
+        "callee": 92,
+        "resume": 16,
+        "other": [
+          80,
+          1
+        ],
+        "conflict": null,
+        "source": "src/tool.rs:268:17: 268:41",
+        "from": "guess_family_from_stdout",
+        "to": "command_helpers::spawn"
+      }
+    ]
+  },
+  "3177": {
+    "changed": {
+      "bodies": 1,
+      "touched_blocks": 34,
+      "old_vec": 0,
+      "guard": [],
+      "vector": [],
+      "joint": [],
+      "routes": 9,
+      "sites": 3,
+      "vec_operations": 0
+    },
+    "context": {
+      "bodies": 1362,
+      "touched_blocks": 0,
+      "old_vec": 0,
+      "guard": 13,
+      "vector": [],
+      "joint": 0,
+      "routes": 3539,
+      "sites": 723,
+      "vec_operations": 47
+    },
+    "calls": []
+  },
+  "1274": {
+    "changed": {
+      "bodies": 1,
+      "touched_blocks": 3,
+      "old_vec": 0,
+      "guard": [],
+      "vector": [],
+      "joint": [],
+      "routes": 7,
+      "sites": 4,
+      "vec_operations": 0
+    },
+    "context": {
+      "bodies": 773,
+      "touched_blocks": 0,
+      "old_vec": 0,
+      "guard": 4,
+      "vector": [],
+      "joint": 0,
+      "routes": 1229,
+      "sites": 180,
+      "vec_operations": 58
+    },
+    "calls": []
+  },
+  "3626": {
+    "changed": {
+      "bodies": 3,
+      "touched_blocks": 37,
+      "old_vec": 0,
+      "guard": [
+        {
+          "body": "find_iter_at_in_context",
+          "word": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            8,
+            9,
+            15,
+            16,
+            17,
+            18,
+            20,
+            23,
+            35,
+            36,
+            37,
+            40
+          ],
+          "at": 23,
+          "why": {
+            "local": "_57",
+            "value": 1,
+            "expected": 24,
+            "observed": 35
+          },
+          "span": "crates/printer/src/util.rs:571:18: 571:31"
+        }
+      ],
+      "vector": [],
+      "joint": [],
+      "routes": 12,
+      "sites": 1,
+      "vec_operations": 0
+    },
+    "context": {
+      "bodies": 509,
+      "touched_blocks": 0,
+      "old_vec": 0,
+      "guard": 1,
+      "vector": [],
+      "joint": 0,
+      "routes": 1135,
+      "sites": 82,
+      "vec_operations": 55
+    },
+    "calls": [
+      {
+        "caller": 184,
+        "site": 2,
+        "callee": 468,
+        "resume": 3,
+        "other": [
+          276,
+          5
+        ],
+        "conflict": null,
+        "source": "crates/printer/src/json.rs:661:9: 671:10",
+        "from": "json::<impl at crates/printer/src/json.rs:608:1: 608:62>::record_matches",
+        "to": "find_iter_at_in_context"
+      },
+      {
+        "caller": 276,
+        "site": 4,
+        "callee": 468,
+        "resume": 5,
+        "other": [
+          184,
+          3
+        ],
+        "conflict": null,
+        "source": "crates/printer/src/standard.rs:725:9: 735:10",
+        "from": "standard::<impl at crates/printer/src/standard.rs:661:1: 661:67>::record_matches",
+        "to": "find_iter_at_in_context"
+      },
+      {
+        "caller": 415,
+        "site": 8,
+        "callee": 468,
+        "resume": 9,
+        "other": [
+          184,
+          3
+        ],
+        "conflict": null,
+        "source": "crates/printer/src/summary.rs:658:13: 667:14",
+        "from": "summary::<impl at crates/printer/src/summary.rs:639:1: 639:75>::matched",
+        "to": "find_iter_at_in_context"
+      },
+      {
+        "caller": 468,
+        "site": 11,
+        "callee": 471,
+        "resume": 12,
+        "other": [
+          323,
+          1
+        ],
+        "conflict": null,
+        "source": "crates/printer/src/util.rs:558:9: 558:54",
+        "from": "find_iter_at_in_context",
+        "to": "trim_line_terminator"
+      }
+    ]
+  },
+  "4214": {
+    "changed": {
+      "bodies": 1,
+      "touched_blocks": 17,
+      "old_vec": 0,
+      "guard": [],
+      "vector": [],
+      "joint": [],
+      "routes": 11,
+      "sites": 4,
+      "vec_operations": 3
+    },
+    "context": {
+      "bodies": 765,
+      "touched_blocks": 0,
+      "old_vec": 0,
+      "guard": 5,
+      "vector": [],
+      "joint": 0,
+      "routes": 1570,
+      "sites": 270,
+      "vec_operations": 40
+    },
+    "calls": [
+      {
+        "caller": 167,
+        "site": 20,
+        "callee": 171,
+        "resume": 21,
+        "other": [
+          167,
+          71
+        ],
+        "conflict": null,
+        "source": "src/input.rs:212:29: 212:56",
+        "from": "input::<impl at src/input.rs:130:1: 130:19>::open",
+        "to": "input::<impl at src/input.rs:261:1: 261:25>::try_new"
+      },
+      {
+        "caller": 167,
+        "site": 78,
+        "callee": 171,
+        "resume": 79,
+        "other": [
+          167,
+          21
+        ],
+        "conflict": null,
+        "source": "src/input.rs:248:25: 248:69",
+        "from": "input::<impl at src/input.rs:130:1: 130:19>::open",
+        "to": "input::<impl at src/input.rs:261:1: 261:25>::try_new"
+      },
+      {
+        "caller": 171,
+        "site": 10,
+        "callee": 176,
+        "resume": 11,
+        "other": [
+          171,
+          25
+        ],
+        "conflict": null,
+        "source": "src/input.rs:273:28: 273:56",
+        "from": "input::<impl at src/input.rs:261:1: 261:25>::try_new",
+        "to": "inspect_content_type"
+      }
+    ]
+  }
+}

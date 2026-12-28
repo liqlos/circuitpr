@@ -8,8 +8,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "containment"))
-from mir import BLOCK, normal
-from refine import summary
+from mir import BLOCK, normal  # noqa: E402
+from refine import summary  # noqa: E402
 
 SPAN = r"(.+?):(\d+):(\d+): (\d+):(\d+)"
 DEF = r"DefId\((\d+:\d+) ~ ([^\n]+?)\)"
@@ -54,12 +54,13 @@ def additions(diff):
     for line in diff.splitlines():
         if line.endswith(".rs") and line[0].isalpha():
             file = line
+            n = None
         elif line.startswith("@@ "):
             n = int(line.split("+", 1)[1].split(",")[0].split()[0])
-        elif line.startswith("+"):
+        elif line.startswith("+") and n is not None:
             changed.add((file, n))
             n += 1
-        elif line.startswith(" "):
+        elif line.startswith(" ") and n is not None:
             n += 1
     return changed
 
@@ -110,6 +111,12 @@ def read(work, k):
                 changed=sorted(touched),
                 blocks=blocks,
                 decl=decl,
+                scalar_args=dict(
+                    re.findall(
+                        r"(_\d+): (bool|[iu](?:8|16|32|64|128|size))(?=, |$)",
+                        f[1].partition("(")[2].partition(") -> ")[0],
+                    )
+                ),
                 frozen=summary(f[2]),
             )
         )
@@ -143,7 +150,13 @@ def read(work, k):
     return bodies
 
 
+def revisions():
+    return json.loads((HERE / "heads.json").read_text()) | json.loads(
+        (HERE / "unseen.json").read_text()
+    )
+
+
 if __name__ == "__main__":
     root = Path(sys.argv[1])
-    for k in json.loads((HERE / "heads.json").read_text()):
+    for k in revisions():
         (root / (k + ".json")).write_text(json.dumps(read(root, k)))
