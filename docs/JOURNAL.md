@@ -2,6 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 05:14 UTC · Active · Boundary preparation
+
+- Branch `main`, current local commit `fdd3834d689d441758fda108b1afbb15b0e8d618`, ahead of `origin/main` by twenty and not pushed; UTC is 05:14:25. Final verification has passed, and a dedicated browser session confirmed that `.tools/embedded-graphics-832-mir-reviewed.html` displays the exact PR link, proved behavior, SMT query and explicit uncovered coverage. The remaining objective is to continue autonomously to 11:29:51 UTC and then recheck the time, Git state and open evidence before the completion assessment. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: arm a model-free boundary wait, preserve the local state, and perform the final UTC/Git/evidence review when it wakes. No human pilot result is claimed.
+
 ## 2026-12-28 05:14 UTC · Blocked · stabby MIR owner boundary
 
 - Branch `main`, current local commit `41e25750269a5b7b682851bb94e94033665066fd`, ahead of `origin/main` by nineteen and not pushed; UTC is 05:14:03. The materialized adapter for `ZettaScaleLabs/stabby#150`, base `8bfa5cbead9c63a8ed9293eed5e5151d72f53733`, head `f9f89acd90bf2fa50a62777fecc5589d833e6d6d`, was stopped by Cargo build-script fingerprinting inside the temporary bare repository. A separate materialized head build succeeded, but `alloc::Layout::concat` remained opaque with `conditional, generated or generic owner is unsupported`. `.tools/stabby-150-head.json` and `.tools/stabby-150-review.html` preserve the diagnostics and source-level review; no before/after MIR proof is claimed. Changed paths for this checkpoint: `research/reviews/pilot.md`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
