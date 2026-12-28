@@ -64,7 +64,7 @@ impl Parser<'_> {
                     .map(|s| s.ident.to_string())
                     .collect::<Vec<_>>()
                     .join("::");
-                if name == "min" || name == "max" {
+                if matches!(name.as_str(), "min" | "max" | "div_ceil") {
                     return c.args.iter().find_map(|e| self.hint(e));
                 }
                 let target = if name == "call" {
@@ -233,7 +233,7 @@ impl Parser<'_> {
                         ],
                     ));
                 }
-                if name == "min" || name == "max" {
+                if matches!(name.as_str(), "min" | "max" | "div_ceil") {
                     let xs = c.args.iter().collect::<Vec<_>>();
                     if xs.len() != 2 {
                         bail!("{name} requires two arguments")
@@ -285,6 +285,7 @@ impl Parser<'_> {
                     "saturating_mul" => "mul_saturating",
                     "min" => "min",
                     "max" => "max",
+                    "div_ceil" => "div_ceil",
                     _ => bail!("unsupported method {method}"),
                 };
                 if c.args.len() != 1 || c.turbofish.is_some() {

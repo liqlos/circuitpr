@@ -239,6 +239,9 @@ fn infer_op_inner(
             if !scalar(&ts[0]) || ts[0] == "bool" {
                 return Err(format!("{op} requires integer"));
             }
+            if op == "div_ceil" && ts[0].starts_with('i') {
+                return Err("div_ceil requires unsigned integer".into());
+            }
             Ok(ts[0].clone())
         }
         "neg_exact" | "bitnot" => {

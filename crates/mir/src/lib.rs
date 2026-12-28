@@ -2714,6 +2714,147 @@ fn target_pointer_width(target: &str, deadline: Option<std::time::Instant>) -> R
     Ok(width)
 }
 
+fn mir_identifier(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_'
+}
+
+fn replace_type_tokens(text: &str, replacement: &str) -> String {
+    let mut out = String::new();
+    let mut copied = 0;
+    for (index, _) in text.match_indices("usize") {
+        let before = index.checked_sub(1).and_then(|i| text.as_bytes().get(i));
+        let after = text.as_bytes().get(index + 5);
+        if before.is_some_and(|byte| mir_identifier(*byte))
+            || after.is_some_and(|byte| mir_identifier(*byte))
+        {
+            continue;
+        }
+        out.push_str(&text[copied..index]);
+        out.push_str(replacement);
+        copied = index + 5;
+    }
+    out.push_str(&text[copied..]);
+    out
+}
+
+fn normalize_header(line: &str, replacement: &str) -> Option<String> {
+    let (name, args, ret) = signature(line)?;
+    let args = split_args(args)
+        .into_iter()
+        .map(|arg| {
+            if let Some((id, ty)) = arg.split_once(": ") {
+                format!("{id}: {}", replace_type_tokens(ty, replacement))
+            } else {
+                arg.to_owned()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    let ret = ret.strip_suffix(" {").unwrap_or(ret);
+    Some(format!(
+        "fn {name}({args}) -> {} {{",
+        replace_type_tokens(ret, replacement)
+    ))
+}
+
+fn normalize_line(line: &str, replacement: &str) -> String {
+    if let Some(header) = normalize_header(line, replacement) {
+        return header;
+    }
+    let bytes = line.as_bytes();
+    let mut out = String::new();
+    let mut copied = 0;
+    let mut angle_depth = 0usize;
+    let mut paren_depth = 0usize;
+    let mut annotation = None;
+    let mut quoted = false;
+    let mut escaped = false;
+    let mut i = 0;
+    while i < bytes.len() {
+        if !bytes[i].is_ascii() {
+            if quoted && escaped {
+                escaped = false;
+            }
+            let width = line[i..]
+                .chars()
+                .next()
+                .map_or(1, |character| character.len_utf8());
+            i += width;
+            continue;
+        }
+        if quoted {
+            if escaped {
+                escaped = false;
+            } else if bytes[i] == b'\\' {
+                escaped = true;
+            } else if bytes[i] == b'"' {
+                quoted = false;
+            }
+            i += 1;
+            continue;
+        }
+        if bytes[i] == b'"' {
+            quoted = true;
+            i += 1;
+            continue;
+        }
+        if line[i..].starts_with("usize") {
+            let start = (0..i)
+                .rev()
+                .find(|&j| !mir_identifier(bytes[j]))
+                .map_or(0, |j| j + 1);
+            let literal =
+                start < i && bytes[start].is_ascii_digit() && bytes[start..i].ends_with(b"_");
+            let before = i.checked_sub(1).map(|j| bytes[j]);
+            let after = bytes.get(i + 5);
+            let boundary = (before.is_none_or(|byte| !mir_identifier(byte)) || literal)
+                && after.is_none_or(|byte| !mir_identifier(*byte));
+            let prefix = line[..i].trim_end();
+            let cast = prefix == "as" || prefix.ends_with(" as");
+            let primitive =
+                line[i + 5..].starts_with("::MIN") || line[i + 5..].starts_with("::MAX");
+            if boundary && (angle_depth > 0 || annotation.is_some() || literal || cast || primitive)
+            {
+                out.push_str(&line[copied..i]);
+                out.push_str(replacement);
+                copied = i + 5;
+                i += 5;
+                continue;
+            }
+        }
+        match bytes[i] {
+            b'<' => angle_depth += 1,
+            b'>' if angle_depth > 0 && (i == 0 || bytes[i - 1] != b'-') => {
+                angle_depth -= 1;
+            }
+            b'(' => paren_depth += 1,
+            b')' => {
+                if annotation == Some(paren_depth) {
+                    annotation = None;
+                }
+                paren_depth = paren_depth.saturating_sub(1);
+            }
+            b';' => annotation = None,
+            b':' if i + 1 < bytes.len() && bytes[i + 1] == b' ' => {
+                annotation = Some(paren_depth);
+                i += 2;
+                continue;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    out.push_str(&line[copied..]);
+    out
+}
+
+fn normalize_target_text(text: &str, replacement: &str) -> String {
+    text.split('\n')
+        .map(|line| normalize_line(line, replacement))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 fn normalize_target(
     text: &str,
     target: &str,
@@ -2721,7 +2862,7 @@ fn normalize_target(
 ) -> Result<String, String> {
     let width = target_pointer_width(target, deadline)?;
     let unsigned = if width == 32 { "u32" } else { "u64" };
-    Ok(text.replace("usize", unsigned))
+    Ok(normalize_target_text(text, unsigned))
 }
 
 impl Index {

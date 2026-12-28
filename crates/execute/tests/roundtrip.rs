@@ -311,6 +311,8 @@ fn formula_editing_and_roundtrip() {
         ("amount ≥ 5_000_000", "bool", "upper"),
         ("if upper { 10_000 } else { 15_000 }", "u32", "tariff"),
         ("min(amount, tariff)", "u32", "fee"),
+        ("div_ceil(amount, tariff)", "u32", "fee"),
+        ("amount.div_ceil(tariff)", "u32", "fee"),
         ("amount - fee", "u32", "net"),
         ("if(upper, 10_000, 15_000)", "u32", "tariff"),
         ("amount.wrapping_add(1)", "u32", "fee"),
@@ -356,4 +358,23 @@ fn formula_on_payout_example() {
         }
     }
     assert!(checked > 0);
+}
+
+#[test]
+fn ceiling_division_validation_rejects_signed_integers() {
+    let mut schema = quote();
+    let node = &mut schema.nodes[0];
+    node.inputs = vec![Port::new("amount", "i32")];
+    node.bindings = vec![Binding::new(
+        "fee",
+        op("div_ceil", vec![r("amount"), E::Val(Value::I32(2))]),
+    )];
+    node.results = vec![Output::new("fee")];
+    let diagnostics = validate(&schema);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.message.contains("unsigned")),
+        "{diagnostics:?}"
+    );
 }

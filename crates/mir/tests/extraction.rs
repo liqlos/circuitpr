@@ -502,7 +502,7 @@ fn target_pointer_types_are_normalized() {
     .unwrap();
     fs::write(
         project.join("src/lib.rs"),
-        "pub fn increment(x: usize) -> usize { x + 1 }\n",
+        "pub fn increment(x: usize) -> usize { x + 1 }\npub fn usize_helper(x: usize) -> usize { x + 1 }\npub fn usize(usize: usize) -> usize { usize + 1 }\npub fn option_helper(x: usize) -> Option<usize> { Some(x) }\n",
     )
     .unwrap();
     let status = Command::new("cargo")
@@ -542,6 +542,19 @@ fn target_pointer_types_are_normalized() {
     let narrow_schema = narrow.schema.unwrap();
     assert_eq!(narrow_schema.entry_node().unwrap().inputs[0].ty, "u32");
     assert_eq!(narrow_schema.entry_node().unwrap().outputs[0].ty, "u32");
+    for name in ["usize_helper", "usize", "option_helper"] {
+        let extracted = circuit_mir::Index::new_for_target(&build.mir, &build.target, None)
+            .unwrap()
+            .for_binding(name, None);
+        assert!(
+            extracted.schema.is_some(),
+            "{name}: {:?}",
+            extracted.diagnostics
+        );
+        assert_eq!(extracted.schema.unwrap().entry, name);
+    }
+    let unicode = format!("// │\n{}", build.mir);
+    assert!(circuit_mir::Index::new_for_target(&unicode, &build.target, None).is_ok());
     fs::remove_dir_all(root).unwrap();
 }
 
