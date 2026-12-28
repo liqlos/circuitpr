@@ -2,9 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
-## 2026-12-28 13:38 UTC · Active · Blind PR experiment
+## 2026-12-28 13:47 UTC · Complete · Three-way Luna Low review pilot
 
-- Main from `d42a967`. Push existing work. Source map: gh PR histories, diffs, follow-up tests and fixes in the suggested projects and active Rust repositories. Select recent unrelated behavioral changes with a checkable outcome, exclude earlier cases. Compare diff alone, diff with matched text and diff with CircuitPR using independent Luna Low sessions. Freeze inputs and key before review. Watch for leakage, unsupported languages and differing evidence. Pushed through d42a967 and checked origin. 13:42 UTC verified eight PR slices, two C++ slices yielded no functions. Frozen key in research/reviews/luna-dec28. 13:45 UTC nine sessions read all 54 tasks. Before decoding exclude flawed Tokio key and correct misindexed grade. Eleven source files match both upstream sides. Next run less directed follow-up in .tools/luna-dec28/open{0..5}, then decode.
+- Main from `d42a967`, previously pending commits pushed and verified. [Pilot](../research/reviews/luna-dec28/README.md) and review index updated. Verified both revisions of eleven Rust files. Two C++ imports yielded no functions. Fifteen independent sessions returned 72 answers. Corrected a grader index and excluded the flawed directed Tokio key before decoding. No observed visual advantage.
+- Inspect `research/reviews/luna-dec28/answers.json` for individual results. Raw packets remain local in `.tools/luna-dec28`. Next test a replayable example on an unfamiliar change with a maintainer per the roadmap. Human benefit remains unknown.
 
 ## 2026-12-28 13:30 UTC · Complete · Evidence audit, cleanup and product direction
 

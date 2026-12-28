@@ -6,7 +6,20 @@
     "created_at": "2026-12-19T10:35:47Z",
     "head": "b756b635f9c31b6f46ff0980bda74b74d1c191e3",
     "merged_at": "2026-12-19T21:12:56Z",
-    "url": "https://github.com/tokio-rs/tokio/pull/8935"
+    "url": "https://github.com/tokio-rs/tokio/pull/8935",
+    "merge_base": "02c8db8ee59df2f4b45f6562f1bf77b9c7c3a57b",
+    "files": [
+      {
+        "path": "tokio/src/sync/batch_semaphore.rs",
+        "old": "a9262fa04e084367f9aa10e4ad11077bbd5f51e8",
+        "new": "9c18e491c14669431e4088cbd4294cbf70379b90"
+      }
+    ],
+    "sha256": {
+      "diff": "cd8c6443198577e09cda793e42bc9194b5a3f9ce2dc4a50d70e228dc3831655d",
+      "txt": "07c5793db59eb9eec85b92d82418e277c7cf8d905d08e2b49cde05ddae261bb0",
+      "png": "9bed9ad68b5bea260a26dabe1b4c21cf8d3a20cc61808ff0b1a93b66451d0352"
+    }
   },
   {
     "base": "75ac95bd16c014ddbd5c77f1ea67d64fb41987c7",
@@ -15,7 +28,25 @@
     "created_at": "2026-06-30T19:02:01Z",
     "head": "881101f9d45075be663f8bb99c80b3bb9a957cb0",
     "merged_at": "2026-12-13T16:26:39Z",
-    "url": "https://github.com/rust-itertools/itertools/pull/1112"
+    "url": "https://github.com/rust-itertools/itertools/pull/1112",
+    "merge_base": "75ac95bd16c014ddbd5c77f1ea67d64fb41987c7",
+    "files": [
+      {
+        "path": "src/adaptors/mod.rs",
+        "old": "b5c0d42b1a32e6aa0c611a247036a54e7e21069e",
+        "new": "23a86990ca2bc572f2751a1b55ea4e748f05610a"
+      },
+      {
+        "path": "src/size_hint.rs",
+        "old": "f46f8fb1487b1234ba172ca246714d283630d3d5",
+        "new": "9951f1b946772be972c971cce9af02b550b1e3bf"
+      }
+    ],
+    "sha256": {
+      "diff": "df727df63d0c3bf1d529e90d316f7b408a291262167c97b78fa678dfe5102ed1",
+      "txt": "45f69a079146dbc74f3d666178ddab45ca07fc53b63b840baa64a51c64821a11",
+      "png": "46e4f2a8415193a952fdee1204796412c4d69ee997b07297a62275faddf63e83"
+    }
   },
   {
     "base": "ede2aeedef33116f1696a5d3130c34b55a04e9c9",
@@ -24,7 +55,25 @@
     "created_at": "2026-11-27T11:36:37Z",
     "head": "5092ef39d8bb9dbd14107c91ff0f41eeb577cd7b",
     "merged_at": "2026-12-01T01:36:38Z",
-    "url": "https://github.com/apache/arrow-rs/pull/12484"
+    "url": "https://github.com/apache/arrow-rs/pull/12484",
+    "merge_base": "ede2aeedef33116f1696a5d3130c34b55a04e9c9",
+    "files": [
+      {
+        "path": "arrow-array/src/array/run_array.rs",
+        "old": "c17fdc19ab64fe2c5c37b767534225bc832fcd05",
+        "new": "ce6f28b2d33ece4c76ca5879a8ae15d0c150cfab"
+      },
+      {
+        "path": "arrow-data/src/data.rs",
+        "old": "cc30a9557a0d19658ade32c2282ac2f1ae560be4",
+        "new": "ee0740a58fadf6ab8f49ffe6d34e0ad31777a539"
+      }
+    ],
+    "sha256": {
+      "diff": "2b3d9f2cc546a828a8cf9b658d786ebd84bdf8bd19198fd7e7fa316dac33e277",
+      "txt": "d0bef71827819b4341fafdda612310a27f55f0a08bd3df8caa4d4611f2c69912",
+      "png": "5f376f73b2271674f60727df264d0d2e7c8f7f9e0e5eb97264144625e9d5a68f"
+    }
   },
   {
     "base": "afdb15f8e866674e59b6d290934b2d55c6f454f7",
@@ -33,7 +82,20 @@
     "created_at": "2026-12-23T14:39:00Z",
     "head": "f557e328c5dc38763a77633f5a5365127edc4c54",
     "merged_at": "2026-12-26T02:49:19Z",
-    "url": "https://github.com/apache/arrow-rs/pull/12876"
+    "url": "https://github.com/apache/arrow-rs/pull/12876",
+    "merge_base": "afdb15f8e866674e59b6d290934b2d55c6f454f7",
+    "files": [
+      {
+        "path": "arrow-buffer/src/buffer/scalar.rs",
+        "old": "21533fe1888f4d44cc45530cd2f6464e8cbd5ef0",
+        "new": "267a4ede2acb614c2f3a8d29254b66b396daefb9"
+      }
+    ],
+    "sha256": {
+      "diff": "f147743fe421ddc2ebfe09fda4c0d07a9985950d217f2df8bb8808d9c9335b69",
+      "txt": "180d36d1afb6e3983c789bb5ab631b02630185be82208cb52d07c41111a2dfa7",
+      "png": "2690b892ca5bdb43bc40912238ae369494d3a9a7e520dbf60f92526729931275"
+    }
   },
   {
     "base": "f5f57e05a41f314aea65bf5526adea0f442cc72d",
@@ -42,7 +104,25 @@
     "created_at": "2026-12-05T11:04:24Z",
     "head": "5318c903859cd31123d005333163849daeb70a36",
     "merged_at": "2026-12-05T19:51:03Z",
-    "url": "https://github.com/smallvec/smallvec/pull/925"
+    "url": "https://github.com/smallvec/smallvec/pull/925",
+    "merge_base": "f5f57e05a41f314aea65bf5526adea0f442cc72d",
+    "files": [
+      {
+        "path": "src/borsh.rs",
+        "old": "5253bb507d2699b6ec4d899f484fa0f4dcf0911b",
+        "new": "b0094771697ce127e4f65e833a416fdf3e50fc58"
+      },
+      {
+        "path": "src/locatedlength.rs",
+        "old": "167e624ebe65b6730919debd3664e044d9639f83",
+        "new": "48d86c5f331fbdb9f1418bdd1b3b794bee9117d7"
+      }
+    ],
+    "sha256": {
+      "diff": "5996220cc590412082d7f16b19c57905ccb58c39651e12f15bcee480b7613e39",
+      "txt": "95648a69b2761f0fbd70279adef1edff135ff2fd5cef9b22d43f76f38f8ce8f4",
+      "png": "6a5b2b3dcbeacb9a43bad482926d2e08c75f6ef97cb074f8e0dc043f20fc282d"
+    }
   },
   {
     "base": "c63a84af15b5901705231ca667810e73062e3fa7",
@@ -51,7 +131,30 @@
     "created_at": "2026-12-21T21:11:59Z",
     "head": "bd46b50076494b01de5d20745fab8383370c944b",
     "merged_at": "2026-12-22T17:28:20Z",
-    "url": "https://github.com/astral-sh/ruff/pull/32154"
+    "url": "https://github.com/astral-sh/ruff/pull/32154",
+    "merge_base": "c63a84af15b5901705231ca667810e73062e3fa7",
+    "files": [
+      {
+        "path": "crates/ruff_formatter/src/printer/call_stack.rs",
+        "old": "7c57ff4b3efde6153b8370f5edb44491dd5f9392",
+        "new": "b577b14f798d2d4b8d26c879f32786edf19c25d8"
+      },
+      {
+        "path": "crates/ruff_formatter/src/printer/mod.rs",
+        "old": "ebe182bc4245a7b24fc5d2ccb297371cc319117a",
+        "new": "cb9702f181c653d1a6e96ff3e7cec21866228cf0"
+      },
+      {
+        "path": "crates/ruff_formatter/src/printer/queue.rs",
+        "old": "d68c74295189502e23109318ed9f60c4eb413d19",
+        "new": "02dbee385d8273b2043f185a624a0278a262894c"
+      }
+    ],
+    "sha256": {
+      "diff": "b43e2daebf90e14c89f82f62ebeb0656274c732fd81ba3b951b5a7651fba9f2e",
+      "txt": "e1623ed95b246fd6bf93a5da556de652c7f819e90de980a9053dee84a42928ba",
+      "png": "03c2b993c1d00c84dad14da9eb9e7fb6128c709f653bc6a4c53a6b1f26237ee4"
+    }
   },
   {
     "base": "0471f1a8404e6c982cc9af527b554341a81e425b",

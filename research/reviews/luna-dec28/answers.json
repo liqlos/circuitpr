@@ -1,0 +1,722 @@
+[
+  {
+    "case": "8935",
+    "session": "run2",
+    "position": 4,
+    "arm": "view",
+    "excluded": true,
+    "answer": "A partial acquisition can remove available permits while holding the waiters lock, then encounter closed after obtaining that lock through the other path. More precisely, when an acquisition has already removed permits and breaks to obtain the lock, close can acquire the lock first, set CLOSED and waiters.closed, and release it. Both versions return Ready(Err(closed)); the new version first adds acquired shifted permits back, preserving the closed bit. Available permit count can therefore differ publicly even though this poll's result is unchanged. A fully satisfied unqueued acquisition returns directly after its successful CAS in both versions. A failed CAS observing CLOSED also returns the same error without acquiring permits. Assumes ordinary nonwrapping counts.",
+    "bits": "100",
+    "reason": "Does not trace the partial lock before CAS; assumes a reachable refund and describes a lock-held race inconsistently."
+  },
+  {
+    "case": "8935",
+    "session": "run1",
+    "position": 5,
+    "arm": "text",
+    "excluded": true,
+    "answer": "A queued acquisition can remove permits with a successful CAS, then wait for the waiters lock. Close can acquire that lock first, set the CLOSED bit and mark the list closed. When acquisition gets the lock it observes closed and returns the same public closed error in both versions. Previously the removed permits were not restored on this path. Now a positive acquired count is shifted and added back, preserving the closed bit for ordinary nonwrapping counts. Thus the counter can differ, including observable availability, while this poll result stays the same. A CAS attempted after close fails and reloads the closed bit; an uncontended unqueued full acquisition can still succeed before close.",
+    "bits": "100",
+    "reason": "Does not establish the partial lock ordering or justify reachability of the queued positive-count race."
+  },
+  {
+    "case": "8935",
+    "session": "run4",
+    "position": 2,
+    "arm": "text",
+    "excluded": true,
+    "answer": "A queued waiter can have a positive remaining need and acquire all of it in the permit-counter CAS without holding the waiters lock. It then waits for that lock. Close takes the lock first, sets CLOSED on the counter and marks the waiters closed, then releases the lock. The old code returns the closed error with the just-acquired permits removed from the counter. The new branch adds acquired shifted permits back before returning the same error. This changes observable permit accounting, although both polls return the same error. If close sets the bit before the CAS, the CAS fails and the loop observes CLOSED in both versions. The unqueued fast path still returns success when its CAS wins. Counts are assumed nonwrapping.",
+    "bits": "100",
+    "reason": "Does not trace the partial lock ordering; assumes a reachable queued positive-count race."
+  },
+  {
+    "case": "8935",
+    "session": "run6",
+    "position": 5,
+    "arm": "diff",
+    "excluded": true,
+    "answer": "Yes, the returned acquisition result remains closed in the decisive queued case, but available permits can differ. An already queued poll removes available permits with a successful CAS and then waits for the waiters lock. Close acquires that lock first, sets the closed bit and waiters.closed, then releases it. The poll acquires the lock and sees closed. Previously it returned Err without restoring the locally acquired permits. Now it fetch-adds the shifted acquired count before returning Err, preserving the closed bit for ordinary nonwrapping counts. The unqueued immediate success path still returns after its CAS without taking the lock. The excerpt does not establish all drop and wake behavior.",
+    "bits": "100",
+    "reason": "Omits the partial lock ordering and assumes the queued race is reachable."
+  },
+  {
+    "case": "8935",
+    "session": "run0",
+    "position": 5,
+    "arm": "diff",
+    "excluded": true,
+    "answer": "Both versions return the same closed error on the waiters.closed branch. If acquired is positive there, the new code restores acquired shifted permits with fetch_add, preserving the closed bit, whereas the old branch returns without restoring them. This can affect observable permit counts if that state is reachable. A fresh unqueued full acquisition returns directly after successful CAS, and partial acquisition holds the waiters lock before CAS, so close cannot win that race. A queued full acquisition can seek the lock after CAS, but demonstrating positive acquired there requires proving queued waiters can coexist with available counter permits. The excerpt does not establish that invariant or its violation.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "8935",
+    "session": "run3",
+    "position": 2,
+    "arm": "diff",
+    "excluded": true,
+    "answer": "Yes. An already queued waiter still needs one permit. A release has made one permit available. Poll loads the open count and CASes it to zero, obtaining one. Remaining is zero, but queued is true and no lock was taken, so poll must acquire the waiters lock. Close wins that lock first, sets CLOSED and waiters.closed, then releases it. Poll acquires the lock and returns the same closed error in both versions. Previously its locally acquired permit was lost; now fetch_add restores it while preserving CLOSED. If close wins before the CAS, the CAS fails and the closed counter is observed.",
+    "bits": "100",
+    "reason": "Does not establish partial lock ordering or reachability of the queued positive-count state."
+  },
+  {
+    "case": "8935",
+    "session": "run5",
+    "position": 4,
+    "arm": "view",
+    "excluded": true,
+    "answer": "With queued=true, let the waiter still need one permit and the semaphore have one available. Poll loads the open counter and successfully CASes it to zero, recording acquired=1. Since the waiter is queued and no lock is held, it next waits for the waiters lock. Close acquires that lock first, sets the CLOSED bit and waiters.closed, then releases it. Poll acquires the lock and sees closed. Both versions return Ready(Err(closed)); previously the removed permit was lost, now fetch_add restores it while preserving the closed bit. Thus available_permits can differ after closure. An unqueued immediate successful CAS still returns Ok without acquiring the lock in both versions. This trace assumes ordinary nonwrapping counts.",
+    "bits": "100",
+    "reason": "Does not establish partial lock ordering or reachability of the queued positive-count state."
+  },
+  {
+    "case": "8935",
+    "session": "run7",
+    "position": 1,
+    "arm": "text",
+    "excluded": true,
+    "answer": "Yes, the public result can differ on a subsequent acquisition after close because the available permit count differs. An unqueued poll requests two permits with one available. It locks the waiters before its CAS, so close cannot win that particular locked path. The relevant race is a queued poll whose remaining request can be satisfied without taking the lock. Its CAS removes permits, then it waits for the lock while close sets both closed indicators. Previously it returns Closed without restoring this poll's acquired permits. The patch adds them back while preserving the closed bit. A later poll still returns Closed in both versions. Immediate unqueued success remains unchanged. The excerpt does not establish other races.",
+    "bits": "100",
+    "reason": "Traces the partial lock but omits immediate full success and assumes a reachable queued race."
+  },
+  {
+    "case": "8935",
+    "session": "run8",
+    "position": 1,
+    "arm": "view",
+    "excluded": true,
+    "answer": "Yes, the race can change permit accounting, though both paths return the closed error. An already queued waiter can remove its remaining permits with a successful CAS, then lose the waiters lock to close. Close sets CLOSED and waiters.closed under that lock. Previously the closed branch returned immediately, leaving the newly removed permits unaccounted for. Now it adds acquired back before returning, preserving the closed bit under the stated nonwrapping assumption. An unqueued waiter with enough permits still returns success directly after its successful CAS; if close wins before that CAS, the retry observes CLOSED. This does not establish behavior of other paths.",
+    "bits": "100",
+    "reason": "Omits partial lock ordering and assumes reachability of the queued positive-count race."
+  },
+  {
+    "case": "1112",
+    "session": "run4",
+    "position": 5,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Let M be usize::MAX, with exact curr (M, Some(M)) and next (M/2+1, Some(M/2+1)). The old minimum multiplied by two saturates the lower bound to M, then adds one because curr is larger. With overflow checks on this panics, and with checks off it wraps to zero. Its upper bound is None because checked multiplication overflows. The new lower bound saturates at M through both operations and its upper bound is also None. These are valid individual exact hints, although their interleaving exceeds usize::MAX. As a control, curr 3 and next 1 give (3, Some(3)) in both versions. The helper removal does not change min itself.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "1112",
+    "session": "run1",
+    "position": 3,
+    "arm": "view",
+    "excluded": false,
+    "answer": "With curr exact 3 and next exact 2, both versions return (5, Some(5)): old min gives 2, doubles to 4 and adds one; new directly computes 2*2+1. Equal exact hints of 2 remain (4, Some(4)). Let M=usize::MAX, n=M/2+1, curr=n+1 and next=n. Old multiplication saturates the lower bound to M and loses the upper bound, then ordinary +1 panics with overflow checks enabled or wraps to 0 with checks disabled. New saturates the lower bound at M and returns None for the checked upper bound in both modes. Such hints can be supplied by virtual iterators without allocating their elements.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "1112",
+    "session": "run3",
+    "position": 5,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Use exact hints with curr first, curr = usize::MAX and next = usize::MAX - 1. The mathematical length is twice next plus one, exceeding usize::MAX. Previously the minimum is multiplied with saturation for the lower bound, then ordinary + 1 overflows: checks on panic, checks off wraps to zero. The upper multiplication overflows to None and remains None. The new lower uses saturating multiplication and addition, yielding usize::MAX, and the checked upper calculation yields None in both modes. As an unchanged ordinary control, exact lengths 2 and 1 give (3, Some(3)) in both versions. The new upper branches also conservatively handle unknown bounds.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "1112",
+    "session": "run0",
+    "position": 3,
+    "arm": "text",
+    "excluded": false,
+    "answer": "With curr first, take exact hints (usize::MAX, Some(usize::MAX)) and (usize::MAX-1, Some(usize::MAX-1)). The mathematical shortest interleave has at most 2*(MAX-1)+1 items, beyond usize. Previously the minimum lower bound saturating-multiplies to MAX, then ordinary +1 overflows with checks enabled or wraps to zero with checks disabled. The new lower bound saturates at MAX and the checked upper calculation returns None. For ordinary hints 5 and 3 both versions return (7, Some(7)). The overflow example concerns arithmetic on valid hints, without requiring allocation of such an iterator.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "1112",
+    "session": "run5",
+    "position": 5,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "With curr exact 3 and next exact 1, both versions give (3, Some(3)), an unchanged control. For a distinguishing pair let M=usize::MAX, curr=M and next=M/2+1, both exact. The old min then saturating multiply yields lower M and upper None. Its ordinary lower +1 panics with overflow checks enabled and wraps to 0 when disabled. The new saturating multiply and add give lower M, while checked upper multiplication returns None. These are valid exact-size hints, and the mathematical interleave length exceeds usize::MAX. The appended min helper does not change that old addition behavior. Removing mul_scalar may affect other callers, which are not shown.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "1112",
+    "session": "run7",
+    "position": 5,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Let M = usize::MAX, k = M/2, curr exact hint (k+2, Some(k+2)), next exact hint (k+1, Some(k+1)). Previously min selects k+1 and multiplication saturates the lower bound to M. The extra element then uses ordinary +1, which panics with overflow checks enabled and wraps to zero with checks disabled. The upper bound is None because checked multiplication overflows. Now the lower bound saturates through both operations to M and the upper bound remains None. With small hints such as curr 2 and next 1 both versions give (3, Some(3)). This example concerns hint arithmetic, without iterating the enormous sequences.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "1112",
+    "session": "run8",
+    "position": 6,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Let M = usize::MAX, k = M / 2 + 1, and use exact hints curr=(k+1, Some(k+1)), next=(k, Some(k)). The mathematical output length is 2k+1, beyond usize. Before, min then saturating multiplication gives M, and adding the extra element panics with overflow checks on or wraps to 0 with checks off. After, saturating multiplication and addition give M in either mode. Both upper calculations return None because checked multiplication overflows. For an ordinary curr=2, next=1, both return (3, Some(3)). The new arithmetic preserves a valid lower bound at overflow; the hint example does not require materializing such iterators.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "1112",
+    "session": "run2",
+    "position": 5,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Let H = 1 << (usize::BITS - 1), curr exact size H+1 and next exact size H. The actual alternating length is 2H+1, beyond usize::MAX. Old min is (H, Some(H)), multiplication saturates the lower bound to MAX and overflows the upper to None. Because curr exceeds next, old lower computes MAX + 1. With overflow checks on it panics, with checks off it wraps to zero, yielding (0, None). New saturating multiplication and addition yield (MAX, None), and checked upper arithmetic yields None. These are valid exact-size hints individually; no actual allocation is needed to describe them. Equal small exact hints remain unchanged.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "1112",
+    "session": "run6",
+    "position": 4,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Let M be usize::MAX, next length M/2 + 1 and curr length M/2 + 2, with exact hints for each iterator. The old minimum is next and saturating multiplication yields M. Since curr is longer, ordinary +1 panics with overflow checks enabled and wraps to zero with checks disabled. The new saturating multiply and add return M in either configuration. Both upper-bound calculations return None because doubling the next upper bound overflows. For a small pair curr 3 and next 2, both return (5, Some(5)). These lengths can be represented by exact-size iterators individually even though the combined result exceeds usize::MAX. The change concerns hint arithmetic, not iteration itself.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12484",
+    "session": "run7",
+    "position": 2,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Use run ends [1, 2] with a present validity bitmap containing two valid bits and values [7, 8]. Equal physical lengths pass, and the ends are positive and strictly increasing. Previously try_new rejects because nulls().is_some() is true, and the ArrayData validation likewise rejects a present nulls field. Now both checks see null_count() == 0 and accept this condition. Change the bitmap to [true, false] and both reject in either version. A missing bitmap also passes both versions. This isolates the representation distinction assuming an all-valid bitmap is retained by construction; the excerpt does not establish which builders normalize it away.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12484",
+    "session": "run0",
+    "position": 2,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Use run ends [1, 2] with a present validity bitmap [true, true] and two values [a, b]. Previously try_new rejects because nulls().is_some() is true, even though no slot is null. Now null_count() is zero, so the length and increasing-positive checks pass. At the ArrayData validation layer the old nulls field presence check likewise rejects this representation, while the new count check accepts it. A bitmap [true, false] still rejects at both checks. Without a bitmap both versions pass the null check. This establishes the changed validation predicate, subject to constructors retaining the all-valid bitmap.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12484",
+    "session": "run8",
+    "position": 5,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Use run_ends [1] with a present all-valid null bitmap and values [7], keeping physical lengths equal. Previously nulls().is_some() rejects it even though its null count is zero. Now null_count() != 0 is false, so the positive first end passes and the one-element array can be constructed. The ArrayData validation change likewise accepts a present bitmap with zero nulls where it previously rejected it. A bitmap marking the sole run end null still fails both versions, and mismatched child lengths still fail before the null check. The example assumes the bitmap is retained by the array representation; the excerpt does not show its construction API.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12484",
+    "session": "run6",
+    "position": 6,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Use one run end [1] with an explicit all-valid null bitmap and one value [x]. The physical lengths match. Previously nulls().is_some() rejects the run ends even though no element is null. Now null_count() is zero, so construction proceeds to the positive first-end check and accepts the single run. The ArrayData validation likewise changes from rejecting a present null buffer to accepting zero nulls. With a bitmap marking the sole run end null, both versions reject, and the equal-length requirement remains unchanged. This assumes the all-valid bitmap is retained by the supplied arrays. The excerpts do not establish every subsequent validation path.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12484",
+    "session": "run2",
+    "position": 6,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Use one run ending at 1 and one corresponding value, with a validity bitmap present and its sole bit valid. Both length checks pass. If the bitmap is retained, old nulls().is_some() and nulls.is_some() reject it despite zero nulls. New null_count() is zero, so both checks pass. The constructor then sees first end 1, which is positive, and there are no later ends to order. A bitmap with its sole bit null still has null_count 1 and is rejected in both versions. A no-bitmap valid array passes both checks. The distinction requires a representation retaining an all-valid bitmap; constructors that normalize it away cannot exhibit it. Other array invariants still apply.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12484",
+    "session": "run4",
+    "position": 3,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Use run ends [1] with an explicitly present all-valid validity bitmap and values [42]. Both length checks pass. Previously try_new rejects because nulls() is Some, even though the null count is zero. Now it passes that check and 1 is positive, so the single run is valid. The ArrayData validation likewise previously rejected a present null bitmap and now accepts it when null_count is zero. A run end [1] with a false validity bit still fails both versions, assuming equal child lengths. Strict positivity and increasing-order checks remain unchanged. A constructor may normalize an all-valid bitmap away, so the example requires a representation retaining it.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12484",
+    "session": "run1",
+    "position": 1,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Previously both checks rejected any present null bitmap, even one containing only valid bits. Afterward both reject only a nonzero null count. Take run_ends [1] with an explicitly present all-valid bitmap and values [42], with matching physical lengths. The old constructor rejects at step 2 and the old ArrayData validation rejects the same representation. Both new checks pass; the positive first end also satisfies the shown ordering check. As a control, a genuine null still fails both checks. The excerpt does not establish what other constructors normalize or what subsequent validation checks.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12484",
+    "session": "run5",
+    "position": 6,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Take run_ends [1] with a present validity bitmap containing one valid bit, null_count zero, and values [7]. Physical lengths match. Previously RunArray::try_new rejects because nulls().is_some(); now null_count()!=0 is false, and the positive first end passes. ArrayData validation likewise previously rejects a present nulls field and now accepts it when the count is zero, assuming other checks pass. A genuine null still fails both new checks, and a nonpositive first end still fails construction. This distinction requires retaining the all-valid bitmap through construction. The excerpts do not establish which constructors normalize such bitmaps or all later validation behavior.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12484",
+    "session": "run3",
+    "position": 6,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Use run ends [1] with an explicitly present all-valid validity bitmap and values [42]. Physical lengths both equal one. Previously nulls().is_some() rejects the run ends even though no element is null. Now null_count() is zero, so validation proceeds to the positive first value and the strictly increasing check, which passes for a singleton. The corresponding ArrayData check likewise accepts the present bitmap when its null count is zero. As a control, [null] with one value is rejected by both versions, and a length mismatch still fails first. The change concerns actual nulls, and does not relax positivity or ordering.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12876",
+    "session": "run3",
+    "position": 3,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Take a Vec<u8> allocation with capacity 64 and length 32 whose address happens to be aligned to four bytes, and construct a valid ScalarBuffer<u32> from it. Its allocation layout still has alignment 1. Previously shrink_to_fit called Buffer::shrink_to_fit. Now a nonempty standard allocation with alignment below 4 returns before that call. A slice retaining that allocation also returns, regardless of its own pointer alignment. Empty buffers, sufficiently aligned standard allocations and nonstandard deallocation still reach the underlying method. The patch guarantees whether that method is called. It does not establish that an allocator would move the allocation, shrink it, or change its address alignment.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12876",
+    "session": "run2",
+    "position": 3,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Take a uniquely owned Vec<u8> allocation with capacity 32 and length 16, whose address happens to be four-byte aligned. Construct a valid u32 scalar view of eight bytes starting at byte offset four, with the original allocation still recorded at alignment one. Previously shrink_to_fit always called the buffer method. Now the standard-layout alignment comparison is true and the nonempty view returns immediately. Thus the buffer shrink call is definitely skipped. Previously whether storage moved or shrank depends on Buffer ownership, slicing and allocator behavior. An allocator may preserve only the original alignment, making a typed dereference unsafe if the pointer loses u32 alignment. Empty buffers and sufficiently aligned allocations still call shrink_to_fit.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12876",
+    "session": "run7",
+    "position": 3,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Take a nonempty u64 ScalarBuffer backed by a standard Vec<u8> allocation with capacity 64 and length 16 whose address happens to be eight-byte aligned, then use an aligned eight-byte slice at offset zero. The allocation layout can still have alignment one. Previously shrink_to_fit always calls the inner buffer method. Now the standard-layout alignment comparison succeeds and the nonempty buffer returns immediately. A standard allocation with alignment at least eight still calls it, as does an empty buffer. The old call does not guarantee reallocation or relocation, particularly with shared or sliced storage. If a realloc occurs with alignment one it need not preserve eight-byte alignment. Actual allocator addresses and inner shrink behavior are not established here.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12876",
+    "session": "run6",
+    "position": 2,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Consider a Vec<u8> allocation with capacity 32 and length 16 whose actual address happens to be 8-byte aligned. A u64 scalar view can be aligned at offset zero, or at byte offset eight for an eight-byte slice. The allocation layout still has alignment one. Previously shrink_to_fit always called Buffer::shrink_to_fit; a reallocation using that layout could move to an address unsuitable for u64. The new nonempty standard-layout branch returns before that call. Empty buffers, sufficiently aligned layouts and other deallocation variants still delegate. Reallocation and address movement depend on Buffer ownership and allocator behavior; neither is guaranteed. The unchanged dereference still constructs a typed slice and requires alignment.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12876",
+    "session": "run1",
+    "position": 6,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Consider a nonempty ScalarBuffer<u64> over a suitably aligned address of a standard allocation whose recorded layout alignment is 1, such as a Vec<u8> allocation with sufficient initialized bytes and incidental eight-byte alignment. A valid zero-copy slice starting at byte 8 preserves u64 alignment. Previously shrink_to_fit always called Buffer::shrink_to_fit. Now the recorded alignment check returns early for that nonempty slice, so the underlying call is skipped. An aligned standard allocation with alignment at least eight still reaches it, as does an empty buffer or nonstandard deallocation. The shown code guarantees only whether the call happens. Reallocation, movement, actual capacity reduction and allocator alignment beyond the recorded layout depend on underlying implementation and allocator behavior.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12876",
+    "session": "run4",
+    "position": 6,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Take a Vec<u8> with capacity 32 and length 16 whose address happens to be 8-byte aligned, convert to ScalarBuffer<u64>, then take an offset-one, length-one scalar slice and drop the original. The underlying allocation still has alignment 1. Previously shrink_to_fit always called Buffer::shrink_to_fit. Now the nonempty standard allocation fails the alignment condition and returns without that call. If the buffer implementation can reallocate in this state, the allocator may return an address lacking u64 alignment, making the subsequent typed slice invalid. It may also leave the address aligned or skip reallocation. An allocation with alignment at least 8 still delegates. Empty buffers and nonstandard deallocation also delegate. The excerpt does not establish what the allocator actually does.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12876",
+    "session": "run5",
+    "position": 2,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Previously ScalarBuffer delegated shrinking unconditionally. Now a nonempty buffer with a standard allocation whose recorded alignment is below align_of::<T>() returns immediately. For example, take an 8-byte-aligned address within a standard Vec<u8> allocation, retain a nonempty u64 slice and spare capacity. Its allocation layout still has alignment 1, so the new guard skips shrinking even though the current address is aligned. Previously the underlying shrink method was called and any reallocation preserving only alignment 1 could invalidate the u64 alignment. Actual relocation or misalignment is not guaranteed. An allocation with sufficient recorded alignment still delegates, as does an empty buffer or a nonstandard deallocation. The excerpt does not establish the underlying shrink implementation.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12876",
+    "session": "run8",
+    "position": 4,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Consider a nonempty u64 scalar slice backed by a standard Vec<u8> allocation with layout alignment 1, whose address happens to be 8-aligned, and a slice starting at byte 8. Its pointer is validly aligned for u64 initially. Previously shrink_to_fit always called Buffer::shrink_to_fit. If that path reallocates the allocation using its original alignment, the returned address need not retain 8-byte alignment. Now the low-layout-alignment guard returns without calling it. A standard allocation aligned at least as strongly as T, or an empty buffer, still reaches the call. Whether the old call actually reallocates depends on ownership, slicing and allocator behavior; the excerpt does not guarantee a move.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "12876",
+    "session": "run0",
+    "position": 1,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Take a byte allocation with standard layout alignment 1 whose actual pointer is aligned to 8, and a nonempty u64 scalar view, for example 16 bytes with spare capacity. Previously shrink_to_fit always called Buffer::shrink_to_fit. Now the alignment test succeeds and returns before that call. A realloc using the original alignment could move the allocation to an address unsuitable for u64, making the subsequent dereference invalid. It might also remain aligned or unchanged. An empty buffer or a standard allocation aligned to 8 still reaches the buffer call. The excerpt does not establish whether that call reallocates or how nonstandard allocations behave.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "925",
+    "session": "run3",
+    "position": 1,
+    "arm": "text",
+    "excluded": false,
+    "answer": "A legacy one-element u8 vector containing 42 writes 01 00 00 00 00 00 00 00 2A, with an eight-byte little-endian length. The new reader consumes the first four bytes as length 1, then reads the next byte as the element, yielding 0. Four bytes remain, 00 00 00 2A. A reader requiring complete consumption rejects the trailing bytes; a streaming reader leaves them for subsequent reads. New writes use a four-byte u32 length, rejecting lengths above u32::MAX before writing the prefix. Element serialization is unchanged. The schema width changes accordingly. The separate length arithmetic change does not restore compatibility.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "925",
+    "session": "run4",
+    "position": 4,
+    "arm": "view",
+    "excluded": false,
+    "answer": "For legacy SmallVec<u8> [42], the bytes are 01 00 00 00 00 00 00 00 2a. The new reader consumes four bytes as u32 length 1, then reads the next 00 as the element. It leaves 00 00 00 2a unread. A reader requiring complete consumption rejects the trailing bytes. Previously the u64 length consumed eight bytes and the element was 2a. New writing emits 01 00 00 00 2a. Conversion to u32 happens before writing, so an oversized length returns InvalidInput without writing the prefix. Once writing starts, an I/O error can leave partial output. Ordinary new-format round trips still work.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "925",
+    "session": "run6",
+    "position": 3,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Legacy SmallVec<u8> containing 42 writes 01 00 00 00 00 00 00 00 2A. The new reader takes the first four bytes as u32 length 1, then reads the next 00 as the element, leaving 00 00 00 2A unread. A whole-input decoder may reject the trailing bytes; a reader can return the wrong vector and leave the stream misaligned. New output is 01 00 00 00 2A. Length conversion rejects lengths above u32::MAX before writing the prefix, while subsequent write failures can still leave partial output. The schema changes to four bytes too. Element serialization itself is unchanged. No legacy detection is shown.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "925",
+    "session": "run8",
+    "position": 2,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Legacy SmallVec<u8> [42] writes 01 00 00 00 00 00 00 00 2a. The new reader consumes the first four bytes as length 1, reads the next byte as value 0, and leaves 00 00 00 2a unread. A streaming read can therefore succeed with the wrong value; a whole-input check may reject trailing bytes. New writes use a checked u32 length, so [42] becomes 01 00 00 00 2a. Lengths above u32::MAX fail before writing the prefix. Subsequent writer or element errors can still leave partial output. The schema changes to four bytes too.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "925",
+    "session": "run0",
+    "position": 4,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Legacy one-element u8 vector containing 42 writes 01 00 00 00 00 00 00 00 2a. The new reader consumes four bytes for length 1, then reads the next byte 00 as the element. It leaves 00 00 00 2a, so a stream reader succeeds with the wrong value and trailing bytes remain. A whole-slice API that requires exhaustion can reject the trailing data. The new writer emits 01 00 00 00 2a. Lengths through u32::MAX convert successfully, while a larger representable length fails with InvalidInput before any length or element write. Element write errors can still leave partial output.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "925",
+    "session": "run5",
+    "position": 1,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "A legacy SmallVec<u8> [42] writes 01 00 00 00 00 00 00 00 2a. The new reader consumes the first four bytes as u32 length 1, then reads 00 as the element, leaving 00 00 00 2a. Thus successful decoding can silently corrupt both value and stream position. Previously the u64 reader consumed all eight length bytes and returned [42]. The element encoding remains unchanged. The new writer converts the length to u32 before writing anything, rejecting lengths above u32::MAX with InvalidInput. Valid lengths use four little-endian bytes. Later writer or element errors can still leave partial output. No compatibility mechanism is shown.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "925",
+    "session": "run1",
+    "position": 2,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Legacy SmallVec<u8> [42] writes 01 00 00 00 00 00 00 00 2A (little-endian u64 length). The old reader consumes eight length bytes and one item, leaving nothing. The new reader consumes four length bytes as 1, then reads the next 00 as the item, leaving 00 00 00 00 2A. A reader accepting trailing bytes can silently return [0]. New writes instead produce 01 00 00 00 2A, with a checked u32 length and an updated schema. The old reader cannot read that isolated five-byte input successfully. Element encoding itself is unchanged.",
+    "bits": "100",
+    "reason": "Lists five remaining bytes instead of four, and does not state that lengths above u32::MAX are rejected before writing."
+  },
+  {
+    "case": "925",
+    "session": "run2",
+    "position": 2,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Legacy Vec-style u64 length 1 followed by u8 0x2a is 01 00 00 00 00 00 00 00 2a. The new reader consumes four bytes for u32 length 1, then reads 00 as the item. It leaves 00 00 00 2a unread. A reader requiring complete consumption can reject the trailing bytes. New serialization writes 01 00 00 00 2a, matching a u32-length sequence. Conversion rejects lengths above u32::MAX before writing anything; subsequent writer errors can still leave a partial prefix or payload. A zero-length sequence still has a changed prefix width. Schema changes to four bytes reflect the new format, without providing legacy detection.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "925",
+    "session": "run7",
+    "position": 4,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Legacy Vec<u8> [42] is 01 00 00 00 00 00 00 00 2A, using the old little-endian u64 length. The new reader consumes the first four bytes as u32 length 1, then reads the fifth byte as the element 0. Four bytes remain, 00 00 00 2A. The streaming reader can return success with the wrong value; a caller requiring complete consumption would detect trailing bytes. New serialization writes 01 00 00 00 2A. Length conversion fails before any write if it exceeds u32::MAX, but subsequent writer errors can leave partial output. Small lengths still change wire format. Element serialization remains unchanged.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "run0",
+    "position": 6,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Start with a nonempty base slice and push a singleton, pop it, then push and pop another singleton before examining the queue. Both top slices are exhausted while the base has a next element. Old peek checks only the immediately preceding slice and returns None, and old pop removes one exhausted slice then returns None. New peek scans to the base and new pop loops until it finds its element. FitsQueue similarly skips exhausted rest slices for both operations. The suffix assertion checks the print stack for an active suffix in debug builds. Fits measurement skips suffix content and marks it present, while synthetic end tags now follow normal stack popping. The excerpt alone does not prove suffix nesting impossible in release builds.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "run3",
+    "position": 4,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Reach a queue with bottom slice [X], then push [A] and pop A, push [B] and pop B before another pop. Two exhausted iterators remain above X. Previously peek examines the top and only the next slice, returning None, and pop removes one exhausted slice then returns None. Now peek searches through both and returns X, and pop loops through both and consumes X. FitsQueue likewise skips exhausted rest slices when peeking or refilling, so agrees on X. Separately the printer asserts against nested suffix starts in debug builds. The measurer now handles EndLineSuffix through stack.pop(tag.kind()) instead of immediately rejecting it, allowing the synthetic suffix end encountered during group measurement to follow normal matching. This does not establish general support for nested suffixes. As a control, a single nonempty top slice yields its first element in both versions. This trace concerns the shown queue operations, not all formatter outputs.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "run6",
+    "position": 1,
+    "arm": "view",
+    "excluded": false,
+    "answer": "Start with a slice A containing an unconsumed element. Push single-element X, pop X, push single-element Y, pop Y. The stack now contains A, exhausted X, exhausted Y. Old peek examines only Y and X and returns None; old pop removes Y, finds X exhausted and returns None. New peek finds A and new pop skips both exhausted slices to return A's element. FitsQueue now likewise searches past exhausted rest slices for peek and pop. With a nonempty top slice both versions return its first element. Separately, suffixes are deferred and grouped by their tags. The new debug assertion detects a suffix inside an active suffix frame, while measurement now pops a matching synthetic end tag. The excerpt does not establish all flushing paths or release-mode enforcement.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "run4",
+    "position": 1,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Leave root [a,b] after popping a, push [c] and pop c, push [d] and pop d. The stack now holds root [b], exhausted second and third slices. Previously peek examines only the top two and returns None, and pop removes the top then gets None from the second. Now peek finds b and pop removes both exhausted slices and returns b. FitsQueue similarly scans its remaining slices for a nonempty one, so agrees on b. Ordinary single-slice consumption is unchanged. Suffix starts reserve width and collect content separately. Nested suffixes trigger a debug assertion even beneath other tags; release builds do not enforce it. Measuring a group during flushing can now pop the synthetic suffix end. Correct matching still depends on stack tags.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "run5",
+    "position": 3,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Start with root [A,D], pop A, push [B], pop B, push [C], pop C. Stack now contains root [D] beneath two exhausted iterators. Old peek checks only the top two and returns None; old pop removes C, tries exhausted B and returns None. New peek finds D and new pop loops to return D. FitsQueue now scans remaining slices backwards past empties for both operations, so agrees on the next element in the corresponding state. Suffix bodies are deferred; nested suffix detection is a debug assertion against the active print stack, not release enforcement. Measuring a group during suffix flushing can encounter the synthetic EndLineSuffix, now popped through the common tag handling. Other tag validation remains relevant.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "run2",
+    "position": 1,
+    "arm": "text",
+    "excluded": false,
+    "answer": "Push [A], consume A, push [B], consume B, leaving two exhausted slices, with an older [C] below them. Old pop removes B then calls next on exhausted A and returns None; old top checks B then A and returns None. New pop loops through both and returns C, and top finds C without consuming it. FitsQueue delegates to its local queue, then now searches backward past exhausted rest slices, matching the logical order. Separately, suffix contents are deferred and flushed later. A group inside a suffix can encounter the synthetic EndLineSuffix while measuring; popping its matching frame replaces the former invalid-end error. The new printing assertion rejects nested suffixes in debug builds only. It does not establish general nesting support or release-mode enforcement.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "run1",
+    "position": 4,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Start with a pending root element A. Pop the last interned element of a child slice, push its contents, pop the last interned element there, then push its contents and exhaust them. The stack can now contain A below two exhausted iterators. Old top checks only the immediately preceding slice and returns None; old pop removes one exhausted slice, encounters another and returns None. New top scans to A and new pop removes exhausted slices until it returns A. FitsQueue likewise skips empty remaining slices for both operations; its owned queue also benefits. With only one exhausted slice the old paths already work. The suffix assertion checks the print stack, while measuring now permits a synthetic suffix end through normal tag popping. This does not establish general nested-suffix support or suffix ordering.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "run7",
+    "position": 6,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "Start with a PrintQueue containing [Z], push [A], pop A, push [B], pop B. Both upper iterators are exhausted while Z remains below. Previously peek checks only the top and one further slice and returns None. Pop removes the top, tries the exhausted next slice and returns None. Now peek scans to Z and pop loops past both exhausted slices to return Z. FitsQueue already delegates to its inner queue, but its fallback previously examined only the last rest slice, which can be empty. The new reverse search skips empty rest slices for both operations. Suffix start now debug-asserts against an active suffix in the print stack. Fits measurement can pop a matching synthetic suffix end. Other end tags still use stack validation. Full suffix grouping and release-mode nesting behavior cannot be established from these excerpts alone. A single exhausted slice above Z already worked. The new assertion checks all active print frames only in debug builds, and the measurer still validates the matching tag on pop. Suffix content is deferred as a group by iter_content; the excerpt does not establish the ordering or width effects of the full flush.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "run8",
+    "position": 3,
+    "arm": "text",
+    "excluded": false,
+    "answer": "A reachable stack is [A with x remaining, B exhausted, C exhausted], with C on top. Consume B's last element, push C while B remains on the stack, then consume C's last element. Before, peek checks C and B and returns None; pop removes C, calls next on B and returns None, leaving A untouched. After, both scan past exhausted slices and find x. FitsQueue similarly skips empty remaining slices in both operations and agrees on x. Separately the printer now debug-asserts against nested active line suffix tags, while the measurer accepts an EndLineSuffix through normal stack popping for a synthetic suffix end. The excerpt does not prove all suffix construction paths obey the invariant.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "8935",
+    "session": "open5",
+    "position": 2,
+    "arm": "view",
+    "excluded": false,
+    "answer": "The added branch returns permits to the atomic counter when closing wins the race before the waiter lock is acquired. Previously, a poll could remove some permits, then observe waiters.closed and return an error without restoring those permits. For example, a request for three permits could remove two, wait for the lock, and find the semaphore closed. The new branch adds those two back before returning the closed error. The shifted increment preserves the low flag bits, and Release matches the counter update convention shown in close. This matters for accounting even though the semaphore is already closed. The excerpt alone cannot establish all cancellation and queued-waiter interactions or prove the absence of double refunds. A targeted race test should check the counter and error outcome.",
+    "bits": "010",
+    "reason": "Recognizes refund but uses an impossible partial-acquisition race. No queued stale need or specific evidence gap."
+  },
+  {
+    "case": "8935",
+    "session": "open2",
+    "position": 1,
+    "arm": "view",
+    "excluded": false,
+    "answer": "The important path is closing a semaphore while an acquisition is waiting for the waiter lock. Permits may already have been removed from the atomic counter. If closing wins, the new branch adds the acquired permits back before returning the closed error. For example, a request for three permits might take two, then find the wait list closed; previously those two could disappear from the counter on this path, whereas the new code restores them. The shifted addition preserves the counter's flag bits. Also, closure and permit assignment must remain consistent with cancellation and panic cleanup. The excerpt shows the intended repair but does not establish the full drop and release invariants or prove all concurrent interleavings correct.",
+    "bits": "010",
+    "reason": "Recognizes refund but uses an impossible partial-acquisition race. No queued stale need or specific evidence gap."
+  },
+  {
+    "case": "8935",
+    "session": "open3",
+    "position": 2,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "The change records ownership before tracing can panic. On an immediate acquisition it sets the waiter state to zero and marks the future queued for cleanup. On the waiting path it marks cleanup responsibility and assigns permits before emitting tracing events. Previously a subscriber panic after the semaphore counter was decremented could strand permits because the future had not yet recorded ownership. The closed-waiters path now also returns permits acquired before taking the lock if closing wins the race. For example, a request for three permits that takes two before observing closure now restores those two before returning an error. The excerpt does not show the full drop implementation or tests, so cleanup correctness across cancellation, closure and tracing panics remains unverified.",
+    "bits": "010",
+    "reason": "Recognizes refund but uses an impossible partial-acquisition race. No queued stale need or specific evidence gap."
+  },
+  {
+    "case": "8935",
+    "session": "open4",
+    "position": 1,
+    "arm": "text",
+    "excluded": false,
+    "answer": "The important change is cleanup around semaphore acquisition. If closing wins after permits have been removed from the atomic counter but before the waiters lock is obtained, the new closed path restores the acquired permits with a release operation before returning the error. For example, an acquisition needing three permits can take two, encounter closure under the lock, and now leave those two accounted for instead of losing them. The immediate-success path also records completion in the waiter and sets the cleanup flag before tracing. A subscriber panic can therefore trigger the future’s drop cleanup and return permits. The queued path likewise establishes cleanup state before assignment and emits tracing afterward. The excerpt does not establish the full drop implementation, concurrent test coverage, or behavior of every tracing subscriber.",
+    "bits": "010",
+    "reason": "Recognizes refund but uses an impossible partial-acquisition race. No queued stale need or specific evidence gap."
+  },
+  {
+    "case": "8935",
+    "session": "open0",
+    "position": 2,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "The semaphore now returns permits when closure is observed under the waiters lock after permits have already been removed from the counter. Previously, a request for three permits could remove two, encounter a concurrent close, and return an error without restoring those two. The new branch adds the acquired count back with the permit shift, preserving the closed bit. The immediate-success path also records completion in the waiter state and sets queued before tracing. If a tracing subscriber panics, the acquire future can return the permits on drop. Assignment on the waiting path likewise precedes tracing, so cleanup can account for assigned permits. The excerpt cannot establish the full cancellation behavior or whether tests cover close races and subscriber panics.",
+    "bits": "010",
+    "reason": "Recognizes refund but uses an impossible partial-acquisition race. No queued stale need or specific evidence gap."
+  },
+  {
+    "case": "8935",
+    "session": "open1",
+    "position": 2,
+    "arm": "text",
+    "excluded": false,
+    "answer": "The closed-semaphore path now returns permits already removed during acquisition. Previously, a poll could take one available permit toward a request for two, then observe that closing won the waiters-lock race and return an error without restoring that permit. The new fetch_add restores the acquired count while retaining the closed bit. This prevents accounting loss on that failure path. The fast path that obtains everything immediately and the normal waiter-assignment path appear unchanged. The restoration uses the shifted permit representation and Release ordering, so the units match the semaphore counter. The excerpt does not establish whether tests exercise this precise interleaving, or whether surrounding cancellation and close paths preserve accounting in every race.",
+    "bits": "010",
+    "reason": "Recognizes refund but uses an impossible partial-acquisition race. No queued stale need or specific evidence gap."
+  },
+  {
+    "case": "925",
+    "session": "open2",
+    "position": 3,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "SmallVec serialization changes its length prefix from eight bytes to four and rejects lengths above u32::MAX with InvalidInput. Deserialization and schema metadata change to match. For a one-element vector, the old prefix was eight little-endian bytes; the new prefix is four. Old and new readers therefore disagree about where the first element starts, so persisted data or mixed-version peers may break. The length helper also replaces its explicit bound checks with strict_add on the encoded value for zero-sized items or non-64-bit targets; other targets use ordinary addition. Shifting the amount can discard high bits before strict_add sees it, so the documented unsafe preconditions still matter. The excerpt does not establish compatibility requirements or whether callers always uphold those preconditions.",
+    "bits": "100",
+    "reason": "No silent wrong item plus trailing bytes, no explicit pre-output timing."
+  },
+  {
+    "case": "925",
+    "session": "open3",
+    "position": 3,
+    "arm": "text",
+    "excluded": false,
+    "answer": "The SmallVec wire format changes from an eight-byte length to four bytes, and deserialization and schema metadata change accordingly. A one-element vector now starts with four length bytes; an old reader expecting eight may consume element bytes or fail. A new reader can interpret an old length's remaining bytes as payload. Lengths above u32::MAX now return InvalidInput before writing the prefix. Separately, length arithmetic uses strict_add on zero-sized items and non-64-bit targets, while other cases retain ordinary addition. This changes overflow behavior, but shifting the amount can discard high bits before strict_add sees them. The excerpt does not establish caller preconditions, the representation limits of SHIFT and TAG, or compatibility expectations. Check boundary values and any persisted or exchanged data before adopting the format.",
+    "bits": "101",
+    "reason": "Does not identify both silent wrong item and trailing bytes."
+  },
+  {
+    "case": "925",
+    "session": "open5",
+    "position": 3,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "The serialized length changes from eight bytes to four, with matching deserialization and schema changes. A two-element vector now begins with 02 00 00 00 instead of 02 00 00 00 00 00 00 00. Existing bytes therefore cannot generally be read correctly by the new implementation, and lengths above u32::MAX now return InvalidInput before writing. Check compatibility with persisted data and other Borsh implementations. Separately, LocatedLength::add uses strict_add for zero-sized items and non-64-bit targets, replacing the explicit non-64-bit length check. This changes overflow handling for the packed representation. A shift can discard high bits before strict_add sees them, so the caller's bounds remain important. The excerpt does not show MAX_LEN, SHIFT or all callers, so it cannot establish equivalence of checks or safety for every target.",
+    "bits": "101",
+    "reason": "Does not identify both silent wrong item and trailing bytes."
+  },
+  {
+    "case": "925",
+    "session": "open0",
+    "position": 1,
+    "arm": "text",
+    "excluded": false,
+    "answer": "The Borsh length prefix changes from eight bytes to four, breaking compatibility with existing serialized SmallVec values. For three elements, the old writer emits an eight-byte length followed by the elements. The new reader consumes four bytes and can interpret the remaining prefix bytes as element data. Serialization now rejects lengths above u32::MAX with InvalidInput before writing the prefix, and the schema reflects the new width and range. LocatedLength::add also changes overflow handling. It uses strict_add for zero-sized items or non-64-bit targets, and ordinary addition otherwise. Check the shifted amount and packed tag representation against the documented safety contract. The excerpt does not establish whether compatibility is intentional or whether callers always satisfy the length bounds.",
+    "bits": "101",
+    "reason": "Does not identify both silent wrong item and trailing bytes."
+  },
+  {
+    "case": "925",
+    "session": "open4",
+    "position": 2,
+    "arm": "view",
+    "excluded": false,
+    "answer": "The serialization change alters the wire format. A SmallVec of length two now starts with a four-byte u32 length instead of an eight-byte u64 length, followed by the elements. The reader and schema change accordingly, and lengths above u32::MAX now return InvalidInput before writing. Existing data and older readers can therefore be incompatible. The map closure runs only on successful conversion, and flatten propagates serialization errors. Separately, LocatedLength::add now uses strict_add for zero-sized items or non-64-bit targets. The old explicit maximum-length check on non-64-bit targets is gone, so review whether packed representation limits and the shifted increment are adequately covered by the unsafe caller contract. The excerpt cannot establish migration handling, whether all callers uphold that contract, or the minimum supported Rust version.",
+    "bits": "101",
+    "reason": "Does not identify both silent wrong item and trailing bytes."
+  },
+  {
+    "case": "925",
+    "session": "open1",
+    "position": 1,
+    "arm": "view",
+    "excluded": false,
+    "answer": "SmallVec's Borsh length prefix changes from eight bytes to four, and serialization now rejects lengths above u32::MAX with InvalidInput. For example, a two-element vector previously began with 02 followed by seven zero bytes; it now begins with 02 followed by three zero bytes. Existing readers and writers can therefore disagree on element boundaries or fail on short input. The schema changes to match the new prefix. LocatedLength::add also uses strict_add for zero-sized items and non-64-bit targets, making addition overflow panic even in optimized builds. The shifted operand can still lose high bits before addition, so callers must respect the unsafe contract. The excerpt cannot establish migration compatibility, caller invariants, or whether the supported compiler provides strict_add.",
+    "bits": "100",
+    "reason": "No silent wrong item plus trailing bytes, no explicit pre-output timing."
+  },
+  {
+    "case": "32154",
+    "session": "open1",
+    "position": 3,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "The print and measurement queues now skip multiple exhausted slices. Previously, popping after two empty slices could return None even though an older slice still contained formatting elements. The revised loop continues until it finds an element or exhausts the stack, and the peek methods similarly search backward. This matters when a new slice is pushed before exhausted slices have been removed. The fit measurer now accepts EndLineSuffix through its normal stack-pop handling, allowing a synthetic suffix end encountered while measuring a group to close the corresponding frame. Printing also gains a debug assertion against nested line suffixes. The excerpt does not establish whether every synthetic suffix has a matching frame or whether regression tests cover nested slices and suffix flushing.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "open3",
+    "position": 1,
+    "arm": "view",
+    "excluded": false,
+    "answer": "The queue changes fix traversal across multiple exhausted slices. Previously, with a live slice below two exhausted ones, pop could return None prematurely and peek could miss the next element. The new loop and reverse searches skip empty slices, including in the fitting queue. This matters because premature exhaustion can change formatting or width decisions. The measurer now pops EndLineSuffix through the normal tag handling path, allowing a synthetic end encountered while flushing a suffix. That makes stack balance important; the printer adds a debug assertion against nested suffixes. The excerpt does not establish that every synthetic end has a matching frame or that malformed suffixes are rejected in release builds. Verify nested interned slices and suffixes containing groups with focused regression cases.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "open2",
+    "position": 2,
+    "arm": "text",
+    "excluded": false,
+    "answer": "The queue now skips any number of exhausted slices, both when popping and when peeking. Previously, after consuming a slice and pushing and consuming another, a pop could encounter a second empty slice and report None even though an older slice still contained elements. The new loop reaches that older element; the measuring queue likewise searches past empty slices. This can change line fitting and prevent premature termination of printing. The printer also asserts in debug builds that line suffixes are not nested, and the measurer accepts an end suffix tag through its normal stack pop, which still checks tag matching. The assertion is absent in release builds. The excerpt cannot establish whether all producers maintain the tag invariants or whether existing formatting fixtures cover these cases.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "open4",
+    "position": 3,
+    "arm": "diff",
+    "excluded": false,
+    "answer": "The queue fixes traversal when several exhausted slices remain stacked. Previously, popping or peeking could inspect only one underlying slice and report no element even though a deeper slice still contained one. For example, with two exhausted slices above a slice containing a closing tag, the new loops or searches reach that tag. Both printing and fit measurement now skip empty slices, which can change whether a group is measured correctly. The measurer also accepts EndLineSuffix through the normal stack-pop path, allowing a synthetic end tag encountered while flushing a suffix to be handled there. The printer adds a debug assertion against nested line suffixes. The excerpt does not show the full stack invariants or tests, so it cannot establish correctness for every nested suffix and group combination or quantify traversal overhead.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "open5",
+    "position": 1,
+    "arm": "text",
+    "excluded": false,
+    "answer": "The queue now skips any number of exhausted slices in both pop and lookahead, including the remaining slices in FitsQueue. Previously, two exhausted slices above a live slice could make pop return None or lookahead miss the next element. That can prematurely end printing or distort a fit decision. The measurer also pops EndLineSuffix from its stack instead of rejecting it, accommodating the synthetic end tag encountered while measuring a group during suffix flushing. A debug assertion rejects starting a suffix when one is already on the print stack. This check disappears in release builds and scans the stack in debug builds. The excerpt does not establish which producers can generate nested suffixes or whether all synthetic tag paths balance. Exercise consecutive exhausted slices and groups inside flushed suffixes.",
+    "bits": "111",
+    "reason": ""
+  },
+  {
+    "case": "32154",
+    "session": "open0",
+    "position": 3,
+    "arm": "view",
+    "excluded": false,
+    "answer": "The queue now skips any number of exhausted slices. Previously, if two exhausted slices sat above a slice containing an element, pop could return None after checking only the next slice. The loop now reaches the element, and the corresponding peek and fitting paths also search past empty slices. This matters because pushing a slice before the next pop can leave multiple exhausted slices stacked. The formatter also lets the fitting measurer pop an EndLineSuffix tag, which may occur when measuring a group while flushing a suffix. A debug assertion checks that printed line suffixes are not nested. The excerpt does not establish whether malformed tag sequences are possible in release builds or whether regression tests cover these combinations.",
+    "bits": "111",
+    "reason": ""
+  }
+]

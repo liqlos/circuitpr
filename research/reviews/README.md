@@ -4,6 +4,8 @@ This directory contains reproducible slices of public Rust changes, behavior mod
 
 Archive a case with its sources, results and licenses when it is retired from evaluation.
 
+[Three-way Luna Low pilot](luna-dec28/README.md) compares diff alone, matched text and the rendered branch view on fresh PRs.
+
 ## Research questions
 
 Can reviewers predict a behavior change from a textual diagram? Which observations must the diagram preserve? Start with [the blind comparison](#results-of-three-series) for scores and limitations, or choose a case by the kind of reasoning it requires.
