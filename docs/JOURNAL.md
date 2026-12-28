@@ -2,6 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 04:48 UTC · Complete · Real PR schema roundtrip verified
+
+- Branch `main`, current local commit `fefe09a499555d959cdbcb840eecc8c77b4c14b8`, ahead of `origin/main` by thirteen and not pushed; UTC is 04:48:01. A materialized MIR run of `stacks-sbtc/sbtc#2225` produced `rustc-mir` on both revisions, but `sbtc::idpack::codec::decoder::decode_bitmap` remains open with unsupported input type `&[u8]`; `.tools/sbtc-2225-mir.html` and `.json` preserve that result and no proof is claimed. The next experiment extracted the proved `embedded-graphics#832` schema, made a standalone generated-implementation copy, and ran `compile`, `lift` and `verify --mir --native --strict`. The preserved archive is `.tools/embedded-graphics-832-roundtrip/`; strict MIR verification is proved, native replay has two matching panic observations and no differences, and uncovered functions are zero. This is a focused generated-helper roundtrip, not a full upstream patch or a claim about preserving the upstream manual file. Changed paths for this checkpoint: `docs/JOURNAL.md`, `docs/ROADMAP.md`, `research/reviews/embedded-graphics/README.md`, `research/reviews/pilot.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: save the authorized local commit and continue the full objective run through 11:29:51 UTC. No push is performed.
+
 ## 2026-12-28 04:39 UTC · Complete · Generated review browser verified
 
 - Branch `main`, current local commit `51c52a87a4647524059ffcf56b76989dce1227bf`, ahead of `origin/main` by twelve and not pushed; UTC is 04:39:20. Opened `.tools/embedded-graphics-832-mir-final.html` in a dedicated headless browser session. The rendered review contains the exact PR URL `https://github.com/embedded-graphics/embedded-graphics/pull/832`, the proved behavior panel, SMT-LIB query and explicit coverage fragments, including the unavailable changelog and unmapped source ranges. Temporary browser sessions were closed. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.

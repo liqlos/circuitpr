@@ -8,6 +8,8 @@ At 2026-12-28 03:55 UTC, the scoped acceptance evidence is complete and the mate
 
 At 2026-12-28 04:38 UTC, target-aware MIR normalization and unsigned `div_ceil` support produced a solver-backed proof of `embedded-graphics#832`'s `bytes_per_row` helper on `x86_64-unknown-linux-gnu` (`.tools/embedded-graphics-832-mir-final.html` and `.json`). The `i686` comparison remains open with `result types differ`, while a separate native 32-bit replay finds four base panics versus correct head values (`.tools/embedded-graphics-832-native-i686.json`). A schema-to-Rust `div_ceil` roundtrip also passes. These are focused evidence, not a claim that every PR or target is proved.
 
+At 2026-12-28 04:48 UTC, the proved real-PR schema completed a standalone `compile → lift → verify --mir --native --strict` cycle. `.tools/embedded-graphics-832-roundtrip/verify.json` records a proved MIR check, two matching native panic observations and zero uncovered functions. The sbtc #2225 decoder comparison remains open on its slice input (`.tools/sbtc-2225-mir.json`), so it is not promoted to a proof.
+
 An independent read-only architecture review at 2026-12-28 01:54 UTC found the product direction sound but not yet acceptance-ready. Its main concern is two disconnected pipelines: lightweight AST/source-flow review for public PRs and schema/MIR-based comparison and generation for local projects.
 
 ## Current product priorities

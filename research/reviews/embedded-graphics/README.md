@@ -14,3 +14,7 @@ python3 -B research/reviews/embedded-graphics/run.py \
 ```
 
 The harness needs `gh` and a Rust compiler with the selected target. The JSON records source revisions, extracted functions, compiler and loader details, native outcomes and independent expected values. Only function names and the `const` qualifier are adjusted for the standalone harness. This is native behavioral evidence, not a MIR proof or a full upstream test run. The generated JSON can be archived with the other `.tools` experiments when the investigation is superseded.
+
+## Schema roundtrip
+
+The proved MIR schema in `.tools/embedded-graphics-832-mir-final.json` was also used in a standalone generated-implementation copy. The `compile → lift → verify --mir --native --strict` cycle is preserved under `.tools/embedded-graphics-832-roundtrip/`. Its `verify.json` records a proved MIR comparison, two matching native panic observations and zero uncovered functions. This tests generation and reimport of the selected helper; it does not replace the upstream project, preserve its manual module, or prove the changelog and other uncovered code.
