@@ -2,6 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 03:57 UTC · Active · Archive materialization regression added
+
+- Branch `main`, current local commit `bae2fcd82061cb4dc9b85cdc313a518d0fc673ab`, ahead of `origin/main` by five and not pushed; UTC is 03:57:36. Added a focused `materialize` regression in `scripts/test_review_pr.py` using an in-memory tar archive and a mocked GitHub response. All six Python PR-reader tests pass. Changed paths for this checkpoint: `scripts/test_review_pr.py`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: save the authorized local commit and continue the remaining objective work through 11:29:51 UTC without asking the absent owner.
+
 ## 2026-12-28 03:55 UTC · Complete · Materialized MIR PR comparison verified
 
 - Branch `main`, current local commit `9add6279deaccb86522bb906582a4fe068c013cc`, ahead of `origin/main` by four and not pushed; UTC is 03:55:24. Completed the materialized MIR PR adapter and refactored revision selection into `CompareScope` to keep clippy clean. Changed paths for this checkpoint: `apps/circuit/src/cli.rs`, `apps/circuit/src/inspection/review.rs`, `apps/circuit/src/web.rs`, `apps/circuit/tests/diff.rs`, `scripts/review_pr.py`, `docs/GUIDE.md`, `docs/ROADMAP.md`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.

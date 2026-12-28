@@ -1,9 +1,12 @@
+import io
+import tarfile
+import tempfile
 import unittest
 from pathlib import Path
 
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from review_pr import pr_address, sha, reviewed_commit, last_review, snapshot_blobs
+from review_pr import pr_address, sha, reviewed_commit, last_review, snapshot_blobs, materialize
 
 
 class PublicPrInputTests(unittest.TestCase):
@@ -54,6 +57,20 @@ class PublicPrInputTests(unittest.TestCase):
             snapshot_blobs(Path("/not-a-repository"), "a" * 40, 1024),
             {first, second},
         )
+
+    @patch("review_pr.subprocess.run")
+    def test_materialize_extracts_archive_root(self, run):
+        payload = io.BytesIO()
+        data = b"pub fn f() {}\n"
+        with tarfile.open(fileobj=payload, mode="w:gz") as archive:
+            info = tarfile.TarInfo("repo-main/src/lib.rs")
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+        run.return_value = Mock(returncode=0, stdout=payload.getvalue(), stderr=b"")
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "project"
+            materialize("owner/repo", "a" * 40, destination, 1024 * 1024)
+            self.assertEqual((destination / "src/lib.rs").read_bytes(), data)
 
 
 if __name__ == "__main__":
