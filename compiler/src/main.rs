@@ -60,7 +60,7 @@ fn mir_calls<'tcx>(
     let mut calls = vec![];
     let mut drops = false;
     let mut supported_external = vec![];
-    for bb in body.basic_blocks.iter() {
+    for (block, bb) in body.basic_blocks.iter().enumerate() {
         match &bb.terminator().kind {
             TerminatorKind::Call { func, .. } | TerminatorKind::TailCall { func, .. } => {
                 let ty = func.ty(&body.local_decls, tcx);
@@ -71,8 +71,24 @@ fn mir_calls<'tcx>(
                     if !def.is_local() && supported_call(tcx, env, def, args.skip_binder()) {
                         supported_external.push(def);
                     }
+                    let path = tcx.def_path_str(def);
+                    let core = tcx.lang_items().sized_trait().map(|id| id.krate);
+                    let standard_ord = core == Some(def.krate)
+                        && [
+                            "std::cmp::min",
+                            "std::cmp::max",
+                            "std::cmp::Ord::min",
+                            "std::cmp::Ord::max",
+                            "core::cmp::min",
+                            "core::cmp::max",
+                            "core::cmp::Ord::min",
+                            "core::cmp::Ord::max",
+                        ]
+                        .contains(&path.as_str());
                     calls.push(json!({
-                        "path": tcx.def_path_str(def),
+                        "block": block,
+                        "standard_ord": standard_ord,
+                        "path": path,
                         "id": format!("{:?}", tcx.def_path_hash(def)),
                         "crate": tcx.crate_name(def.krate).to_string(),
                         "instance": target.map(|v| tcx.def_path_str(v.def_id())),

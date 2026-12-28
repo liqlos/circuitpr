@@ -207,14 +207,22 @@ test('a zero buffer is distinct from no buffer in a no_std library',async({page}
   ].join('\n'))
   execFileSync('cargo',['generate-lockfile','--offline'],{cwd:root})
   const spec=JSON.parse(execFileSync(bin,['-C',root,'lift','--mir','--entry','first','--entry','wide','--entry','absent'],{encoding:'utf8'}))
-  expect(spec.nodes.map((n:{kind:string})=>n.kind)).toEqual(['pure','opaque','opaque'])
-  spec.nodes=spec.nodes.slice(0,1)
-  spec.scenarios=[{node:'first',name:'Буфер',rows:[{n:{u8:0}},{n:{u8:1}}]}]
+  expect(spec.nodes.map((n:{kind:string})=>n.kind)).toEqual(['pure','pure','opaque'])
+  const width=execFileSync('rustc',['--print','cfg'],{encoding:'utf8'}).match(/target_pointer_width="(\d+)"/)?.[1]
+  expect(spec.nodes[1].outputs[1]).toMatchObject({id:'variant.some',type:'u'+width})
+  spec.nodes=spec.nodes.slice(0,2)
+  spec.scenarios=[
+    {node:'first',name:'Буфер',rows:[{n:{u8:0}},{n:{u8:1}}]},
+    {node:'wide',name:'Ширина',rows:[{n:{u64:'0'}},{n:{u64:'9223372036854775808'}}]},
+  ]
   writeFileSync(join(root,'circuit.json'),JSON.stringify(spec))
   const file=info.outputPath('buffers.html')
   const report=JSON.parse(execFileSync(bin,['-C',root,'verify','--mir','--release','--native','--strict','--json','--html',file],{encoding:'utf8'}))
-  expect(report.checks[0].native.observations.map((r:{differs:boolean})=>r.differs)).toEqual([false,false])
+  for(const id of ['first','wide']){
+    const check=report.checks.find((c:{node:string})=>c.node===id)
+    expect(check.native.observations.map((r:{differs:boolean})=>r.differs)).toEqual([false,false])
+  }
   await page.goto(pathToFileURL(file).href)
   await expect(page.locator('[data-port="variant.is_some"] .cell')).toHaveText(['Да','Нет'])
-  await expect(page.locator('[data-port="variant.some_usize"] .cell')).toHaveText(['0','—'])
+  await expect(page.locator('[data-port="variant.some"] .cell')).toHaveText(['0','—'])
 })

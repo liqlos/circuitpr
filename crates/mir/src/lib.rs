@@ -437,6 +437,7 @@ pub fn compile_until(
 #[derive(Clone)]
 struct Function {
     name: String,
+    standard_ord: BTreeMap<usize, String>,
     error: Option<String>,
     inlined: BTreeSet<String>,
     params: Vec<(String, String)>,
@@ -589,6 +590,7 @@ fn functions(text: &str, deadline: Option<std::time::Instant>) -> Result<Index, 
             .or_insert_with(|| ret.strip_suffix(" {").unwrap_or(ret).into());
         let function = Function {
             name: name.into(),
+            standard_ord: BTreeMap::new(),
             error,
             inlined,
             params,
@@ -1760,7 +1762,15 @@ fn run_block(
                     .map_err(err)?;
                 let primitive_ord = name
                     .strip_prefix('<')
-                    .and_then(|s| s.split_once(" as Ord>::"))
+                    .and_then(|s| {
+                        [
+                            " as Ord>::",
+                            " as std::cmp::Ord>::",
+                            " as core::cmp::Ord>::",
+                        ]
+                        .into_iter()
+                        .find_map(|separator| s.split_once(separator))
+                    })
                     .or_else(|| {
                         ["std::cmp::", "core::cmp::"]
                             .into_iter()
@@ -1778,6 +1788,11 @@ fn run_block(
                         || raw_args.iter().any(|arg| operand_type(arg, f) != Some(ty)))
                 {
                     return Err(err("inconsistent or unsupported Ord call".into()));
+                }
+                if let Some((_, method)) = primitive_ord
+                    && f.standard_ord.get(&block).map(String::as_str) != Some(method)
+                {
+                    return Err(err("missing compiler identity for Ord call".into()));
                 }
                 let expr = if let Some(ty) = then_some {
                     if raw_args.len() != 2
@@ -2866,6 +2881,56 @@ fn normalize_target(
 }
 
 impl Index {
+    /// Attach compiler identities to MIR blocks. MIR can print a local trait
+    /// as `Ord`, so its spelling alone cannot establish the operation.
+    pub fn with_definitions(mut self, definitions: Option<&[Definition]>) -> Self {
+        let Some(definitions) = definitions else {
+            return self;
+        };
+        let mut names = BTreeMap::<String, usize>::new();
+        for f in &self.functions {
+            *names
+                .entry(f.name.rsplit("::").next().unwrap().into())
+                .or_default() += 1;
+        }
+        let mut by_name = BTreeMap::<&str, Option<&Definition>>::new();
+        for definition in definitions {
+            by_name
+                .entry(&definition.name)
+                .and_modify(|d| *d = None)
+                .or_insert(Some(definition));
+        }
+        for f in &mut self.functions {
+            let name = f.name.rsplit("::").next().unwrap();
+            if names.get(name) != Some(&1) {
+                continue;
+            }
+            let Some(Some(definition)) = by_name.get(name) else {
+                continue;
+            };
+            if definition.expanded {
+                continue;
+            }
+            for call in &definition.calls {
+                if call.get("standard_ord").and_then(|v| v.as_bool()) != Some(true) {
+                    continue;
+                }
+                if let (Some(block), Some(method)) = (
+                    call.get("block")
+                        .and_then(|v| v.as_u64())
+                        .and_then(|v| usize::try_from(v).ok()),
+                    call.get("path")
+                        .and_then(|v| v.as_str())
+                        .and_then(|s| s.rsplit("::").next()),
+                ) && matches!(method, "min" | "max")
+                {
+                    f.standard_ord.insert(block, method.into());
+                }
+            }
+        }
+        self
+    }
+
     pub fn new_for_target(
         text: &str,
         target: &str,

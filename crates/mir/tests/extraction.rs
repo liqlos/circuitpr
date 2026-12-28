@@ -5,13 +5,24 @@ fn quote_and_local_calls() {
     for (mir, entry, count) in [
         (include_str!("fixtures/quote.mir"), "quote", 1),
         (include_str!("fixtures/calls.mir"), "caller", 2),
-        (include_str!("fixtures/calls.mir"), "minimum", 1),
-        (include_str!("fixtures/calls.mir"), "free_minimum", 1),
-        (include_str!("fixtures/calls.mir"), "free_maximum", 1),
     ] {
         let result = parse(mir, entry);
         assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
         assert_eq!(result.schema.unwrap().nodes.len(), count);
+    }
+}
+
+#[test]
+fn ord_spellings_without_compiler_identity_are_not_proofs() {
+    for entry in ["minimum", "free_minimum", "free_maximum"] {
+        let result = parse(include_str!("fixtures/calls.mir"), entry);
+        assert!(result.schema.is_none());
+        assert!(
+            result
+                .diagnostics
+                .iter()
+                .any(|d| d.message.contains("compiler identity for Ord"))
+        );
     }
 }
 

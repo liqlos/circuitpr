@@ -114,7 +114,7 @@ fn harness(
         project::read_files(&root)? == w.files,
         "Исходники изменились после извлечения схемы"
     );
-    let inputs: Vec<_> = n.inputs.iter().map(|p| p.ty.as_str()).collect();
+    let mut inputs: Vec<_> = n.inputs.iter().map(|p| p.ty.as_str()).collect();
     ensure!(
         inputs.iter().all(|t| scalar(t)),
         "Неподдержанный тип аргумента"
@@ -125,6 +125,27 @@ fn harness(
     } else {
         format!("({})", outputs.join(","))
     };
+    // Target normalization represents usize as a bit vector. The native
+    // function pointer still needs the declared Rust type at the same width.
+    let signature = w.files[file]
+        .get(found.span.start..found.span.end)
+        .and_then(|source| syn::parse_str::<syn::ItemFn>(source).ok())
+        .map(|item| item.sig);
+    let word = format!("u{}", usize::BITS);
+    if let Some(sig) = &signature
+        && found.receiver.is_none()
+        && found.records.is_empty()
+        && sig.inputs.len() == inputs.len()
+    {
+        for (arg, ty) in sig.inputs.iter().zip(&mut inputs) {
+            if let syn::FnArg::Typed(arg) = arg
+                && matches!(arg.ty.as_ref(), syn::Type::Path(t) if t.path.is_ident("usize"))
+                && *ty == word
+            {
+                *ty = "usize";
+            }
+        }
+    }
     let args = inputs.iter().enumerate().map(|(i, ty)| {
         format!("let a{i}: {ty} = args.next().expect(\"missing argument\").parse().expect(\"invalid argument\");")
     }).collect::<Vec<_>>().join("\n");
@@ -305,6 +326,14 @@ fn harness(
                 .join(",")
         )
     };
+    if let Some(syn::ReturnType::Type(_, ty)) = signature.map(|s| s.output) {
+        let declared = quote::quote!(#ty).to_string().replace(' ', "");
+        if (declared == "usize" || declared == "Option<usize>")
+            && declared.replace("usize", &word) == ret
+        {
+            ret = declared;
+        }
+    }
     let code = format!(
         r#"
 fn main() {{

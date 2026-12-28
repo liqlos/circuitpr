@@ -9,6 +9,101 @@ use std::{
     process::Command,
 };
 
+#[test]
+fn mir_min_max_require_the_actual_standard_definition() -> Result<()> {
+    let scratch = tempfile::tempdir()?;
+    let root = scratch.path();
+    fs::create_dir(root.join("src"))?;
+    fs::write(
+        root.join("Cargo.toml"),
+        "[package]\nname='ord-fixture'\nversion='0.1.0'\nedition='2024'\n[workspace]\n",
+    )?;
+    let source = root.join("src/lib.rs");
+    fs::write(
+        &source,
+        "pub fn fake_std(a:u32,b:u32)->u32 {if a < b {a} else {b}}\npub fn fake_ord(a:u32,b:u32)->u32 {if a > b {a} else {b}}\npub fn real_std(a:u32,b:u32)->u32 {if a < b {a} else {b}}\npub fn real_ord(a:u32,b:u32)->u32 {if a > b {a} else {b}}\n",
+    )?;
+    assert!(
+        Command::new("cargo")
+            .current_dir(root)
+            .args(["generate-lockfile", "--offline"])
+            .status()?
+            .success()
+    );
+    let invoke = |args: &[&str], driver: bool| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_circuit"));
+        command.current_dir(root).args(args);
+        if !driver {
+            command.env_remove("CIRCUIT_RUSTC");
+        }
+        command.output()
+    };
+    let lift = invoke(
+        &[
+            "lift",
+            "--entry",
+            "fake_std",
+            "--entry",
+            "fake_ord",
+            "--entry",
+            "real_std",
+            "--entry",
+            "real_ord",
+            "--out",
+            "circuit.json",
+        ],
+        false,
+    )?;
+    assert!(
+        lift.status.success(),
+        "{}",
+        String::from_utf8_lossy(&lift.stderr)
+    );
+    fs::write(
+        &source,
+        r#"#![no_std]
+pub mod std { pub mod cmp { pub fn min<T:Copy>(a:T,_:T)->T {a} } }
+trait Ord { fn max(self, other:Self)->Self; }
+impl Ord for u32 { fn max(self,_:Self)->Self {self} }
+pub fn fake_std(a:u32,b:u32)->u32 {std::cmp::min(a,b)}
+pub fn fake_ord(a:u32,b:u32)->u32 {Ord::max(a,b)}
+pub fn real_std(a:u32,b:u32)->u32 {::core::cmp::min(a,b)}
+pub fn real_ord(a:u32,b:u32)->u32 {<u32 as ::core::cmp::Ord>::max(a,b)}
+"#,
+    )?;
+    for driver in [false, true] {
+        if driver && std::env::var_os("CIRCUIT_RUSTC").is_none() {
+            continue;
+        }
+        let output = invoke(&["verify", "--mir", "--json"], driver)?;
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout)?;
+        let status = |name: &str| {
+            report["checks"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|c| c["node"] == name)
+                .unwrap()["status"]
+                .clone()
+        };
+        assert_eq!(status("fake_std"), "open", "{report}");
+        assert_eq!(status("fake_ord"), "open", "{report}");
+        for name in ["real_std", "real_ord"] {
+            assert_eq!(
+                status(name),
+                if driver { "proved" } else { "open" },
+                "{report}"
+            );
+        }
+    }
+    Ok(())
+}
+
 fn payouts() -> &'static Path {
     Path::new(concat!(
         env!("CARGO_MANIFEST_DIR"),
