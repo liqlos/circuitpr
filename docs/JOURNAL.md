@@ -2,6 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 18:23 UTC · Complete · Callback counts
+
+- Main from e94a940. Updated research/reviews/transfer and docs/ROADMAP.md. Ten heads, two counter runs each, 880/885 repeatable tests. All 12,449 complete activations matched. The graph requires 782 single calls and excludes zero of the 12 edits. All 12 conflict for their own activation. One edited packet occurs in other tests. Original controls reproduced, frozen observations re-collected, 16 checks and Ruff passed. From research/reviews/transfer run python3 -B counts.py ../../../.tools/counts ../../../.tools/transfer-live for ignored .tools/counts/counts.json. See dispatch.md to rebuild. Next carry branch conditions through wrappers. Reviewer pilot stays deferred.
+
 ## 2026-12-28 18:03 UTC · Complete · Automatic nested call binding
 
 - Main from b3c8023. Ten heads and the stable observations in research/reviews/transfer. Updated research/reviews/transfer linker, replay, controls and dispatch.md, review indexes and docs/ROADMAP.md. Frozen input replay from research/reviews/transfer via python3 -B call_report.py ../../../.tools/transfer-live produced call-results.json. Observed compatible counts 98 → 3,301 → 4,711, including 1,410 possible callbacks. One cold timeout. Twelve deletion or duplication controls remain open. Compiled fixture, trace and projection checks, Ruff, driver build, strict payouts, 33 compiler and 13 native tests passed. Commit prepared locally for origin/main. Next check callback multiplicity against independent executions. Pending reviewer pilot remains deferred.

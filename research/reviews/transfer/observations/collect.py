@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 
-def read(path):
+def read(path, counts=False):
     raw = path.read_text(errors="replace")
     (result,) = re.findall(
         r"(?m)^test result: ok\. (\d+) passed; 0 failed; \d+ ignored;", raw
@@ -16,7 +16,7 @@ def read(path):
     names = re.findall(r"(?m)^test (.+?)(?: - should panic)? \.\.\. ok$", listing)
     if len(names) != int(result) or len(set(names)) != len(names):
         raise ValueError("Incomplete or duplicate test names")
-    tests = {name: [] for name in names}
+    tests = {name: "" if counts else [] for name in names}
     groups = re.split(r"(?m)^---- (.+?) stdout ----$", output)
     if re.search(r"CPR(?:_EXIT)?:\d+", groups[0]):
         raise ValueError("Unattributed marker")
@@ -25,11 +25,23 @@ def read(path):
         if name not in tests or name in seen:
             raise ValueError("Ambiguous test output")
         seen.add(name)
-        tests[name] = [
-            (-1 if kind else 1) * int(number)
-            for kind, number in re.findall(r"CPR(_EXIT)?:(\d+)", body)
-        ]
+        tests[name] = (
+            body
+            if counts
+            else [
+                (-1 if kind else 1) * int(number)
+                for kind, number in re.findall(r"CPR(_EXIT)?:(\d+)", body)
+            ]
+        )
     return tests
+
+
+def suites(d):
+    suites = {"library": ("run.log", "repeat.log")}
+    for path in sorted(d.glob("extra-*.log")):
+        target = path.stem.removeprefix("extra-")
+        suites[target] = (path.name, "repeat-extra-" + target + ".log")
+    return suites
 
 
 def collect(root, keys):
@@ -38,14 +50,10 @@ def collect(root, keys):
         d = root / key
         events = json.loads((d / "events.json").read_text())
         index = {e["id"]: e for e in events}
-        suites = {"library": ("run.log", "repeat.log")}
-        for path in sorted(d.glob("extra-*.log")):
-            target = path.stem.removeprefix("extra-")
-            suites[target] = (path.name, "repeat-extra-" + target + ".log")
         stable = {}
         unstable = []
         counts = {}
-        for suite, (a, b) in suites.items():
+        for suite, (a, b) in suites(d).items():
             first, second = read(d / a), read(d / b)
             if first.keys() != second.keys():
                 raise ValueError("Different test selection")

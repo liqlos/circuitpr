@@ -12,12 +12,7 @@ from projection import check
 from packets import verify
 
 
-def cases(case, entries):
-    local = divide(case)
-    candidates = {}
-    for e in local:
-        if e[0] not in candidates or len(e) < len(candidates[e[0]]):
-            candidates[e[0]] = e
+def examples(case, entries):
     # Keep the shortest full example for each ordered caller/child pair.
     pairs = {}
     for name, trace in case["traces"].items():
@@ -34,8 +29,22 @@ def cases(case, entries):
                 for c, site in sites:
                     key = (-e, c)
                     if key not in pairs or i - start + 1 < len(pairs[key][0]):
-                        pairs[key] = (tuple(trace[start : i + 1]), site - start)
-    for (parent, child), (packet, site) in pairs.items():
+                        pairs[key] = (
+                            tuple(trace[start : i + 1]),
+                            site - start,
+                            name,
+                            start,
+                        )
+    for (parent, child), (packet, site, name, start) in pairs.items():
+        yield parent, child, packet, site, name, start
+
+
+def cases(case, entries):
+    candidates = {}
+    for e in divide(case):
+        if e[0] not in candidates or len(e) < len(candidates[e[0]]):
+            candidates[e[0]] = e
+    for parent, child, packet, site, _, _ in examples(case, entries):
         depth = 0
         for i in range(site, len(packet)):
             e = packet[i]
