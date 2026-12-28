@@ -237,7 +237,17 @@ def materialize(repo, sha, destination, limit):
 
 def ensure_cargo_lockfile(project):
     if (project / "Cargo.lock").is_file():
-        return
+        result = subprocess.run(
+            ["cargo", "metadata", "--format-version", "1", "--locked"],
+            cwd=project,
+            capture_output=True,
+            timeout=180,
+        )
+        if result.returncode == 0:
+            return
+        message = (result.stdout + result.stderr).decode(errors="replace")
+        if "cannot update the lock file" not in message:
+            raise RuntimeError("Cargo metadata: " + message.strip()[-800:])
     result = subprocess.run(
         ["cargo", "generate-lockfile"],
         cwd=project,

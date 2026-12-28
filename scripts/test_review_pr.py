@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 from review_pr import pr_address, sha, reviewed_commit, last_review, snapshot_blobs, materialize, ensure_cargo_lockfile
 
@@ -74,15 +74,50 @@ class PublicPrInputTests(unittest.TestCase):
 
     @patch("review_pr.subprocess.run")
     def test_missing_cargo_lockfile_is_generated(self, run):
-        run.return_value = Mock(returncode=0, stderr=b"")
+        run.return_value = Mock(returncode=0, stdout=b"", stderr=b"")
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
             ensure_cargo_lockfile(project)
             run.assert_called_once_with(
                 ["cargo", "generate-lockfile"], cwd=project, capture_output=True, timeout=180
             )
+
+    @patch("review_pr.subprocess.run")
+    def test_valid_cargo_lockfile_is_preserved(self, run):
+        run.return_value = Mock(returncode=0, stdout=b"", stderr=b"")
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
             (project / "Cargo.lock").write_text("version = 4\n")
             ensure_cargo_lockfile(project)
+            run.assert_called_once_with(
+                ["cargo", "metadata", "--format-version", "1", "--locked"],
+                cwd=project, capture_output=True, timeout=180
+            )
+
+    @patch("review_pr.subprocess.run")
+    def test_stale_cargo_lockfile_is_regenerated(self, run):
+        run.side_effect = [
+            Mock(returncode=1, stdout=b"", stderr=b"cannot update the lock file"),
+            Mock(returncode=0, stdout=b"", stderr=b""),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            (project / "Cargo.lock").write_text("version = 3\n")
+            ensure_cargo_lockfile(project)
+            self.assertEqual(run.call_args_list, [
+                call(["cargo", "metadata", "--format-version", "1", "--locked"],
+                     cwd=project, capture_output=True, timeout=180),
+                call(["cargo", "generate-lockfile"], cwd=project, capture_output=True, timeout=180),
+            ])
+
+    @patch("review_pr.subprocess.run")
+    def test_other_cargo_metadata_errors_remain_fail_closed(self, run):
+        run.return_value = Mock(returncode=1, stdout=b"", stderr=b"network unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            (project / "Cargo.lock").write_text("version = 4\n")
+            with self.assertRaises(RuntimeError):
+                ensure_cargo_lockfile(project)
             run.assert_called_once()
 
 

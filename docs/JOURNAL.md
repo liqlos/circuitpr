@@ -2,6 +2,16 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 05:17 UTC · Complete · Stale lockfile handling verified
+
+- Branch `main`, current local commit `e03dae3555d2b62335ca0085b0a3010882aced6f`, ahead of `origin/main` by twenty-one and not pushed; UTC is 05:17:09. `scripts/review_pr.py` now checks an existing `Cargo.lock` with full locked Cargo metadata, regenerates only when Cargo reports `cannot update the lock file`, and keeps other metadata errors fail-closed. `scripts/test_review_pr.py` covers missing, valid, stale and unrelated-error cases. All ten PR-reader tests, 31 compiler tests and nine measurement tests pass. Retrying slotmap #172 gets past lockfile handling and reaches the already recorded missing shared constructor symbol; it still has no MIR proof. Changed paths for this checkpoint: `scripts/review_pr.py`, `scripts/test_review_pr.py`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: save the authorized local commit and continue project work through the eight-hour boundary. No push is performed.
+
+## 2026-12-28 05:15 UTC · Active · Owner confirmed open objective
+
+- Branch `main`, current local commit `e03dae3555d2b62335ca0085b0a3010882aced6f`, ahead of `origin/main` by twenty-one and not pushed; UTC at the new user direction is 05:15:10. Aleksei confirmed that the session goal remains open and requires work through the end of this run, with UTC rechecked before every completion claim. The existing eight-hour review remains 11:29:51 UTC; the current timer is still pending. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: continue project experiments and verification without sending an early completion message; stop the timer before the final response.
+
 ## 2026-12-28 05:14 UTC · Active · Boundary preparation
 
 - Branch `main`, current local commit `fdd3834d689d441758fda108b1afbb15b0e8d618`, ahead of `origin/main` by twenty and not pushed; UTC is 05:14:25. Final verification has passed, and a dedicated browser session confirmed that `.tools/embedded-graphics-832-mir-reviewed.html` displays the exact PR link, proved behavior, SMT query and explicit uncovered coverage. The remaining objective is to continue autonomously to 11:29:51 UTC and then recheck the time, Git state and open evidence before the completion assessment. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
