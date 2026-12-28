@@ -4,6 +4,8 @@ This directory contains reproducible slices of public Rust changes, behavior mod
 
 Archive a case with its sources, results and licenses when it is retired from evaluation.
 
+[Automatic witness follow-up](witness/README.md) tests generated numeric examples and documents an unreachable input.
+
 [Three-way Luna Low pilot](luna-dec28/README.md) compares diff alone, matched text and the rendered branch view on fresh PRs.
 
 ## Research questions

@@ -1,0 +1,336 @@
+[
+  {
+    "url": "https://github.com/brownac/openberry/pull/117",
+    "head": "8e0be64331dd0a7515a23d1edc16894e2af27098",
+    "merged": "2026-12-26T18:19:48Z"
+  },
+  {
+    "url": "https://github.com/apache/arrow-rs/pull/12898",
+    "head": "47a9db7e40916a01aef374cf52e2caa99178bede",
+    "merged": "2026-12-26T03:04:21Z"
+  },
+  {
+    "url": "https://github.com/ratatui/ratatui/pull/3008",
+    "head": "a33c2c60f3a90500a8d0320ca184b05c8a2b3268",
+    "merged": "2026-12-15T11:30:52Z",
+    "path": "ratatui-widgets/src/list/rendering.rs",
+    "before": "highlight_symbol_width",
+    "after": "highlight_symbol_width.min(row_area.width)",
+    "values": {
+      "highlight_symbol_width": 1,
+      "row_area.width": 0
+    },
+    "left": 1,
+    "right": 0,
+    "grades": [
+      {
+        "session": 2,
+        "arm": "graph",
+        "bits": "110",
+        "answer": "The highlight rendering rectangle previously used the full highlight symbol width even when the row was narrower. For a zero-width row and a symbol width of one, it now creates a zero-width rectangle. More generally, a three-column symbol in a two-column row is given a two-column rendering area. This keeps the requested rectangle within the row's width and reduces the risk of drawing outside it. The change does not determine how the renderer handles a partially fitting multi-column symbol."
+      },
+      {
+        "session": 4,
+        "arm": "text",
+        "bits": "111",
+        "answer": "The list highlight rectangle now respects the row width. With a one-column highlight symbol and a zero-width row, the old code constructs a rectangle one column wide; the new code constructs a zero-width rectangle. This keeps the highlight rendering area within the available horizontal space, which matters when the list is squeezed down to an empty row. The patch only limits width. The excerpt does not establish whether such a row reaches this code or how the renderer handles an empty rectangle."
+      },
+      {
+        "session": 3,
+        "arm": "diff",
+        "bits": "110",
+        "answer": "The list renderer now limits the highlight area to the row width. If the highlight symbol is four columns wide and the row is two columns wide, the old rectangle requested four columns while the new one requests two. Rendering is therefore constrained to the available row width, which matters for narrow lists. The change bounds the rectangle only; it does not guarantee that a multicolumn symbol can be displayed completely in the remaining space."
+      },
+      {
+        "session": 1,
+        "arm": "text",
+        "bits": "110",
+        "answer": "When the highlight symbol has width one and the row has width zero, the old code constructs a one-column highlight rectangle. The new code constructs a zero-column rectangle. Likewise, a two-column symbol in a one-column row gets a one-column rendering area. This prevents the requested highlight area from exceeding the row width and gives the line renderer the available width. The change bounds width only; it does not independently verify the x coordinate or establish how partial wide symbols render."
+      },
+      {
+        "session": 0,
+        "arm": "diff",
+        "bits": "110",
+        "answer": "The highlight rectangle now uses the smaller of the symbol width and the row width. If a row is three columns wide and the highlight symbol measures five, rendering previously received a five-column rectangle; it now receives three. This keeps the highlight rendering area within the row's width when the symbol is too wide. The change bounds the rectangle, but the excerpt does not establish how a partially fitting wide character is rendered."
+      },
+      {
+        "session": 5,
+        "arm": "graph",
+        "bits": "110",
+        "answer": "The list renderer now limits the highlight rectangle to the available row width. If the highlight symbol width is 1 and the row width is 0, the old rectangle has width 1 while the new rectangle has width 0. Rendering therefore receives a rectangle whose width does not exceed the row's width. This matters for narrow or empty rows where the symbol cannot fit. The change only constrains width and does not establish whether every coordinate or Unicode rendering case is handled."
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/ratatui/ratatui/pull/3022",
+    "head": "408a78c2f125a4f8a803e32fb7a9277d53c20145",
+    "merged": "2026-12-11T19:30:25Z",
+    "path": "ratatui-core/src/layout/layout.rs",
+    "before": "x as i16",
+    "after": "i16::try_from(x).unwrap_or(i16::MAX)",
+    "values": {
+      "x": 32768
+    },
+    "left": -32768,
+    "right": 32767,
+    "grades": [
+      {
+        "session": 4,
+        "arm": "graph",
+        "bits": "111",
+        "answer": "Spacing magnitudes now saturate before conversion to the solver's signed integer type. For Space(32768), the old cast produces -32768, turning spacing into a negative value. The new conversion produces 32767. For Overlap(32768), the old negation can overflow in checked builds; the new result is -32767. This preserves the intended direction for oversized values and avoids that negation overflow. The solver still cannot represent the full unsigned range, so extreme magnitudes lose precision."
+      },
+      {
+        "session": 2,
+        "arm": "diff",
+        "bits": "110",
+        "answer": "Spacing magnitudes above 32767 previously wrapped during conversion to i16. For example, Space(65535) became -1 and Overlap(65535) became +1, reversing their intended effects. Both now clamp the magnitude to 32767 before applying the sign, so the solver receives a spacing value with the intended direction. This keeps extreme settings from unexpectedly turning gaps into overlaps. The solver still cannot represent the full u16 magnitude, and negative spacing is limited to -32767 here."
+      },
+      {
+        "session": 3,
+        "arm": "text",
+        "bits": "111",
+        "answer": "Layout spacing now saturates the unsigned magnitude before converting it to the solver's signed type. A space of 32768 previously became -32768, while it now becomes 32767. An overlap of that magnitude now becomes -32767; previously negating the cast minimum could overflow. This keeps the intended spacing direction for large values. The cap loses one unit of representable negative magnitude, and the patch does not establish which callers can supply such values."
+      },
+      {
+        "session": 1,
+        "arm": "graph",
+        "bits": "110",
+        "answer": "A spacing magnitude of 32768 previously cast to -32768 for Space, reversing its intended sign. The new conversion yields 32767. Overlap now negates that saturated value, yielding -32767. This keeps the solver\u2019s spacing direction consistent even when the unsigned magnitude exceeds the signed range. The tradeoff is loss of magnitude at the upper boundary, including the representable negative endpoint for overlap. The patch alone does not establish how such large values interact with other layout arithmetic."
+      },
+      {
+        "session": 0,
+        "arm": "text",
+        "bits": "110",
+        "answer": "Spacing magnitudes now saturate before conversion to i16. Space(32768) previously cast to -32768, making positive spacing look like overlap; it now becomes 32767. Overlap likewise negates a bounded positive magnitude. This preserves the intended direction passed to the solver for oversized values. The magnitude is still reduced: even an overlap of 32768 becomes -32767, so exact spacing beyond the positive i16 range is not represented."
+      },
+      {
+        "session": 5,
+        "arm": "diff",
+        "bits": "110",
+        "answer": "Spacing values now saturate at the solver's signed limit. For Space(40000), the old cast produces -25536, while the new conversion produces 32767. Overlap(40000) previously becomes positive after negation and now becomes -32767. Layout constraints therefore retain the intended direction for large values. The magnitude is still capped, and overlap cannot use the extra negative value available in i16. This change alone does not establish how the solver handles extreme constraints."
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/ratatui/ratatui/pull/3064",
+    "head": "19ffc9db33fa5aafad13ba929ae4ffb8825e2a89",
+    "merged": "2026-12-23T15:27:08Z",
+    "path": "ratatui-widgets/src/chart.rs",
+    "before": "area.left() + y_title_width > x",
+    "after": "y_title_width > x",
+    "values": {
+      "area.left()": 1,
+      "y_title_width": 0,
+      "x": 0
+    },
+    "left": true,
+    "right": false,
+    "grades": [
+      {
+        "session": 3,
+        "arm": "graph",
+        "bits": "111",
+        "answer": "The top legend now compares the y-axis title width with the legend's offset inside the chart. Previously the comparison included the chart's left coordinate. With left=1, title width=0 and offset=0, the old code moved the legend down a row, while the new code keeps it at the top. This makes placement independent of the chart's horizontal position. The patch alone does not establish whether this boundary occurs with actual legend dimensions."
+      },
+      {
+        "session": 5,
+        "arm": "text",
+        "bits": "111",
+        "answer": "Top legend placement now compares the Y title width with the centered legend's relative offset. With area.left() equal to 1, title width 0 and x equal to 0, the old comparison selects the second row; the new one selects the top row. This removes the area's horizontal origin from the row decision, so translating an otherwise identical chart should preserve that decision. The patch covers the Top position only, and the example does not establish caller reachability."
+      },
+      {
+        "session": 4,
+        "arm": "diff",
+        "bits": "111",
+        "answer": "The top legend now compares two widths in the same coordinate system. Suppose the area starts at column 10, the centered legend has relative offset 3, and the y-axis title occupies 2 columns. Previously 10 + 2 exceeds 3, so the legend moves down a row despite sufficient horizontal room. Now 2 does not exceed 3, so it stays on the top row. This removes dependence on the area's horizontal origin. The excerpt covers only the top-position collision check."
+      },
+      {
+        "session": 2,
+        "arm": "text",
+        "bits": "111",
+        "answer": "The top legend placement compared a relative centered offset with a title width plus the area's absolute left coordinate. With left=1, title width=0 and x=0, the old condition moved the legend down one row. The new comparison is false, so it stays at the top. This makes the decision independent of horizontal placement while preserving the absolute coordinate used for rendering. The strict comparison still treats equal widths as non-overlapping, which depends on the intended boundary convention."
+      },
+      {
+        "session": 1,
+        "arm": "diff",
+        "bits": "111",
+        "answer": "The Top legend position compared a screen-relative title boundary against a relative centering offset. For an area starting at column 10 with width 20, legend width 10 and title width 3, the old comparison moves the legend down because 13 exceeds 5. The new comparison leaves it on the top row because 3 does not exceed 5. This makes the decision independent of the area\u2019s horizontal origin. It still assumes the legend width fits the area for the preceding subtraction."
+      },
+      {
+        "session": 0,
+        "arm": "graph",
+        "bits": "111",
+        "answer": "The top legend placement comparison now uses widths in the same coordinate system. With area.left() equal to 1, y_title_width equal to 0 and centered x equal to 0, the old condition selected the lower row; the new condition selects the top row. This prevents the area's horizontal offset from affecting whether the legend moves down. The comparison still uses title width and centered offset alone; the excerpt does not establish behavior for every layout or oversized legend."
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/ratatui/ratatui/pull/3070",
+    "head": "0c944dcb49d3e144cad55b671ac83ba3ed33a528",
+    "merged": "2026-12-24T06:58:22Z"
+  },
+  {
+    "url": "https://github.com/ratatui/ratatui/pull/3071",
+    "head": "05ce1817c772a002c372ddcd36c41d91fe7b7a69",
+    "merged": "2026-12-24T06:59:00Z"
+  },
+  {
+    "url": "https://github.com/tokio-rs/tokio/pull/8874",
+    "head": "fe40c917c5f38ae53aa4aa1b00545bcc7c362bd7",
+    "merged": "2026-12-18T18:23:03Z"
+  },
+  {
+    "url": "https://github.com/ryancinsight/Moirai/pull/898",
+    "head": "24552568134a4fe3d436f615d7ba4ebcdf65238e",
+    "merged": "2026-12-20T20:21:54Z",
+    "path": "moirai-iter/src/base.rs",
+    "before": "batch_size",
+    "after": "batch_size.max(1)",
+    "values": {
+      "batch_size": 0
+    },
+    "left": 0,
+    "right": 1,
+    "grades": [
+      {
+        "session": 5,
+        "arm": "graph",
+        "bits": "111",
+        "answer": "Batch processing now normalizes zero batch size to one. Previously, process_in_batches with batch_size 0 passes zero to chunks and panics. Now it processes each item as a one-element slice and collects the callback results. Positive batch sizes retain their existing behavior, and the documented normalization matches BatchAdapter::new. Callers that previously relied on a panic to detect an invalid configuration will no longer get that signal. The callback can still return any number of results per batch."
+      },
+      {
+        "session": 4,
+        "arm": "text",
+        "bits": "110",
+        "answer": "Batch processing now treats a batch size of zero as one. Previously, passing zero to the slice chunking operation would panic, even for an empty input. Now a three-item input is processed in three single-item batches, and an empty input produces no batches. Callers can use the same zero-size convention documented for BatchAdapter. This changes an invalid argument into a valid execution path, so callers relying on the panic will see different behavior. Large batch sizes remain unchanged."
+      },
+      {
+        "session": 1,
+        "arm": "text",
+        "bits": "111",
+        "answer": "Calling process_in_batches with batch_size zero previously passed zero to slice::chunks, which panics even for an empty input. The new expression uses one, so a three-item input invokes the function on three single-item slices and collects their results. Positive batch sizes retain their previous behavior. This aligns the documented normalization with BatchAdapter::new. Callers that relied on a panic to detect invalid configuration will now receive ordinary results, and the function still does not validate the callback\u2019s output length."
+      },
+      {
+        "session": 3,
+        "arm": "diff",
+        "bits": "111",
+        "answer": "Batch processing now treats a zero batch size as one. Previously calling chunks with zero panicked, even if the input was empty. For three items and batch_size=0, the function now invokes the callback once per item and collects its outputs. Callers can therefore use the same zero-size convention documented for BatchAdapter. This does not impose a maximum batch size or constrain how many results the callback returns."
+      },
+      {
+        "session": 2,
+        "arm": "graph",
+        "bits": "110",
+        "answer": "A zero batch size previously reached slice::chunks directly, which panics even for an empty input. It now becomes one, so a call with three items and batch_size=0 invokes the callback three times on single-item slices. This aligns the helper with the documented BatchAdapter behavior and lets callers continue processing. It also means an invalid size silently changes callback granularity. Callers relying on a zero-size panic to detect configuration errors would no longer get that signal."
+      },
+      {
+        "session": 0,
+        "arm": "diff",
+        "bits": "110",
+        "answer": "process_in_batches now treats a batch size of zero as one, matching the documented BatchAdapter behavior. Previously, calling it with three items and zero batch size would panic in chunks; now the callback receives three single-item slices and their results are collected. This lets callers pass zero without that panic. It does not preserve batching efficiency for that input, and the callback is invoked once per item."
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/greenbone/rust-gvm/pull/917",
+    "head": "26ab1e807255642a8357f4888e92d2a771d666e7",
+    "merged": "2026-12-27T22:23:53Z",
+    "path": "crates/gvm-connection/src/tls.rs",
+    "before": "self.config.read_buffer_size",
+    "after": "self.config.read_buffer_size.max(1)",
+    "values": {
+      "self.config.read_buffer_size": 0
+    },
+    "left": 0,
+    "right": 1,
+    "grades": [
+      {
+        "session": 3,
+        "arm": "text",
+        "bits": "111",
+        "answer": "The TLS read buffer now has a minimum length of one byte. With read_buffer_size=0, the old code allocated an empty vector; the new code allocates one byte. A read using that buffer can now make progress when data is available, avoiding the usual empty-buffer zero-byte read ambiguity. The response deadline remains unchanged. The patch does not show whether zero can reach this method through configuration or how the surrounding loop handles zero-byte reads."
+      },
+      {
+        "session": 4,
+        "arm": "graph",
+        "bits": "111",
+        "answer": "The TLS read buffer now has a minimum length of one byte. With read_buffer_size set to zero, the old code allocated an empty buffer; the new code allocates one byte. A zero-length read can return zero without consuming network data, which can be mistaken for end of stream or prevent progress depending on the surrounding loop. The minimum makes a read capable of consuming data. The excerpt does not show configuration validation or the subsequent read handling."
+      },
+      {
+        "session": 0,
+        "arm": "text",
+        "bits": "111",
+        "answer": "A configured read buffer size of zero now creates a one-byte buffer instead of an empty one. This gives the TLS read loop space to receive data and avoids passing an empty destination to a read operation, which can otherwise report zero bytes without establishing that the peer closed the connection. Positive sizes remain unchanged. The change does not reject a zero configuration or establish what the surrounding loop does with a zero-byte read."
+      },
+      {
+        "session": 5,
+        "arm": "diff",
+        "bits": "111",
+        "answer": "TLS reads now allocate at least one byte for the read buffer. With read_buffer_size set to zero, the old allocation produces an empty buffer; the new allocation produces a one-byte buffer. This allows a read operation to make progress instead of receiving an empty destination. Nonzero configurations retain their requested size. A zero setting now implies very small reads, potentially increasing overhead, and the shown change does not establish how the surrounding loop handles deadlines or connection closure."
+      },
+      {
+        "session": 2,
+        "arm": "diff",
+        "bits": "110",
+        "answer": "With read_buffer_size=0, the TLS read buffer was empty. A read into an empty slice can return zero without consuming data, which may be interpreted as end of stream or prevent useful progress. The buffer now contains at least one byte, allowing the read loop to receive data even with that configuration. A configured size of 4096 remains unchanged. The change does not establish whether zero was intended to be a configuration error, and a one-byte buffer may require many reads."
+      },
+      {
+        "session": 1,
+        "arm": "graph",
+        "bits": "111",
+        "answer": "A zero read buffer size previously produced an empty allocation. With the change, a configured size of zero produces a one-byte buffer, while positive sizes remain unchanged. This can let the TLS read loop make progress when a zero-length read would otherwise return immediately. The response deadline still applies. The patch only normalizes allocation size, so it does not establish whether zero is reachable through configuration or whether the surrounding loop handles every read outcome correctly."
+      }
+    ]
+  },
+  {
+    "url": "https://github.com/smallvec/smallvec/pull/988",
+    "head": "850c151b438f25957045792bd6a4709e414f7c17",
+    "merged": "2026-12-24T19:37:20Z",
+    "path": "src/rkyv.rs",
+    "before": "self.len()",
+    "after": "self.len().min(1024 * 1024)",
+    "values": {
+      "self.len()": 1048577
+    },
+    "left": 1048577,
+    "right": 1048576,
+    "grades": [
+      {
+        "session": 4,
+        "arm": "diff",
+        "bits": "111",
+        "answer": "SmallVec deserialization now limits the initial capacity request to 1,048,576 elements. For an archived length of two million, the old code requests capacity for all two million immediately; the new code requests roughly half that amount and pushes each deserialized item as before. This reduces the initial allocation driven by the archived length. The limit applies only to the initial reservation. A valid large sequence can still grow beyond it, so this is not a bound on total memory consumption."
+      },
+      {
+        "session": 3,
+        "arm": "graph",
+        "bits": "111",
+        "answer": "Deserializing a SmallVec now caps the initial capacity reservation at 1,048,576 elements. For a slice of 1,048,577 items, the old code reserved for the full length immediately, while the new code reserves for one fewer. This reduces the upfront allocation requested from an untrusted length. The loop still pushes every deserialized item, so the cap does not limit final memory usage or the amount of work performed."
+      },
+      {
+        "session": 0,
+        "arm": "graph",
+        "bits": "111",
+        "answer": "Deserialization now caps the initial SmallVec capacity request at 1,048,576 elements. For an archived length of 1,048,577, the old code requested capacity for the full length; the new code starts with the capped request and still pushes every deserialized item. This reduces eager allocation from a large length field. It does not limit the final collection size or total allocation: the vector can grow during the loop, and element size still determines memory cost."
+      },
+      {
+        "session": 2,
+        "arm": "text",
+        "bits": "111",
+        "answer": "Deserialization previously reserved capacity for the entire archived SmallVec length before processing any elements. For a length of 1,048,577, the initial requested capacity is now 1,048,576. This limits the initial reservation when the archive reports a large length and can reduce allocation pressure before deserialization succeeds. The loop still pushes every successfully decoded item, so the change does not cap the final vector size or total memory use. A large valid input may consequently require additional reallocations."
+      },
+      {
+        "session": 5,
+        "arm": "text",
+        "bits": "111",
+        "answer": "Deserialization now caps the initial SmallVec capacity request at 1048576 elements. For a length of 1048577, the old code requests capacity for the entire length immediately; the new code requests 1048576 and then pushes each deserialized item. This limits the initial allocation driven by the archived length. The loop still processes every item and can grow the vector, so the cap does not bound total memory consumption or reject oversized archives."
+      },
+      {
+        "session": 1,
+        "arm": "diff",
+        "bits": "111",
+        "answer": "Deserialization previously reserved capacity for the entire archived length before reading any items. For an archive with 2,000,000 elements, the new code initially reserves 1,048,576 slots and then pushes deserialized elements as before. This reduces the initial allocation requested for large lengths and can avoid an oversized upfront reservation. The limit is in elements, not bytes, and the vector can still grow beyond it. It therefore does not impose a total memory limit or validate the archive length."
+      }
+    ]
+  }
+]

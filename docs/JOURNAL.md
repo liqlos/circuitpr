@@ -2,13 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
-## 2026-12-28 13:50 UTC · Active · Automatic witnesses
+## 2026-12-28 14:04 UTC · Complete · Automatic witness pilot
 
-Main dade2b9. Screen fresh GitHub patches via gh, find executable differences automatically, hold back tests, compare diff/text/graph on fresh Luna sessions. Next inspect available fixtures and extraction.
-Research map: Home Lab search for primary regression differential testing, reachability and empirical review studies. Check original methods and outcomes, watch proxy metrics and transfer to Rust. Distinguish local expressions from API behavior.
-14:02 UTC. Matched six of eleven selected PRs. Frozen rubric and generator in research/reviews/witness. Next run six shuffled packets from .tools/witness and score before decoding.
-
-
+- Main from `dade2b9`. [Evidence and research](../research/reviews/witness/README.md). Six of eleven selected patches yielded local numeric pairs. Six Rust primitive replays passed, six independent Luna readers returned 36 answers. One example failed caller reachability. No demonstrated diagram advantage.
+- Packets in ignored `.tools/witness`. Recheck with `python3 -B ../../research/reviews/witness/replay.py *.files` there. Next lift candidates through real callers and compare stable public outcomes before showing examples. Human validation remains open.
 
 ## 2026-12-28 13:47 UTC · Complete · Three-way Luna Low review pilot
 
