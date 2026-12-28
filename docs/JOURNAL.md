@@ -9,10 +9,10 @@ Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project prior
 - Revalidated real evidence with the current code: `.tools/embedded-graphics-832-mir-reviewed.html` and `.json` prove both sides of `bytes_per_row` while retaining `CHANGELOG.md` as uncovered; `.tools/embedded-graphics-832-roundtrip-reviewed/verify.json` proves the generated-helper roundtrip with two matching native panic observations and zero uncovered functions. The s2n-quic experiment remains open on `owner field must be a primitive scalar`, not a proof.
 - Next concrete action: save the authorized local commit and continue the full objective run through 11:29:51 UTC. No push is performed.
 
-## 2026-12-28 04:50 UTC · Active · s2n-quic MIR experiment
+## 2026-12-28 05:07 UTC · Complete · s2n-quic MIR comparison remains open
 
-- Branch `main`, current local commit `fd3361445b6253e9f84f7a41198ddf4c9da2f2be`, ahead of `origin/main` by fourteen and not pushed; UTC is 04:50:19. The next independent experiment is `aws/s2n-quic#3480`, base `a8383ab9d27c7bf5e5612bc7bb4e6e0d9bf33b60`, head `e31517de006592cc523107e1a382fe732511bf7f`. The changed timestamp code uses `Duration`, `NonZeroU64` and option conversion, so unsupported types and effects must remain visible rather than being inferred as pure scalar behavior. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
-- Next concrete action: run the materialized MIR adapter with an explicit timestamp entry, preserve the report, and inspect the exact diagnostic before deciding whether a narrow semantic extension is justified.
+- Branch `main`, current local commit `e0384bece3293aafe12cf68d24b95d0346dba803`, ahead of `origin/main` by fifteen and not pushed; UTC is 05:07:22. The materialized comparison of `aws/s2n-quic#3480`, base `a8383ab9d27c7bf5e5612bc7bb4e6e0d9bf33b60`, head `e31517de006592cc523107e1a382fe732511bf7f`, uses the shared entry `s2n_quic_core::time::timestamp::Timestamp::checked_add`. Both engines are `rustc-mir`, but the node remains opaque with `owner field must be a primitive scalar` and is open on external effects. `.tools/s2n-quic-3480-mir-checked.html` and `.json` preserve the report; no proof is claimed. The earlier head-only `try_from_duration_impl` lookup failure was not treated as a comparison result. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: continue with another supported pure correction or an explicit observation model through 11:29:51 UTC. No push is performed.
 
 ## 2026-12-28 04:48 UTC · Complete · Real PR schema roundtrip verified
 
