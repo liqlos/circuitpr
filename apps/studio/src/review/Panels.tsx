@@ -30,6 +30,14 @@ function Counts({r}:{r:Report}){
     <small>{r.elapsed_ms} мс</small></div>
 }
 
+function BuildScope({r}:{r:Report}){
+  const b=r.compiled,c=b?.config
+  if(!b)return null
+  return <span><code>{b.package}{b.target?' · '+b.target:''}</code>{c&&<> · {c.release?'release':'debug'}
+    {c.no_default_features?' · без default features':''}{!!c.features.length&&' · '+c.features.join(', ')}
+    {c.overflow_checks!=null&&' · overflow-checks '+(c.overflow_checks?'on':'off')}</>}</span>
+}
+
 function Overview({old,next,items}:{old:Schema,next:Schema,items:Scene[]}){
   const [all,showAll]=useState(false)
   const edits=next.nodes.flatMap(n=>{
@@ -134,21 +142,34 @@ export function ReviewPage(){
   const unmapped=r.fragments?.filter(f=>['unmapped','opaque','external','configuration','mixed'].includes(f.kind))??[]
   const warnings=[...r.implementation.warnings,...r.specification.warnings]
   const impl=r.implementation
+  const derived=!r.before.stored||!r.after.stored
+  const open=r.after.checks.filter(c=>c.status==='open').length
+  const refuted=r.after.checks.filter(c=>c.status==='refuted').length
+  const openDiff=impl.checks.filter(c=>c.status==='open').length
+  const compared=r.since||r.base
   return <main className="page scroll">
     <div className="page-inner">
       <div className="page-head"><div><div className="kicker"><GitPullRequest size={15}/> Сравнение версий</div>
-        <h1>{r.base}<ArrowRight/>{r.head}</h1>
+        <h1>{compared}<ArrowRight/>{r.head}</h1>
+        {r.since&&<p>Повторное сравнение после {r.since}. База PR · {r.base}
+          {r.full_changes&&' · всего файлов в PR: '+r.full_changes.length}</p>}
         {r.title&&<p>{r.title}</p>}{r.scope_note&&<p>{r.scope_note}</p>}
         {r.pr&&<a className="link" href={r.pr} target="_blank" rel="noreferrer">Открыть PR <ArrowUpRight/></a>}
       </div>
         {!boot.offline&&<button className="quiet" onClick={()=>d.setModal('newReview')}><RefreshCw/> Сравнить</button>}
       </div>
+      {(r.before.compiled||r.after.compiled)&&<div className="review-scope">
+        <div>Сборка до · <BuildScope r={r.before}/></div>
+        <div>Сборка после · <BuildScope r={r.after}/></div>
+      </div>}
       <div className="metrics">
         <div><b>{r.changes.length}</b> файлов</div><div><b>{impl.checks.filter(c=>c.status==='refuted').length}</b> различий в коде</div>
-        <div><b>{r.specification.checks.length}</b> изменений схемы</div><div className={unmapped.length?'warm':''}><b>{unmapped.length}</b> вне проверки</div>
+        <div className={openDiff||open||refuted||r.after.stopped?'warm':''}><b>{openDiff}</b> открытых сравнений кода</div><div className={unmapped.length?'warm':''}><b>{unmapped.length}</b> вне проверки</div>
       </div>
+      {!!(open||r.after.stopped)&&<Hint tone="warning">Проверки после изменения · открыто {open}{r.after.stopped?' · остановлено':''}</Hint>}
+      {!!refuted&&<Hint tone="warning">После изменения опровергнуто проверок · {refuted}</Hint>}
       <Risks items={warnings}/>
-      <TabBar names={['Поведение','Схема','Файлы','Покрытие','Подтверждения']} current={tab} choose={setTab}/>
+      <TabBar names={['Поведение',derived?'Извлечённая схема':'Схема','Файлы','Покрытие','Подтверждения']} current={tab} choose={setTab}/>
       {tab===0&&<>
         {r.observations&&<div className="read-observed"><div className="read-table"><table>
           <thead><tr>{r.observations.columns.map((s,i)=><th scope="col" key={i}>{s}</th>)}</tr></thead>
@@ -160,7 +181,8 @@ export function ReviewPage(){
         <ChangeEvidence checks={impl.checks}/>
       </>}
       {tab===1&&<>
-        {!r.specification.checks.length&&<Hint>Локальные правила в сравниваемых моделях совпадают.</Hint>}
+        {derived&&<Hint>Эти результаты зависят от исходного кода на стороне с извлечённой схемой.</Hint>}
+        {!r.specification.checks.length&&<Hint>Нет отдельных результатов сравнения правил. Проверьте охват изменений.</Hint>}
         <ChangeEvidence checks={r.specification.checks}/><Scenes items={r.specification.scenarios}/>
       </>}
       {tab===2&&<><Diff text={r.diff}/>{r.uncovered_files.map((file,i)=><div className="path-row" key={i}>{file}<span className="warm">Вне схемы</span></div>)}</>}

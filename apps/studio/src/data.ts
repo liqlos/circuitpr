@@ -56,7 +56,7 @@ export type Check = {
     intervals:Interval[],regions?:Record<string,Interval>[],exact_condition?:{predicate:Expr,smt:string},intervals_complete:boolean,queries:number,smt:string,witness?:Inputs
   },example?:Example,opposite?:Example,evidence?:Record<string,unknown>,native?:{observations:{origin:string,inputs:Inputs,expected:Run['outcome'],actual:Run['outcome'],differs:boolean|null}[]},native_error?:string
 }
-export type Report = {project:string,entry:string,scope:string,engine:string,build?:string,compiled?:{package:string},revision:string,stored:boolean,checks:Check[],required:string[],uncovered:string[],elapsed_ms:number,budget_ms:number,stopped:boolean}
+export type Report = {project:string,entry:string,scope:string,engine:string,build?:string,compiled?:{package:string,target?:string,config?:{release:boolean,overflow_checks?:boolean|null,features:string[],no_default_features:boolean}},revision:string,stored:boolean,checks:Check[],required:string[],uncovered:string[],elapsed_ms:number,budget_ms:number,stopped:boolean}
 export type Task = {id:string,current:string,checks:Check[],complete:boolean,report?:Report,error?:string}
 export type Delta = {checks:Check[],scenarios:Scene[],warnings:string[]}
 export type Preview = {examples?:Boot["expected"],from:Side,revision:string,schema:Schema,diff:string,changed:string[],before:Report,after:Report,impact:Delta,conflicts:string[],warnings:string[],ambiguities:{node:string,binding:string,difference:Check}[],ready:boolean}

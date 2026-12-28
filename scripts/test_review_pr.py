@@ -1,4 +1,5 @@
 import io
+import hashlib
 import tarfile
 import tempfile
 import unittest
@@ -6,7 +7,7 @@ from pathlib import Path
 
 from unittest.mock import Mock, call, patch
 
-from review_pr import pr_address, sha, reviewed_commit, last_review, snapshot_blobs, materialize, ensure_cargo_lockfile
+from review_pr import pr_address, sha, reviewed_commit, last_review, snapshot_blobs, materialize, ensure_cargo_lockfile, cargo_env, check_archived_lock
 
 
 class PublicPrInputTests(unittest.TestCase):
@@ -73,13 +74,17 @@ class PublicPrInputTests(unittest.TestCase):
             self.assertEqual((destination / "src/lib.rs").read_bytes(), data)
 
     @patch("review_pr.subprocess.run")
-    def test_missing_cargo_lockfile_is_generated(self, run):
-        run.return_value = Mock(returncode=0, stdout=b"", stderr=b"")
+    def test_missing_cargo_lockfile_is_resolved_explicitly(self, run):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
-            ensure_cargo_lockfile(project)
+            def generate(*args, **kwargs):
+                (project / "Cargo.lock").write_text("version = 4\n")
+                return Mock(returncode=0, stdout=b"", stderr=b"")
+            run.side_effect = generate
+            note = ensure_cargo_lockfile(project, {})
+            self.assertIn("resolved at review time", note)
             run.assert_called_once_with(
-                ["cargo", "generate-lockfile"], cwd=project, capture_output=True, timeout=180
+                ["cargo", "generate-lockfile"], cwd=project, env={}, capture_output=True, timeout=180
             )
 
     @patch("review_pr.subprocess.run")
@@ -88,27 +93,22 @@ class PublicPrInputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
             (project / "Cargo.lock").write_text("version = 4\n")
-            ensure_cargo_lockfile(project)
+            self.assertIsNone(ensure_cargo_lockfile(project, {}))
             run.assert_called_once_with(
                 ["cargo", "metadata", "--format-version", "1", "--locked"],
-                cwd=project, capture_output=True, timeout=180
+                cwd=project, env={}, capture_output=True, timeout=180
             )
 
     @patch("review_pr.subprocess.run")
-    def test_stale_cargo_lockfile_is_regenerated(self, run):
-        run.side_effect = [
-            Mock(returncode=1, stdout=b"", stderr=b"cannot update the lock file"),
-            Mock(returncode=0, stdout=b"", stderr=b""),
-        ]
+    def test_stale_cargo_lockfile_is_never_regenerated(self, run):
+        run.return_value = Mock(returncode=1, stdout=b"", stderr=b"cannot update the lock file")
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
             (project / "Cargo.lock").write_text("version = 3\n")
-            ensure_cargo_lockfile(project)
-            self.assertEqual(run.call_args_list, [
-                call(["cargo", "metadata", "--format-version", "1", "--locked"],
-                     cwd=project, capture_output=True, timeout=180),
-                call(["cargo", "generate-lockfile"], cwd=project, capture_output=True, timeout=180),
-            ])
+            with self.assertRaisesRegex(RuntimeError, "will not be regenerated"):
+                ensure_cargo_lockfile(project, {})
+            run.assert_called_once()
+            self.assertEqual((project / "Cargo.lock").read_text(), "version = 3\n")
 
     @patch("review_pr.subprocess.run")
     def test_other_cargo_metadata_errors_remain_fail_closed(self, run):
@@ -117,8 +117,40 @@ class PublicPrInputTests(unittest.TestCase):
             project = Path(tmp)
             (project / "Cargo.lock").write_text("version = 4\n")
             with self.assertRaises(RuntimeError):
-                ensure_cargo_lockfile(project)
+                ensure_cargo_lockfile(project, {})
             run.assert_called_once()
+
+    @patch.dict("review_pr.os.environ", {"RUSTUP_HOME": "/custom/rustup", "RUSTUP_TOOLCHAIN": "nightly"})
+    def test_cargo_environment_preserves_toolchain_selection(self):
+        env = cargo_env(Path("/tmp/review"))
+        self.assertEqual(env["RUSTUP_HOME"], "/custom/rustup")
+        self.assertEqual(env["RUSTUP_TOOLCHAIN"], "nightly")
+        self.assertEqual(env["HOME"], "/tmp/review")
+
+    def test_mir_requires_explicit_trust_before_network(self):
+        import subprocess
+        script = Path(__file__).with_name("review_pr.py")
+        result = subprocess.run(
+            ["python3", "-B", str(script), "https://github.com/a/b/pull/1", "--entry", "f", "--mir"],
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--mir requires --trust-builds", result.stderr)
+
+    @patch("review_pr.git")
+    def test_archive_must_preserve_tracked_lock(self, git):
+        data = b"version = 4\n"
+        digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+        git.return_value.stdout = f"100644 blob {digest}\tCargo.lock\n".encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            with self.assertRaisesRegex(RuntimeError, "missing the tracked"):
+                check_archived_lock(project, "a" * 40, project)
+            (project / "Cargo.lock").write_bytes(data)
+            check_archived_lock(project, "a" * 40, project)
+            (project / "Cargo.lock").write_bytes(b"version = 3\n")
+            with self.assertRaisesRegex(RuntimeError, "differs from the tracked"):
+                check_archived_lock(project, "a" * 40, project)
 
 
 if __name__ == "__main__":

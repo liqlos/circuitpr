@@ -16,7 +16,9 @@ A `trace` node has `behavior.states` with entry index 0. States contain action k
 
 ## Computed values
 
-**Ordinary `verify --mir` works without `rustc-dev`.** It reads Cargo's textual MIR. The [optional compiler driver](../compiler/README.md) adds definition checks and provides typed data for the separate revision experiment.
+<a id="compiler-identity"></a>
+
+**Ordinary `verify --mir` works without `rustc-dev`.** It reads Cargo's textual MIR. The [optional compiler driver](../compiler/README.md) adds definition checks and provides typed data for the separate revision experiment. To prove standard `min` and `max` calls, build it with `compiler/build.sh` and export `CIRCUIT_RUSTC="$PWD/compiler/target/release/circuit-rustc"` from the repository root. Missing or ambiguous evidence leaves the proof open.
 
 For a trusted Ratatui checkout without a saved model, try the following.
 

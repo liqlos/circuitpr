@@ -447,8 +447,11 @@ pub fn compare_files(
             .context("Не удалось прочитать базовую MIR-версию")?;
         let mut b = Workspace::from(new, Some(new_schema), scope.entry)
             .context("Не удалось прочитать новую MIR-версию")?;
-        a.raw = a.view.schema.clone();
-        b.raw = b.view.schema.clone();
+        // This mode compares two MIR projections even if the snapshots include circuit.json.
+        for workspace in [&mut a, &mut b] {
+            workspace.view.stored = false;
+            workspace.raw = workspace.view.schema.clone();
+        }
         (b, a)
     } else {
         (
@@ -498,7 +501,11 @@ pub fn compare_files(
                 .push(format!("Потеряно подтверждение {}", c.node));
         }
     }
-    if !a.view.stored || !b.view.stored {
+    if mir.is_some() {
+        implementation.warnings.push(
+            "Обе схемы извлечены из MIR. Сравнения кода и схем используют одни и те же данные. Сохранённые спецификации здесь не проверялись.".into(),
+        );
+    } else if !a.view.stored || !b.view.stored {
         implementation.warnings.push(
             "Хотя бы одна схема извлечена на лету. Сохранённой спецификации для этой стороны нет."
                 .into(),

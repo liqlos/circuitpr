@@ -304,6 +304,7 @@ summary small{margin-left:auto}
 .page-head h1{overflow-wrap:anywhere}
 .page-head h1 svg{color:var(--muted)}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--border);padding:16px 0}
+.review-scope{display:grid;gap:5px;margin:12px 0;color:var(--muted);font-size:13px}
 .metrics div{font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted)}
 .metrics div+div{border-left:1px solid var(--border)}
 .metrics b{font-size:20px;color:var(--txt)}

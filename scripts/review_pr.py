@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Review a public GitHub PR in a temporary, read-only bare repository."""
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -235,27 +236,57 @@ def materialize(repo, sha, destination, limit):
     check_disk(destination.parent, limit)
 
 
-def ensure_cargo_lockfile(project):
-    if (project / "Cargo.lock").is_file():
+def ensure_cargo_lockfile(project, env):
+    lock = project / "Cargo.lock"
+    if lock.is_file():
         result = subprocess.run(
             ["cargo", "metadata", "--format-version", "1", "--locked"],
             cwd=project,
+            env=env,
             capture_output=True,
             timeout=180,
         )
         if result.returncode == 0:
-            return
+            return None
         message = (result.stdout + result.stderr).decode(errors="replace")
-        if "cannot update the lock file" not in message:
-            raise RuntimeError("Cargo metadata: " + message.strip()[-800:])
+        raise RuntimeError("Cargo metadata failed with the supplied Cargo.lock; it will not be regenerated: "
+                           + message.strip()[-800:])
     result = subprocess.run(
         ["cargo", "generate-lockfile"],
         cwd=project,
+        env=env,
         capture_output=True,
         timeout=180,
     )
-    if result.returncode:
+    if result.returncode or not lock.is_file():
         raise RuntimeError("Cargo lockfile: " + result.stderr.decode(errors="replace").strip()[-800:])
+    return "Cargo.lock was absent; dependencies were resolved at review time and may differ from the original build"
+
+
+def check_archived_lock(root, rev, project):
+    row = git(root, ["ls-tree", rev, "--", "Cargo.lock"], offline=True).stdout
+    lock = project / "Cargo.lock"
+    if not row:
+        if lock.exists() or lock.is_symlink():
+            raise RuntimeError("Archive contains an untracked Cargo.lock")
+        return
+    fields = row.split()
+    if len(fields) != 4 or fields[:2] not in ([b"100644", b"blob"], [b"100755", b"blob"]):
+        raise RuntimeError("Tracked Cargo.lock is not a regular file")
+    if lock.is_symlink() or not lock.is_file():
+        raise RuntimeError("Archive is missing the tracked Cargo.lock")
+    data = lock.read_bytes()
+    digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest().encode()
+    if digest != fields[2]:
+        raise RuntimeError("Archived Cargo.lock differs from the tracked file")
+
+
+def cargo_env(root):
+    env = git_env(root, offline=True)
+    env["CARGO_HOME"] = os.environ.get("CARGO_HOME", str(Path.home() / ".cargo"))
+    env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", str(Path.home() / ".rustup"))
+    env["RUSTUP_SKIP_UPDATE_CHECK"] = "1"
+    return env
 
 
 def hydrate(root, hashes, limit):
@@ -280,6 +311,7 @@ def main():
     parser.add_argument("--report", type=Path, help="Write the schema diff JSON report")
     parser.add_argument("--entry", help="Explicit Rust symbol for the schema diff")
     parser.add_argument("--mir", action="store_true", help="Compare materialized projects using MIR builds")
+    parser.add_argument("--trust-builds", action="store_true", help="Authorize Cargo to run code from both PR revisions and dependencies")
     parser.add_argument("--package", help="Cargo package for MIR builds")
     parser.add_argument("--since", help="Commit SHA, review/comment URL or last-review (latest other User account)")
     parser.add_argument("--against-current", action="store_true", help="Use the current target branch for an unmerged PR")
@@ -306,6 +338,10 @@ def main():
         raise ValueError("--entry must not be empty")
     if args.mir and not args.entry:
         raise ValueError("--mir requires --entry")
+    if args.mir and not args.trust_builds:
+        raise ValueError("--mir requires --trust-builds because Cargo may execute PR code and dependencies")
+    if args.trust_builds and not args.mir:
+        raise ValueError("--trust-builds requires --mir")
     if args.package and not args.mir:
         raise ValueError("--package requires --mir")
     binary = args.bin.expanduser().resolve()
@@ -401,8 +437,12 @@ def main():
             head_project = project_root / "head-project"
             materialize(repo, since or base, base_project, limit)
             materialize(repo, head, head_project, limit)
-            ensure_cargo_lockfile(base_project)
-            ensure_cargo_lockfile(head_project)
+            env = cargo_env(root)
+            for label, rev, project in (("Base", since or base, base_project), ("Head", head, head_project)):
+                check_archived_lock(root, rev, project)
+                assumption = ensure_cargo_lockfile(project, env)
+                if assumption:
+                    notes.append(f"{label}: {assumption}")
         else:
             if args.entry:
                 hashes.update(snapshot_blobs(root, since or base, limit))
@@ -447,14 +487,8 @@ def main():
             cmd.extend(["--html", str(args.html.resolve())])
         if args.budget:
             cmd.append("--budget=" + args.budget)
-        env = git_env(root, offline=True)
-        if args.mir:
-            env["CARGO_HOME"] = os.environ.get("CARGO_HOME", str(Path.home() / ".cargo"))
-            env["RUSTUP_TOOLCHAIN"] = os.environ.get("RUSTUP_TOOLCHAIN", "stable")
-            env["RUSTUP_SKIP_UPDATE_CHECK"] = "1"
-            toolchain_bin = Path.home() / ".rustup" / "toolchains" / env["RUSTUP_TOOLCHAIN"] / "bin"
-            if toolchain_bin.is_dir():
-                env["PATH"] = str(toolchain_bin) + os.pathsep + env.get("PATH", "")
+        if not args.mir:
+            env = git_env(root, offline=True)
         result = subprocess.run(cmd, env=env)
         requested = 0 if args.mir else len(hashes)
         print(f"Git data {size / 1024 / 1024:.1f} MiB, {requested} requested blobs, "

@@ -17,7 +17,7 @@ Install Z3 on PATH or point `CIRCUIT_Z3` at the executable. The CLI also checks 
 
 ## Which build do I need?
 
-The CLI supports manual blocks and Rust generation, with partial extraction and verification of computations, transitions and traces. The typed MIR comparison across revisions is experimental. Cross-build proof reuse remains a [research goal](ROADMAP.md). The [v6 design](design/CircuitPR-v6.md) includes proposed commands and screens.
+The CLI supports manual blocks and Rust generation, with partial extraction and verification of computations, transitions and traces. The typed MIR comparison across revisions is experimental. The [compiler experiment](../compiler/README.md#direct-calls-and-reuse) can reuse selected results in memory across builds. The [v6 design](design/CircuitPR-v6.md) describes the intended experience.
 
 | Task | Requirements |
 | --- | --- |
@@ -25,6 +25,8 @@ The CLI supports manual blocks and Rust generation, with partial extraction and 
 | Inspect a local diff without a diagram | The built CLI and Git. Run `./target/release/circuit -C /path/to/repo review --base HEAD --html changes.html` from the CircuitPR root. |
 | Run ordinary `verify --mir` against a diagram | Cargo and rustc on a trusted project, plus Z3 for symbolic checks. **No `rustc-dev` required.** |
 | Bind definitions with the optional driver or compare typed MIR between revisions | [Build the driver](../compiler/README.md#local-checks) with matching `rustc-dev`. Only the full PR matrix requires the macOS build script. |
+
+Calls such as `min` and `max` need [compiler identity checks](RUST.md#compiler-identity). Missing or ambiguous evidence leaves those obligations open.
 
 ## Review a pull request
 
@@ -46,12 +48,14 @@ python3 -B scripts/review_pr.py "$PR_URL" --entry 'module::function' \
 
 `--entry` is required in this mode so an unrelated fallback function cannot become the diagram. The report retains the PR URL, title, review event, selected `--since` revision, optional observations, source locations, uncovered files and open checks. This first mode is source-lifted; an `engine` value of `source` is not a MIR proof.
 
-For a fully MIR-backed comparison, add `--mir` and the Cargo package. The loader materializes both project archives and invokes matching builds and MIR extraction on each side:
+For a MIR-backed comparison of trusted revisions, add `--mir`, `--trust-builds` and the Cargo package. The trust flag authorizes Cargo to run code from both revisions and their dependencies, including build scripts and procedural macros. Review the projects before granting it. The loader materializes both project archives and invokes builds and MIR extraction on each side.
 
 ```sh
 python3 -B scripts/review_pr.py "$PR_URL" --entry 'module::function' \
-  --mir --package 'package-name' --html "$out/pr-mir.html" --report "$out/pr-mir.json"
+  --mir --trust-builds --package 'package-name' --html "$out/pr-mir.html" --report "$out/pr-mir.json"
 ```
+
+The loader preserves the selected Rust toolchain and checks any tracked root `Cargo.lock` with `--locked`. A stale or unavailable lockfile stops the build. If the revision has no tracked lockfile, Cargo resolves one in the temporary archive and the report records that assumption. The resulting dependencies can differ from the original build and from the other revision. The source-only modes do not invoke Cargo.
 
 `circuit diff` also accepts `--base-dir` and `--head-dir` for already materialized projects. An `engine` value of `rustc-mir` identifies build-backed checks; unsupported effects and other open coverage remain explicitly open.
 
@@ -135,6 +139,6 @@ The optional local intent experiment `python3 -B scripts/test_mlx_intent.py` req
 | UI and navigation | [Studio](../apps/studio/src), [server](../apps/circuit/src/web.rs), [VS Code](../apps/vscode/README.md) | [Studio tests](../apps/studio/tests), [extension tests](../apps/vscode/test.js) |
 | Compiler integration | [Driver and interpreter](../compiler/README.md) | [Compiler experiments](../research/compiler/README.md) |
 | Product and review research | [Workflow studies](../research/workflow/README.md), [case studies](../research/reviews/README.md) | [Frozen reviewer scores](../research/reviews/scores.py) and [ripgrep](../research/ripgrep/README.md) |
-| Intended behavior | [Current design](design/CircuitPR-v6.md), [historical v5](archive/CircuitPR-v5.md) | [Roadmap](ROADMAP.md) and [offline reports](demos/README.md) |
+| Intended behavior | [Current design](design/CircuitPR-v6.md) | [Roadmap](ROADMAP.md) and [offline reports](demos/README.md) |
 
 Git history begins with the existing implementation in `66b8e78` and research inputs in `0b629ab`. Use `git log --oneline before-rustc-driver..HEAD` to inspect the compiler work. The [manifest](../research/workflow/pairs.json) records source revisions and changed files. Review fixtures contain only changed files. Package builds require full snapshots. Clones, build products, npm dependencies and studio state are local. Preserve the tracked reports with the prototype. Raw reviewer prompts and recorded responses retain their original languages for reproducibility.

@@ -1235,6 +1235,9 @@ pub fn run() -> Result<u8> {
                 mir || (base_dir.is_none() && head_dir.is_none()),
                 "Materialized directories require --mir"
             );
+            if !mir {
+                build.ensure_default()?;
+            }
             let mut d = if mir {
                 let base_dir = base_dir.context("--mir requires --base-dir")?;
                 let head_dir = head_dir.context("--mir requires --head-dir")?;
@@ -1260,7 +1263,7 @@ pub fn run() -> Result<u8> {
                         head: &head,
                         entry: &entry,
                     },
-                    budget,
+                    deadline.saturating_duration_since(Instant::now()),
                     Some((&old_build, &new_build)),
                 )?;
                 if let Some(since) = since {
@@ -1291,7 +1294,18 @@ pub fn run() -> Result<u8> {
             if json {
                 print_json(&d)?;
             } else {
-                println!("{} → {} · {} файлов", d.base, d.head, d.changes.len());
+                println!(
+                    "{} → {} · {} файлов",
+                    d.since.as_ref().unwrap_or(&d.base),
+                    d.head,
+                    d.changes.len()
+                );
+                if let Some(scope) = &d.scope_note {
+                    println!("{scope}");
+                }
+                for warning in &d.implementation.warnings {
+                    println!("  ! {warning}");
+                }
                 println!("Сравнение реализаций");
                 summary(&d.implementation.checks);
                 println!("Сравнение схем");
