@@ -2,6 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 19:43 UTC · Active · Cross-module authoring trial
+
+- Main from de8cac7. The user requested one clean MIT commit for the public release. Confirmed origin/main and checked that the two local commits only touch README.md, LICENSE and this journal. Ten-head verification is complete. The live serde_json experiment under .tools/handoff has two stage-three handoffs ready. Next run the independent oracle and verify public access to MIT. Human review pilot remains deferred.
+
 ## 2026-12-28 19:35 UTC · Complete · Public release and editing comparison
 
 - Main from 80f928b. Published 80be0cf to origin/main, changed GitHub visibility and description and confirmed public metadata anonymously. README.md, docs/ROADMAP.md, inventory demo and research/workflow updated. Gitleaks found no leaks in 71 commits. Twenty-four isolated agent sessions submitted 60 changes to four small libraries. Every method retained manual code and selected the same reading of the ambiguous input. Strict MIR proved 9/12 after hand edits. Recheck with CARGO_NET_OFFLINE=true python3 -B research/workflow/editing/score.py and Z3 on PATH. Ignored .tools/edit-pilot/scores.json is local, archived submissions are tracked. Next decision is the deferred maintainer pilot in docs/ROADMAP.md.

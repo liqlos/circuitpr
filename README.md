@@ -33,3 +33,7 @@ Schema editing remains experimental. The most useful output so far is a small pr
 Start with the [build guide](docs/GUIDE.md#build-the-prototype). The [inventory example](examples/inventory/README.md) runs locally. Review third-party builds before authorizing execution. The checker covers selected Rust constructs and observations. Unsupported checks stay open.
 
 [Agent setup](docs/GUIDE.md#build-the-prototype) · [Roadmap](docs/ROADMAP.md) · [Design](docs/design/CircuitPR-v6.md) · [Related tools](research/workflow/README.md#existing-tools) · [Results](research/compiler/README.md)
+
+## License
+
+CircuitPR is available under the [MIT License](LICENSE). You can use, modify and distribute the prototype, including commercially. Keep the copyright and permission notices in copies or substantial portions. Third-party code, fixtures and datasets retain their own terms.
