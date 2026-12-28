@@ -527,7 +527,7 @@ fn write_formula_inner(expr: &Expr, out: &mut String) {
                     write_formula(x, out);
                     out.push(')');
                 }
-                ("min" | "max", [x, y]) => {
+                ("min" | "max" | "div_ceil", [x, y]) => {
                     out.push_str(op);
                     out.push('(');
                     write_formula(x, out);

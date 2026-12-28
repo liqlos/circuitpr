@@ -232,7 +232,8 @@ fn infer_op_inner(
         }
         "min" | "max" | "add_exact" | "sub_exact" | "mul_exact" | "add_wrapping"
         | "sub_wrapping" | "mul_wrapping" | "add_saturating" | "sub_saturating"
-        | "mul_saturating" | "div" | "rem" | "bitand" | "bitor" | "bitxor" | "shl" | "shr" => {
+        | "mul_saturating" | "div" | "rem" | "div_ceil" | "bitand" | "bitor" | "bitxor" | "shl"
+        | "shr" => {
             arity(2)?;
             same()?;
             if !scalar(&ts[0]) || ts[0] == "bool" {
@@ -581,6 +582,13 @@ fn arithmetic(op: &str, v: &[Value]) -> Result<Value, Failure> {
                     })
                     .clamp(bounds.0, bounds.1),
             ));
+        }
+        "div_ceil" if !t.starts_with('i') => {
+            if b == 0 {
+                return Err(Failure::Panic("division by zero or overflow".into()));
+            }
+            let quotient = a / b;
+            if a % b == 0 { quotient } else { quotient + 1 }
         }
         "div" | "rem" => {
             if b == 0 || (t.starts_with('i') && a == bounds.0 && b == -1) {
@@ -1171,6 +1179,7 @@ fn emit_op_inner(
             };
             format!("({}).{method}_{verb}({}){suffix}", x()?, y()?)
         }
+        "div_ceil" => format!("({}).div_ceil({})", x()?, y()?),
         "div" | "rem" => format!(
             "({}).checked_{}({}).expect(\"division by zero or overflow\")",
             x()?,

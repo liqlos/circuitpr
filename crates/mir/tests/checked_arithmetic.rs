@@ -26,6 +26,7 @@ pub fn sub(x:u32,y:u32)->u32 { x.checked_sub(y).expect("overflow") }
 pub fn mul(x:u32,y:u32)->u32 { x.checked_mul(y).expect("overflow") }
 pub fn div(x:u32,y:u32)->u32 { x.checked_div(y).expect("undefined") }
 pub fn rem(x:u32,y:u32)->u32 { x.checked_rem(y).expect("undefined") }
+pub fn ceil(x:u32,y:u32)->u32 { x.div_ceil(y) }
 pub fn signed_div(x:i32,y:i32)->i32 { x.checked_div(y).expect("undefined") }
 pub fn signed_rem(x:i32,y:i32)->i32 { x.checked_rem(y).expect("undefined") }
 pub fn signed(x:i32,y:i32)->i32 { x.checked_sub(y).expect("overflow") }
@@ -45,7 +46,7 @@ pub fn rebate(x:u32)->u32 {
             .success()
     );
     let text = fs::read_to_string(&mir).unwrap();
-    for name in ["add", "sub", "mul", "div", "rem", "ignored"] {
+    for name in ["add", "sub", "mul", "div", "rem", "ceil", "ignored"] {
         let extracted = parse(&text, name);
         assert!(
             extracted.schema.is_some(),
@@ -67,6 +68,13 @@ pub fn rebate(x:u32)->u32 {
                 "mul" => x.checked_mul(y),
                 "div" => x.checked_div(y),
                 "rem" => x.checked_rem(y),
+                "ceil" => x.checked_div(y).map(|quotient| {
+                    if x.checked_rem(y) == Some(0) {
+                        quotient
+                    } else {
+                        quotient + 1
+                    }
+                }),
                 "ignored" => Some(x),
                 _ => unreachable!(),
             };

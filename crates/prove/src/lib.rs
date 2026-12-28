@@ -808,6 +808,22 @@ fn eval_op_inner(
         }
         return Ok(make(ty, sat, ok));
     }
+    if op == "div_ceil" {
+        if s {
+            return Err("signed div_ceil is unsupported".into());
+        }
+        let zero = format!("(_ bv0 {n})");
+        let one = format!("(_ bv1 {n})");
+        let quotient = format!("(bvudiv {} {})", a.text, b.text);
+        let remainder = format!("(bvurem {} {})", a.text, b.text);
+        let increment = format!("(ite (= {remainder} {zero}) {zero} {one})");
+        let value = format!("(bvadd {quotient} {increment})");
+        return Ok(make(
+            a.ty.clone(),
+            value,
+            conj([ok, format!("(not (= {} {zero}))", b.text)]),
+        ));
+    }
     if op == "div" || op == "rem" {
         let o = match (op, s) {
             ("div", true) => "bvsdiv",

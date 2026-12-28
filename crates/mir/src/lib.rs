@@ -679,6 +679,7 @@ fn scalar_method(
             "wrapping_add" => "add_wrapping",
             "wrapping_sub" => "sub_wrapping",
             "wrapping_mul" => "mul_wrapping",
+            "div_ceil" if !ty.starts_with('i') => "div_ceil",
             _ => return Ok(None),
         };
         (ty, op)

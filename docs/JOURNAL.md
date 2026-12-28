@@ -2,6 +2,13 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 04:31 UTC · Complete · Unsigned div_ceil and fresh PR proof
+
+- Branch `main`, current local commit `77bfad46dc88c13068b551085bccfa4b231f2f30`, ahead of `origin/main` by nine and not pushed; UTC is 04:31:13. Added unsigned `div_ceil` support to MIR extraction, execution, schema validation, SMT translation and code emission, with native arithmetic regressions. Changed paths for this checkpoint: `crates/mir/src/lib.rs`, `crates/mir/tests/checked_arithmetic.rs`, `crates/execute/src/lib.rs`, `crates/execute/src/formula.rs`, `crates/prove/src/lib.rs`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- A solver-backed Home Lab run of `embedded-graphics/embedded-graphics#832` now proves `image::image_raw::bytes_per_row` on both sides for `x86_64-unknown-linux-gnu`; reports are `.tools/embedded-graphics-832-mir-final.html` and `.json`. The same run on `i686-unknown-linux-gnu` remains open with `result types differ`, because the base returns 32-bit `usize` and the head returns `u64`; `.tools/embedded-graphics-832-mir-i686.html` and `.json` preserve that distinction. A native 32-bit executable probe could not link because 32-bit libc development files are absent, so no native 32-bit result is claimed.
+- Final verification passed after replacing the test's manual checked division with `checked_div`/`checked_rem`: full `cargo test --workspace -- --include-ignored`, root clippy, focused arithmetic regression, Python suites, formatting and diff checks. The earlier clippy warning was addressed rather than suppressed.
+- Next concrete action: save the authorized local commit and continue through 11:29:51 UTC without promoting the open 32-bit comparison to a proof.
+
 ## 2026-12-28 04:25 UTC · Complete · Target-aware MIR normalization verified
 
 - Branch `main`, current local commit `79fa1bce2a81202b8cbdb69c85eaafe1aa6c6498`, ahead of `origin/main` by eight and not pushed; UTC is 04:25:44. Added target-aware `usize` normalization in `crates/mir/src/lib.rs`, used by `apps/circuit/src/verification/verify.rs`, with 32-bit and 64-bit regression coverage in `crates/mir/tests/extraction.rs`. An initial broader normalization also changed MIR `isize` discriminants and caused two native failures; the final change leaves `isize` untouched, and those regressions pass again. Changed paths for this checkpoint: `crates/mir/src/lib.rs`, `crates/mir/tests/extraction.rs`, `apps/circuit/src/verification/verify.rs`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
