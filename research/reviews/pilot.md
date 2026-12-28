@@ -1,6 +1,6 @@
 # Developer pilot protocol
 
-Status: protocol and blind materials are prepared. No human pilot session or human result is claimed yet. The owner was offered a nonblocking invitation; autonomous technical work continues independently.
+Status: protocol and blind materials are prepared. No human pilot session or human result is claimed yet. The owner was offered a nonblocking invitation, then requested uninterrupted autonomous work without questions at 2026-12-28 03:12 UTC; the pilot is deferred and autonomous technical work continues independently.
 
 ## Cohort
 
@@ -12,7 +12,7 @@ Each new review uses a different system and a complex, known-correction change. 
 | `python/cpython#164775` | C/Python interpreter; unbound `super()` lookups after specialization. Base `ac79f3d151703cd216fab9d283960adb489310cf`, head `5ee238ac0515a63f57bb9d04d76f0e305e99ef94`. | `.tools/cpython-164775-review.html`; the PR adds `Lib/test/test_super.py` coverage. | Source-level review only. No Rust schema or MIR claim. |
 | `llvm/llvm-project#256657` | C++ vectorizer; freeze induction steps that may be poison. GitHub PR base `b2a99071d764f2f65aa5b4e0bac0e7fae0b8ba47`, head `4cf22bfccaf37211ba6f24a07bff85eb93a2991d`; the loader reports merge base `4062d54faf9dc528266f767af376dbe273c494f1`. | `.tools/llvm-256657-review.html`; the PR adds `induction-step-maybe-poison.ll` and related tests. | Source-level review only. No Rust schema or MIR claim. |
 
-`rust-lang/rust#168260` and `embassy-rs/embassy#7900` remain in the rotating reserve cohort. Their source-lifting limitations are recorded in the journal rather than hidden.
+Additional fresh source/action cases are `dimforge/rapier#1007` (base `b82079ac41310a8af438af95b49b8fa551ce650f`, head `6ae357825d13f312971f47f98ed378a0340f5fe0`) with `.tools/rapier-1007-review.html`, and `dimforge/rapier#1014` (base `af33273434ac2655767ecba974f17043c4089563`, head `e92bfcafbf8225025694ce61b2304c1fc6fab2c4`) with `.tools/rapier-1014-review.html`. Their automatic reports show action differences but leave scalar models open. `rust-lang/rust#168260` and `embassy-rs/embassy#7900` remain in the rotating reserve cohort. Their source-lifting limitations are recorded in the journal rather than hidden.
 
 ## Protocol
 

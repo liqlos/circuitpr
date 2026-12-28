@@ -1770,14 +1770,13 @@ fn run_block(
                                 (method == "min" || method == "max").then_some((ty, method))
                             })
                     })
-                    .filter(|(ty, method)| scalar_type(*ty) && matches!(*method, "min" | "max"));
-                if let Some((ty, _)) = primitive_ord {
-                    if raw_args.len() != 2
+                    .filter(|(ty, method)| scalar_type(ty) && matches!(*method, "min" | "max"));
+                if let Some((ty, _)) = primitive_ord
+                    && (raw_args.len() != 2
                         || f.locals.get(dst).map(String::as_str) != Some(ty)
-                        || raw_args.iter().any(|arg| operand_type(arg, f) != Some(ty))
-                    {
-                        return Err(err("inconsistent or unsupported Ord call".into()));
-                    }
+                        || raw_args.iter().any(|arg| operand_type(arg, f) != Some(ty)))
+                {
+                    return Err(err("inconsistent or unsupported Ord call".into()));
                 }
                 let expr = if let Some(ty) = then_some {
                     if raw_args.len() != 2

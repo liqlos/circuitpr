@@ -2,6 +2,33 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 03:15 UTC · Active · Autonomous verification and cohort update
+
+- Branch `main`, current local commit `93eafc0640fa1e74201e87eb818030dd83472852`, ahead of `origin/main` by two and not pushed; UTC is 03:15:46. Final verification after the clippy fix passed: full `cargo test --workspace -- --include-ignored`, root `cargo clippy --workspace --all-targets`, correctly configured driver clippy, 31 compiler Python tests, 9 compiler measurement tests, `cargo fmt --check` and `git diff --check`. The owner’s no-questions direction remains active; the developer pilot is deferred with no human result. Added Rapier #1007 and #1014 automatic reports to the rotating cohort in `research/reviews/pilot.md`; their action differences remain distinct from open scalar models. Changed paths for this checkpoint: `crates/mir/src/lib.rs`, `research/reviews/pilot.md`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: save the authorized local commit, then continue with a focused pure scalar or materialized MIR experiment and a model-free review at 10:12:10 UTC. No push is performed.
+
+## 2026-12-28 03:14 UTC · Active · Clippy findings addressed
+
+- Branch `main`, current local commit `93eafc0640fa1e74201e87eb818030dd83472852`, ahead of `origin/main` by two and not pushed; UTC is 03:14:00. Root `cargo clippy --workspace --all-targets` found two warnings in the new MIR guard: `explicit_auto_deref` and `collapsible_if`. Replaced the explicit dereference and collapsed the nested condition without changing semantics. Changed paths for this checkpoint: `crates/mir/src/lib.rs`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- The compiler Python suite passed all 31 tests. The first direct driver clippy invocation was not a valid driver check because `CIRCUIT_VERSION`, `CIRCUIT_SYSROOT` and the nightly/rustc-private environment were not supplied; it is not counted as a passing result.
+- Next concrete action: rerun focused MIR tests, root clippy, formatting and the correctly configured driver checks. Continue autonomous work without owner questions.
+
+## 2026-12-28 03:12 UTC · Active · Owner requires uninterrupted autonomous work
+
+- Branch `main`, current local commit `93eafc0640fa1e74201e87eb818030dd83472852`, ahead of `origin/main` by two and not pushed; UTC is 03:12:11. The owner asked for autonomous work without questions or stopping for answers and is going to sleep. The pilot invitation is therefore deferred; no human judgment, approval, timing, repair or voluntary-return result is claimed. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Continue the eight-hour run through 10:12:10 UTC without asking the owner to answer pages or messages. Preserve the existing local commits and generated archives. Next continue technical work on a focused pure scalar PR or materialized MIR comparison, and record a model-free review at the planned boundary.
+
+## 2026-12-28 03:08 UTC · Active · Developer pilot session started
+
+- Branch `main`, current local commit `93eafc0640fa1e74201e87eb818030dd83472852`, ahead of `origin/main` by two and not pushed; UTC is 03:08:08. The owner accepted the nonblocking invitation for a short developer pilot. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Pilot material is the fresh `apache/datafusion#28730` case: ordinary PR diff plus `.tools/datafusion-28730-observed-v2.html` and `.tools/datafusion-28730-observed-v2.json`. The answer key and later discussion remain hidden during the judgment. The session will record behavior judgment, approval, active review time, manual repair and voluntary return; no result is inferred before the owner responds.
+- Next concrete action: present the blind comparison, capture the response and UTC endpoints, then write the pilot outcome separately from technical verification.
+
+## 2026-12-28 03:02 UTC · Blocked · DataFusion MIR comparison remains open
+
+- Branch `main`, current local commit `93eafc0640fa1e74201e87eb818030dd83472852`, ahead of `origin/main` by two and not pushed; UTC is 03:02:28. The base DataFusion MIR verification initially did not finish within a 30-second budget (`.tools/datafusion-28730-base-mir.json`). A 300-second run completed the build (`.tools/datafusion-28730-base-mir-300s.json`), but `datafusion_physical_plan::joins::cross_join::stats_cartesian_product` remains `OPEN` because the node declares external effects and requires a separate observation model. No head-side MIR comparison or proof is claimed. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: either select a pure scalar function from another fresh PR for a focused MIR pair or implement materialized base/head MIR extraction with matching build identities. Keep the current DataFusion source-lifted report and native observations as separate evidence.
+
 ## 2026-12-28 03:02 UTC · Complete · Pilot protocol and diverse cohort saved
 
 - Branch `main`, current local commit `0d8999ddce80ef395776e5133c567117d91dbc43` before this documentation commit; UTC is 03:02:07. Added `research/reviews/pilot.md` with a blind protocol, exact fresh cohort revisions, reproduction commands and pending measures for incorrect approvals, review time, manual repair and voluntary return. Updated `docs/ROADMAP.md` to link the plan and explicitly state that no human result is claimed. Changed paths also include `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
