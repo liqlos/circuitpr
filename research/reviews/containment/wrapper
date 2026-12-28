@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eu
+if [[ -n "${CARGO_PRIMARY_PACKAGE:-}" || "${CARGO_MANIFEST_DIR:-}" == /tmp/src/* ]] && [[ " $* " != *" --crate-name build_script_build "* ]];then
+export RUSTC_BOOTSTRAP=1
+exec "$@" -Zmir-opt-level=0 -Zmir-include-spans=yes --emit=mir=/trial/"${CARGO_CRATE_NAME:-lib}"-$$.mir
+fi
+exec "$@"

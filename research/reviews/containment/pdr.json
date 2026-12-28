@@ -1,0 +1,52 @@
+{
+  "clap-6575": {
+    "original": "safe",
+    "rename": "safe",
+    "omit": "safe",
+    "swap": "violated",
+    "condition": "safe",
+    "caption": "safe",
+    "loose": "safe",
+    "any_order": "violated"
+  },
+  "1394": {
+    "original": "safe",
+    "rename": "safe",
+    "omit": "violated",
+    "swap": "violated",
+    "condition": "safe",
+    "caption": "safe",
+    "loose": "violated",
+    "any_order": "violated"
+  },
+  "rust-url-1194": {
+    "original": "safe",
+    "rename": "safe",
+    "omit": "violated",
+    "swap": "safe",
+    "condition": "safe",
+    "caption": "safe",
+    "loose": "violated",
+    "any_order": "violated"
+  },
+  "ratatui-3060": {
+    "original": "safe",
+    "rename": "safe",
+    "omit": "violated",
+    "swap": "violated",
+    "condition": "safe",
+    "caption": "safe",
+    "loose": "violated",
+    "any_order": "violated"
+  },
+  "pulldown-cmark-1194": {
+    "original": "safe",
+    "rename": "safe",
+    "omit": "violated",
+    "swap": "violated",
+    "condition": "safe",
+    "caption": "safe",
+    "loose": "violated",
+    "any_order": "violated"
+  }
+}

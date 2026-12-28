@@ -1,0 +1,11 @@
+{
+  "clap-6575": {
+    "remove_overrides": {
+      "init": 12,
+      "push": 30,
+      "branch": 39,
+      "empty": 41,
+      "full": 40
+    }
+  }
+}

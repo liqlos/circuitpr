@@ -6,6 +6,8 @@ Archive a case with its sources, results and licenses when it is retired from ev
 
 [Blind diagram study](diagram-check/README.md) tests five generated diagrams against real PR executions and deliberately incorrect variants. It includes exact replay paths and readable diagrams.
 
+[Extra paths](containment/README.md) compares those diagrams with compiler control flow and cross-checks the results with hardware verification tools.
+
 [Public replay](public-replay/README.md) reports execution on two revisions and a three-arm comparison.
 
 [Automatic witness follow-up](witness/README.md) tests generated numeric examples and documents an unreachable input.

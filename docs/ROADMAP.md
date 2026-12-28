@@ -6,7 +6,7 @@
 
 The [public replay study](../research/reviews/public-replay/README.md) gives us concrete calls for the first sessions. Start with an inline text example and offer the branching view on demand. Ask the reviewer to predict an unseen adjacent input, then run it. Record unsupported calls as well as successful imports.
 
-The [diagram fault study](../research/reviews/diagram-check/README.md) found witnesses for missing and reordered actions. Preserve the underlying action set across visual folds. In the next diagram study, predict a concrete value or effect through a public caller, and compare the prediction to an observation on a previously unseen input. Treat extra allowed paths as open until independently resolved.
+The [diagram fault study](../research/reviews/diagram-check/README.md) found witnesses for missing and reordered actions. Preserve the underlying action set across visual folds. In the next diagram study, predict a concrete value or effect through a public caller, and compare the prediction to an observation on a previously unseen input. Use [compiler path checks](../research/reviews/containment/README.md) for impossible orders. Test shared guards, collection counts and call boundaries on unseen code before trusting data-dependent paths.
 
 ### Run the review pilot before expanding the engine
 

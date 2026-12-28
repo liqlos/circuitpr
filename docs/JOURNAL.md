@@ -2,9 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
-## 2026-12-28 15:34 UTC · Active · Diagram overreach
+## 2026-12-28 15:52 UTC · Complete · Extra paths in diagrams
 
-- Main from `84f8e8c`. User requests hardware review methods and replay on five prior PRs. Primary material: EQY safe replacement, SBY, IC3 and processor refinement. Added trial markers under .tools/inclusion and protocol under research/reviews/containment. Five instrumented test builds passed. One prior optional loop deletion looks vacuous. Next extract compiler graphs, certify product results against controls and write evidence. Compare log hashes with diagram-check/paths.json.gz and keep scope open beyond projections. Local only.
+- Main from `84f8e8c`. Protocol in `06a9100`. [Study and replay](../research/reviews/containment/README.md) plus review index and roadmap. Rebuilt marked suites, 2,419 passes and 748 matching hit sequences. Fixed duplicate workspace dumps by requiring equal graphs and resumed from .tools/inclusion/verified. Product and ABC agreed on 40 comparisons after correcting the observation alphabet. Nine genuine broadenings refuted, one redundant edit. Exploratory vector refinement found a path in the original clap diagram. Seven controls passed. Compiler 33 and native 13 checks passed.
+- Run `python3 -B experiment.py` and `python3 -B refine.py` from research/reviews/containment. Raw MIR and ABC logs stay local under ignored .tools/inclusion. Next freeze the summary for unseen cases and check shared guards and direct calls alongside the pending reviewer pilot. Verify remote after publication.
 
 ## 2026-12-28 15:25 UTC · Complete · Blind diagram mutation study
 
