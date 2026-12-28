@@ -2,6 +2,18 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 03:02 UTC · Complete · Pilot protocol and diverse cohort saved
+
+- Branch `main`, current local commit `0d8999ddce80ef395776e5133c567117d91dbc43` before this documentation commit; UTC is 03:02:07. Added `research/reviews/pilot.md` with a blind protocol, exact fresh cohort revisions, reproduction commands and pending measures for incorrect approvals, review time, manual repair and voluntary return. Updated `docs/ROADMAP.md` to link the plan and explicitly state that no human result is claimed. Changed paths also include `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Verified materials: CPython `.tools/cpython-164775-review.html` and LLVM `.tools/llvm-256657-review.html` were generated from fresh public PRs; DataFusion schema-backed artifacts remain `.tools/datafusion-28730-observed-v2.html` and `.tools/datafusion-28730-observed-v2.json`. The CPython and LLVM reports explicitly leave Rust/MIR analysis unchecked. No developer session has been recorded yet.
+- Next concrete action: save this documentation commit, wait for the nonblocking pilot answer if supplied, and continue independent MIR or pilot-preparation work without treating the invitation as a result.
+
+## 2026-12-28 03:01 UTC · Active · Developer pilot cohort prepared
+
+- Branch `main`, current local commit `0d8999ddce80ef395776e5133c567117d91dbc43`, ahead of `origin/main` by one and not pushed; UTC is 03:01:37. A nonblocking OpenChamber invitation for a small developer pilot was sent; the owner may answer later without blocking autonomous work. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Fresh source-level evidence was generated for CPython `python/cpython#164775` (`.tools/cpython-164775-review.html`) and LLVM `llvm/llvm-project#256657` (`.tools/llvm-256657-review.html`). Both reports show the actual changed files and explicitly leave Rust/MIR build, effects and specification correspondence unchecked. DataFusion `apache/datafusion#28730` already has the schema-backed artifacts `.tools/datafusion-28730-observed-v2.html` and `.tools/datafusion-28730-observed-v2.json`.
+- Next concrete action: write `research/reviews/pilot.md` with the blind comparison protocol, exact cohort revisions, measures for incorrect approvals, review time, manual repair and voluntary return, and explicit statements that no human result exists yet.
+
 ## 2026-12-28 03:00 UTC · Complete · Bidirectional payouts cycle verified
 
 - Branch `main`, current local commit `c9b979249f3ef63ec4d02fce1352e47807a6ab92` before this documentation checkpoint; UTC is 03:00:36. Completed the concrete code-first half of the `payouts` cycle on a fresh copy at `/private/var/folders/3b/fjs0s5455q967q9qz4x38rm40000gn/T/opencode/circuit-payouts-code-first-_ulyv7pt/project`. Changed only the fee constant in `src/fees.rs`, generated a code-first patch, applied it, and verified the result. The patch changed `circuit.json` only; strict MIR/native verification at `/private/var/folders/3b/fjs0s5455q967q9qz4x38rm40000gn/T/opencode/circuit-payouts-code-first-_ulyv7pt/verify.json` proved all four checks with zero uncovered functions. `cmp examples/payouts/src/partner.rs` against the copied `src/partner.rs` exited 0, so manual bytes were preserved. Together with the earlier full schema-to-code export, this is evidence for both editing directions, not a claim about every real PR.

@@ -1,0 +1,49 @@
+# Developer pilot protocol
+
+Status: protocol and blind materials are prepared. No human pilot session or human result is claimed yet. The owner was offered a nonblocking invitation; autonomous technical work continues independently.
+
+## Cohort
+
+Each new review uses a different system and a complex, known-correction change. The answer key and later discussion are hidden from the participant until the review is recorded.
+
+| Case | System and correction | Primary evidence | Boundary |
+| --- | --- | --- | --- |
+| `apache/datafusion#28730` | Rust query planner; incorrect `COUNT(DISTINCT)`/`SUM` statistics after joins drop or repeat rows. Base `f72a45b370589a349a9c8345db68819f7aeb56b0`, head `30bea7d1d35ca950eac81a83a5eaeb74cb0c1ddf`. | `.tools/datafusion-28730-observed-v2.html`, `.tools/datafusion-28730-observed-v2.json`; native replay inputs are in `research/reviews/physical/results.json`. | The CircuitPR report is source-lifted and has open checks. Native planner results are separate evidence, not a MIR proof. |
+| `python/cpython#164775` | C/Python interpreter; unbound `super()` lookups after specialization. Base `ac79f3d151703cd216fab9d283960adb489310cf`, head `5ee238ac0515a63f57bb9d04d76f0e305e99ef94`. | `.tools/cpython-164775-review.html`; the PR adds `Lib/test/test_super.py` coverage. | Source-level review only. No Rust schema or MIR claim. |
+| `llvm/llvm-project#256657` | C++ vectorizer; freeze induction steps that may be poison. GitHub PR base `b2a99071d764f2f65aa5b4e0bac0e7fae0b8ba47`, head `4cf22bfccaf37211ba6f24a07bff85eb93a2991d`; the loader reports merge base `4062d54faf9dc528266f767af376dbe273c494f1`. | `.tools/llvm-256657-review.html`; the PR adds `induction-step-maybe-poison.ll` and related tests. | Source-level review only. No Rust schema or MIR claim. |
+
+`rust-lang/rust#168260` and `embassy-rs/embassy#7900` remain in the rotating reserve cohort. Their source-lifting limitations are recorded in the journal rather than hidden.
+
+## Protocol
+
+1. Start with one experienced developer, then add participants only after recording the first session. Use a familiar and an unfamiliar module where possible.
+2. Give the participant the ordinary Git diff and, separately, the CircuitPR report. Equalize source access and review time. Do not show the expected answer or the later fix discussion during the review.
+3. Ask for the affected behavior, a distinguishing input, and whether the approval is justified by the displayed evidence. Record source visits and hints separately from the final judgment.
+4. If an edit is requested, apply it in a disposable copy and count manual repair, unrelated changes and manual preservation. Do not count an automatic report opening as voluntary return.
+5. At the end, ask whether the participant would use CircuitPR again without a reminder. Record the reason for declining.
+
+## Measures
+
+| Measure | Definition | Result |
+| --- | --- | --- |
+| Incorrect approvals | Approved changes whose distinguishing behavior or open coverage was missed | Pending human session |
+| Review time | Active time from first source view to final judgment; preparation and build time reported separately | Pending human session |
+| Manual repair | Manual edits needed after the proposed patch, including unrelated or lost manual work | Pending human session |
+| Voluntary return | Whether the participant chooses CircuitPR again without a reminder, with a reason | Pending human session |
+
+The participant and owner set acceptable quality loss and effort limits before seeing results. Small samples are reported as observations, not population estimates.
+
+## Reproduce the materials
+
+```sh
+python3 -B scripts/review_pr.py 'https://github.com/apache/datafusion/pull/28730' \
+  --entry 'stats_cartesian_product' --observations .tools/datafusion-28730-observations.json \
+  --html .tools/datafusion-28730-observed-v2.html \
+  --report .tools/datafusion-28730-observed-v2.json --budget 1s --max-mb 1024
+python3 -B scripts/review_pr.py 'https://github.com/python/cpython/pull/164775' \
+  --html .tools/cpython-164775-review.html --budget 1s --max-mb 512
+python3 -B scripts/review_pr.py 'https://github.com/llvm/llvm-project/pull/256657' \
+  --html .tools/llvm-256657-review.html --budget 1s --max-mb 512
+```
+
+Use fresh output names when rerunning because the loader requires new HTML/report paths. The commands do not build the upstream projects; native DataFusion replay is a separate trusted-project step.
