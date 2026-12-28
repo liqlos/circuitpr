@@ -13,3 +13,7 @@ Ask for a distinguishing public invocation and both outcomes, an adjacent case t
 - 1194. Empty host after userinfo at EOF or delimiter fails, distinguish absence of userinfo.
 
 Fresh PRs relative to the older pilots. Development and validation cases included. Parser seed grammar informed by development patches. Success-conditioned convenience sample with repeated projects. No held-out generalization claim.
+
+## Open follow-up
+
+All 42 directed answers passed. Freeze six further isolated sessions before collecting open reviews. Keep the same assignments with a fresh shuffle and a generic prompt. "Review each implementation change for a maintainer deciding whether to merge. Identify the most important behavior change and any concern worth checking. Give your reasoning in about 105 English words per PR." Use the original key to measure spontaneous completeness and report partial answers. Score the mechanism independently.
