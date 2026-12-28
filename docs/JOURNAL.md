@@ -2,6 +2,12 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 04:34 UTC · Complete · Div_ceil bidirectional roundtrip verified
+
+- Branch `main`, current local commit `ccfbe388cb30b17d0c846589c9c96a4e2b1b5e71`, ahead of `origin/main` by ten and not pushed; UTC is 04:34:52. Added unsigned `div_ceil` recognition to the source lifter, updated the shared schema format documentation, and added `ceiling_division_roundtrips_through_generated_rust` in `apps/circuit/tests/generation.rs`. The regression generates Rust from a schema, compiles it, reimports it and verifies it with Z3 when available. Changed paths for this checkpoint: `apps/circuit/tests/generation.rs`, `crates/lift/src/lib.rs`, `crates/model/src/lib.rs`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Verified: the focused roundtrip and full `cargo test --workspace -- --include-ignored` pass; root clippy, formatting and diff checks also pass. This complements the earlier strict `payouts` bidirectional evidence with a second operator-specific schema-to-code cycle.
+- Next concrete action: save the authorized local commit and continue the full objective run through 11:29:51 UTC. No push is performed.
+
 ## 2026-12-28 04:31 UTC · Complete · Unsigned div_ceil and fresh PR proof
 
 - Branch `main`, current local commit `77bfad46dc88c13068b551085bccfa4b231f2f30`, ahead of `origin/main` by nine and not pushed; UTC is 04:31:13. Added unsigned `div_ceil` support to MIR extraction, execution, schema validation, SMT translation and code emission, with native arithmetic regressions. Changed paths for this checkpoint: `crates/mir/src/lib.rs`, `crates/mir/tests/checked_arithmetic.rs`, `crates/execute/src/lib.rs`, `crates/execute/src/formula.rs`, `crates/prove/src/lib.rs`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.

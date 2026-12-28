@@ -1739,6 +1739,7 @@ impl Lower<'_> {
                     "wrapping_add" => "add_wrapping",
                     "wrapping_sub" => "sub_wrapping",
                     "wrapping_mul" => "mul_wrapping",
+                    "div_ceil" => "div_ceil",
                     _ => return Err(anyhow!("unresolved method {name}")),
                 };
                 // Primitive inherent methods only. Never assume user-defined methods have primitive semantics.
@@ -1751,6 +1752,9 @@ impl Lower<'_> {
                     "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64"
                 ) {
                     return Err(anyhow!("non integer receiver"));
+                }
+                if name == "div_ceil" && t.starts_with('i') {
+                    return Err(anyhow!("signed div_ceil is unsupported"));
                 }
                 let mut args = vec![self.child(&m.receiver, Some(&t), path, 0)?];
                 for (i, x) in m.args.iter().enumerate() {

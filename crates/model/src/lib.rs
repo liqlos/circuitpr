@@ -2,7 +2,7 @@
 //!
 //! Scalar types: u8..u64, i8..i64, bool. Expressions use the following names:
 //! identity, if, eq/ne/lt/le/gt/ge, and/or/not, bitand/bitor/bitxor/bitnot,
-//! min/max, {add,sub,mul}_{exact,wrapping,saturating}, div/rem, neg_exact,
+//! min/max, {add,sub,mul}_{exact,wrapping,saturating}, div/rem/div_ceil, neg_exact,
 //! shl/shr, cast:TYPE, tuple, field:INDEX, call:NODE_ID.
 //! Exact arithmetic requires representability. Rust overflow checks, division by
 //! zero & signed division overflow are observable errors. If, and and or are lazy.
