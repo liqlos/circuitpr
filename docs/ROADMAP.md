@@ -6,6 +6,8 @@
 
 The [public replay study](../research/reviews/public-replay/README.md) gives us concrete calls for the first sessions. Start with an inline text example and offer the branching view on demand. Ask the reviewer to predict an unseen adjacent input, then run it. Record unsupported calls as well as successful imports.
 
+The [diagram fault study](../research/reviews/diagram-check/README.md) found witnesses for missing and reordered actions. Preserve the underlying action set across visual folds. In the next diagram study, predict a concrete value or effect through a public caller, and compare the prediction to an observation on a previously unseen input. Treat extra allowed paths as open until independently resolved.
+
 ### Run the review pilot before expanding the engine
 
 1. Prepare the [blind field test](../research/reviews/pilot.md) from the existing cases. Start with an unfamiliar change where a real input distinguishes two revisions. Include a correct control and a case outside the model. Record failed imports, hand-written adapters and the time it takes to produce usable evidence.

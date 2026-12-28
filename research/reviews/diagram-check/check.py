@@ -1,4 +1,5 @@
 """Blind trace checker. Inputs are named regular paths, a vocabulary, and serial traces."""
+
 import argparse
 from collections import defaultdict
 import json
@@ -114,7 +115,9 @@ class Diagram:
                 allowed = sorted({t for q in active for t in self.edges[q] if t is not None})
                 if 1 in active:
                     allowed.append("end")
-                return dict(index=i, observed=event if event is not None else "end", expected=allowed)
+                return dict(
+                    index=i, observed=event if event is not None else "end", expected=allowed
+                )
             active = self.closure(dest)
 
 
@@ -128,7 +131,7 @@ def inspect(packet):
     return checks
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("packet", type=Path)
     args = parser.parse_args()

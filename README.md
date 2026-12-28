@@ -12,6 +12,8 @@ In [Jiff #737](https://github.com/BurntSushi/jiff/pull/737), subtracting the min
 
 This Rust prototype found repeatable examples in **7 of 22 selected PRs**. [See every attempt and the blind review results](research/reviews/public-replay/README.md). Each result covers one input and build configuration. [Run a public comparison](docs/GUIDE.md#compare-public-behavior).
 
+[Inspect five AI-generated diagrams](research/reviews/diagram-check/README.md) from real Rust changes. On a parser reuse PR a single upstream test exposed a diagram that promised success even after a failed nesting check. Try the counterexample and inspect the errors that escaped.
+
 ## Review a change
 
 > Review this Rust PR with CircuitPR. Show me the changed decision, a concrete input and both outcomes if available. Link the relevant source and tell me what you could not check.

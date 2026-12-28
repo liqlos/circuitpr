@@ -2,10 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
-## 2026-12-28 15:00 UTC · Active · Blind mutation test for generated diagrams
+## 2026-12-28 15:25 UTC · Complete · Blind diagram mutation study
 
-- Main from `4f3c026`. Human pilot interrupted for public PR diagram experiment. Independent probe implementer and five fresh static-only authors. Frozen originals and generic checker at bc8c4c8. Clean and instrumented named repeats passed in .tools/diagram-check. Seeded four errors and one presentation control per project before comparing traces. Thirty opaque packets via python3 -B pack.py ../../../.tools/diagram-check/packets from research/reviews/diagram-check. Next check stable events against all variants, keep open cases and report nuisance errors. All local.
- 
+- Main from `4f3c026`. Five independent model authors, one generic Rust probe implementer and four isolated caption reviewers. The [study](../research/reviews/diagram-check/README.md) takes priority over the pending human pilot. Kept first drafts, seeded variants, actual paths, diagrams, repeatable builds and negatives. Two Rust and three Python checks passed. Stable named libtest output fixed live attribution. A fresh checkout of each head reproduced 2,419 passes and all 748 nonempty traces. All 15 operational restrictions were contradicted. Captions and ten weakened versions escaped trace checks. Long-term conclusions remain open.
+- Run `python3 -B evaluate.py` from research/reviews/diagram-check. Ignored .tools/diagram-check holds temporary outputs, logs and prompts. The roadmap records the remaining observable-property and reviewer tests. Documentation, research files, probe and links complete locally, verify Git after push.
+
 ## 2026-12-28 14:04 UTC · Complete · Automatic witness pilot
 
 - Main from `dade2b9`. [Evidence and research](../research/reviews/witness/README.md). Six of eleven selected patches yielded local numeric pairs. Six Rust primitive replays passed, six independent Luna readers returned 36 answers. One example failed caller reachability. No demonstrated diagram advantage.

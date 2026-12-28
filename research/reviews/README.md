@@ -4,6 +4,8 @@ This directory contains reproducible slices of public Rust changes, behavior mod
 
 Archive a case with its sources, results and licenses when it is retired from evaluation.
 
+[Blind diagram study](diagram-check/README.md) tests five generated diagrams against real PR executions and deliberately incorrect variants. It includes exact replay paths and readable diagrams.
+
 [Public replay](public-replay/README.md) reports execution on two revisions and a three-arm comparison.
 
 [Automatic witness follow-up](witness/README.md) tests generated numeric examples and documents an unreachable input.

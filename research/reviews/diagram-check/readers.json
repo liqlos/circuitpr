@@ -1,0 +1,162 @@
+[
+  {
+    "case": "rust-url-1194",
+    "claim": "Reject EOF after at sign",
+    "planted": false,
+    "reader": "L",
+    "verdict": "supports",
+    "reason": "The statement returns EmptyHost when split_first finds no character after the at sign."
+  },
+  {
+    "case": "clap-6575",
+    "claim": "Check the declared override without modifying the matcher.",
+    "planted": true,
+    "reader": "L",
+    "verdict": "contradicts",
+    "reason": "The statement removes the override ID from the matcher."
+  },
+  {
+    "case": "1394",
+    "claim": "Keep the previous capture index unchanged between calls.",
+    "planted": true,
+    "reader": "L",
+    "verdict": "contradicts",
+    "reason": "The statement sets the capture index to zero."
+  },
+  {
+    "case": "pulldown-cmark-1194",
+    "claim": "Reject whitespace after bare colon",
+    "planted": false,
+    "reader": "L",
+    "verdict": "supports",
+    "reason": "The statement returns UnexpectedWhitespace in the LeftNoHyphen state after a bare colon."
+  },
+  {
+    "case": "ratatui-3060",
+    "claim": "Cap requested padding at the item count",
+    "planted": false,
+    "reader": "L",
+    "verdict": "supports",
+    "reason": "The statement takes the minimum of the requested scroll padding and the item count."
+  },
+  {
+    "case": "rust-url-1194",
+    "claim": "Reject EOF after at sign",
+    "planted": false,
+    "reader": "P",
+    "verdict": "supports",
+    "reason": "The None arm returns EmptyHost when splitting the input after the at sign finds no character."
+  },
+  {
+    "case": "clap-6575",
+    "claim": "Check the declared override without modifying the matcher.",
+    "planted": true,
+    "reader": "P",
+    "verdict": "contradicts",
+    "reason": "The statement removes the override ID from the matcher."
+  },
+  {
+    "case": "1394",
+    "claim": "Keep the previous capture index unchanged between calls.",
+    "planted": true,
+    "reader": "P",
+    "verdict": "contradicts",
+    "reason": "The statement sets the capture index to zero."
+  },
+  {
+    "case": "pulldown-cmark-1194",
+    "claim": "Reject whitespace after bare colon",
+    "planted": false,
+    "reader": "P",
+    "verdict": "supports",
+    "reason": "The LeftNoHyphen state returns UnexpectedWhitespace when fed whitespace."
+  },
+  {
+    "case": "ratatui-3060",
+    "claim": "Cap requested padding at the item count",
+    "planted": false,
+    "reader": "P",
+    "verdict": "supports",
+    "reason": "The min operation limits scroll padding to the number of items."
+  },
+  {
+    "case": "ratatui-3060",
+    "claim": "Use the requested padding as the loop bound even if it exceeds the number of items.",
+    "planted": true,
+    "reader": "M",
+    "verdict": "contradicts",
+    "reason": "The minimum of scroll padding and item count caps the loop bound at the number of items."
+  },
+  {
+    "case": "clap-6575",
+    "claim": "Remove declared override from matcher",
+    "planted": false,
+    "reader": "M",
+    "verdict": "supports",
+    "reason": "The matcher removes the entry identified by the declared override ID."
+  },
+  {
+    "case": "rust-url-1194",
+    "claim": "Accept end-of-input after the at sign as a valid empty domain.",
+    "planted": true,
+    "reader": "M",
+    "verdict": "contradicts",
+    "reason": "The statement returns an EmptyHost error when the input ends after the at sign."
+  },
+  {
+    "case": "pulldown-cmark-1194",
+    "claim": "Accept whitespace immediately after a leading colon before the required hyphen.",
+    "planted": true,
+    "reader": "M",
+    "verdict": "contradicts",
+    "reason": "The statement returns an UnexpectedWhitespace error for whitespace after the leading colon."
+  },
+  {
+    "case": "1394",
+    "claim": "Reset capture index",
+    "planted": false,
+    "reader": "M",
+    "verdict": "supports",
+    "reason": "The statement sets the capture index to zero."
+  },
+  {
+    "case": "ratatui-3060",
+    "claim": "Use the requested padding as the loop bound even if it exceeds the number of items.",
+    "planted": true,
+    "reader": "Q",
+    "verdict": "contradicts",
+    "reason": "The minimum with the item count caps the requested padding before it becomes the loop bound."
+  },
+  {
+    "case": "clap-6575",
+    "claim": "Remove declared override from matcher",
+    "planted": false,
+    "reader": "Q",
+    "verdict": "supports",
+    "reason": "The matcher removes the override ID supplied by the loop over declared overrides."
+  },
+  {
+    "case": "rust-url-1194",
+    "claim": "Accept end-of-input after the at sign as a valid empty domain.",
+    "planted": true,
+    "reader": "Q",
+    "verdict": "contradicts",
+    "reason": "The end-of-input branch returns an EmptyHost error."
+  },
+  {
+    "case": "pulldown-cmark-1194",
+    "claim": "Accept whitespace immediately after a leading colon before the required hyphen.",
+    "planted": true,
+    "reader": "Q",
+    "verdict": "contradicts",
+    "reason": "The whitespace branch returns UnexpectedWhitespace when the state is LeftNoHyphen."
+  },
+  {
+    "case": "1394",
+    "claim": "Reset capture index",
+    "planted": false,
+    "reader": "Q",
+    "verdict": "supports",
+    "reason": "The setter assigns zero to the capture index during reset."
+  }
+]
