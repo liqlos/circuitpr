@@ -2,6 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 04:20 UTC · Active · Fresh PR native correction replay verified
+
+- Branch `main`, current local commit `f38e63f8b667def979bad425c0dafa4c97016093`, ahead of `origin/main` by seven and not pushed; UTC is approximately 04:20. Added `research/reviews/itertools/run.py` and its README for the pinned `rust-itertools/itertools#1131` correction. The standalone native harness uses the exact base/head helper sources with only explicit renaming and qualification adjustments. On the recorded 64-bit host, `C(21,19)` is a base panic versus head `ok:210`; `C(27,7)`, `C(5,2)`, `C(0,0)` and `C(3,5)` match the independent contract on both sides. The output is `.tools/itertools-1131-native.json`. This is native behavioral evidence, not a MIR proof or full upstream test run. Changed paths for this checkpoint: `research/reviews/itertools/run.py`, `research/reviews/itertools/README.md`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: save the experiment, run the relevant verification suites, and continue with a supported fixed-width MIR candidate or an explicitly target-aware extension rather than claiming the `usize` node is proved.
+
 ## 2026-12-28 04:15 UTC · Active · Autonomous pilot observations and loader fix
 
 - Branch `main`, current local commit `ebb3096218878fb04f17b01d5b6bedc967f9f013`, ahead of `origin/main` by six and not pushed; UTC is 04:15:48. Two independent read-only model reviews were completed for the DataFusion `#28730` pilot materials. The ordinary-diff reviewer approved the upstream change from source and identified the limiting skew join and inner-join distinctions; the CircuitPR reviewer approved with reservations while retaining source-lifted/open coverage and keeping native replay separate. Neither result is a human developer-pilot measurement. `research/reviews/pilot.md` now records both observations explicitly.
