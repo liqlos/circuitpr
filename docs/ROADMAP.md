@@ -28,4 +28,4 @@ The [diagram fault study](../research/reviews/diagram-check/README.md) found wit
 
 ## Development through the model
 
-Test this separately with an author delegating a second change to an agent. Start from intent or existing code, preview a boundary case, generate a patch, preserve an independent manual edit, and change the rule again. Compare total time, clarification and repair against editing code with the same agent. Keep the rule only if it earns its maintenance cost. See the [editing experiment](design/evaluation.md#section-10-2) and [design](design/CircuitPR-v6.md).
+The [editing pilot](../research/workflow/editing/README.md) found equal sampled behavior and longer agent sessions with schemas. Pause expansion of the editor. A reason to reopen this track would be a recurring rule that a direct code edit and ordinary tests repeatedly lose. Check the existing MIR path first. Measure author effort on that workload including preparation, reconciliation and review before adding more syntax.

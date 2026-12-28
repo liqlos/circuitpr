@@ -1,31 +1,35 @@
 # CircuitPR
 
-An AI agent can change a dozen files in minutes. As the reviewer, you still need to answer **what will happen differently, for whom, and how can I check?**
+**A Rust research prototype for reviewing and changing code with AI agents.** We tried to give developers an executable picture of a rule that survives the next edit. We found useful ways to reproduce changes. We have yet to show that maintaining the picture saves anyone work.
 
-CircuitPR helps an AI agent review a Rust pull request. It searches for a public call that behaves differently, runs the same caller against both revisions and links the result to the code that ran. The reviewer decides whether the change fits the intended rule.
+## Why we tried it
+
+An agent can change a dozen files before a reviewer has worked out which users will see a difference. We wanted to ask an agent to draw the changed decision, click through to the Rust behind it, and check the diagram against execution. In the other direction, you could change a rule, generate a patch and check later hand edits against the same rule.
+
+## What worked
+
+In [rust-url #1204](https://github.com/servo/rust-url/pull/1204), CircuitPR ran the same caller against two revisions. The call `Host::parse_opaque("")` used to accept an empty domain. The new revision returns `Err(EmptyHost)`. The input `"a"` still works. You can reproduce the call and decide whether that change makes sense.
 
 ![CircuitPR ran the same empty host input before and after the change. The public API now returns EmptyHost.](docs/demos/public-replay.png)
 
-In [rust-url #1204](https://github.com/servo/rust-url/pull/1204), CircuitPR found that `Host::parse_opaque("")` used to accept an empty domain. The new revision returns `Err(EmptyHost)`. The input `"a"` still works in both builds. A reviewer can open either source link or copy the Rust program to reproduce the example.
+The prototype found repeatable examples through public APIs in **7 of 22 selected Rust PRs**. In 11 searches we could not run even the first call. [All attempts and reader scores](docs/demos/public-replay.png)
 
-In [Jiff #737](https://github.com/BurntSushi/jiff/pull/737), subtracting the minimum signed duration from itself changed from `None` to `Some(0s)`. The old implementation overflowed while negating the second argument. In [regex #1394](https://github.com/rust-lang/regex/pull/1394), the generator reused one parser twice and observed a panic before the patch and a successful parse afterwards.
+Checking a diagram against execution also caught a real omission. A parser diagram promised success after a previous failure. One upstream test contradicted it. [Five generated diagrams and their counterexamples](research/reviews/diagram-check/README.md)
 
-This Rust prototype found repeatable examples in **7 of 22 selected PRs**. [See every attempt and the blind review results](research/reviews/public-replay/README.md). Each result covers one input and build configuration. [Run a public comparison](docs/GUIDE.md#compare-public-behavior).
+## Where the idea struggled
 
-[Inspect five AI-generated diagrams](research/reviews/diagram-check/README.md) from real Rust changes. On a parser reuse PR a single upstream test exposed a diagram that promised success even after a failed nesting check. Try the counterexample and inspect the errors that escaped.
+- **Review.** In a small [blind agent study](research/reviews/luna-dec28/README.md), a diff alone, a diff with text and a diff with a static diagram each produced two complete open reviews out of six. We have no evidence of a time saving for human reviewers.
+- **Editing.** Across [four small Rust tasks](research/workflow/editing/README.md), agents using ordinary code, written rules and executable schemas made the same behavior choices. The schema took longer in every series. Its clearest use was checking whether a hand edit still agreed with the model.
+- **Trust.** Code and model can share the same misunderstanding. A test can show what happened for one input. In [one Rust example](research/reviews/transfer/dispatch.md#how-many-times-must-the-child-run), removing a call contradicted the original test and produced an entire sequence that two other tests actually ran. A general rule needs the conditions that distinguish those inputs.
 
-## Review a change
+Schema editing remains experimental. The most useful output so far is a small program a reviewer can run on both revisions.
 
-> Review this Rust PR with CircuitPR. Show me the changed decision, a concrete input and both outcomes if available. Link the relevant source and tell me what you could not check.
+## Try it with an agent
 
-Start with an existing diff. No diagram to draw or commit. The prototype can show changed paths and link them to source. For supported computations it can compare behavior and produce a counterexample. A path alone does not prove that execution can reach it. An agent may need to select the function or supply observations from a separate test.
+> Review this Rust PR. Find an input that behaves differently, run it on both revisions, show an unchanged neighbor and link the code that ran. Tell me what you couldn't check.
 
-## Make the next change
+> Change this rule in the inventory example. Show the boundary case first. Preserve my manual code and report which parts you could verify.
 
-> Model this rule in my project. Show me a boundary case before editing. Once I approve, generate a Rust patch, preserve my manual code and check it against the rule.
-
-The same rule can become an executable specification. You can edit it, generate code and check later hand edits against it. Your team keeps its source, IDE and build. An AI summary alone cannot be rerun as a check.
-
-You decide whether the rule is right. An extracted model can repeat the implementation's mistake. Checks depend on inputs, build and modeled effects. Arbitrary Rust, concurrency and deterministic execution remain open problems. We still need to [measure whether the extra view helps reviewers](docs/design/evaluation.md).
+Start with the [build guide](docs/GUIDE.md#build-the-prototype). The [inventory example](examples/inventory/README.md) runs locally. Review third-party builds before authorizing execution. The checker covers selected Rust constructs and observations. Unsupported checks stay open.
 
 [Agent setup](docs/GUIDE.md#build-the-prototype) · [Roadmap](docs/ROADMAP.md) · [Design](docs/design/CircuitPR-v6.md) · [Related tools](research/workflow/README.md#existing-tools) · [Results](research/compiler/README.md)

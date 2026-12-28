@@ -2,6 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 19:34 UTC · Active · Public release and authoring pilot
+
+- Main from 80f928b. README.md, docs/ROADMAP.md, inventory demo, research/workflow index and editing study ready. Gitleaks found no secrets in existing history or trial. Twenty-four agent sessions submitted 60 checkpoints. Replayed Rust and 20 models with Z3. All arms agreed on the disputed exception and kept manual branches. MIR proved 9/12 after hand edits. See research/workflow/editing/README.md to reproduce. Next push, change visibility on origin and check public access. Review pilot deferred.
+
 ## 2026-12-28 18:23 UTC · Complete · Callback counts
 
 - Main from e94a940. Updated research/reviews/transfer and docs/ROADMAP.md. Ten heads, two counter runs each, 880/885 repeatable tests. All 12,449 complete activations matched. The graph requires 782 single calls and excludes zero of the 12 edits. All 12 conflict for their own activation. One edited packet occurs in other tests. Original controls reproduced, frozen observations re-collected, 16 checks and Ruff passed. From research/reviews/transfer run python3 -B counts.py ../../../.tools/counts ../../../.tools/transfer-live for ignored .tools/counts/counts.json. See dispatch.md to rebuild. Next carry branch conditions through wrappers. Reviewer pilot stays deferred.
