@@ -2,6 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 05:14 UTC · Blocked · stabby MIR owner boundary
+
+- Branch `main`, current local commit `41e25750269a5b7b682851bb94e94033665066fd`, ahead of `origin/main` by nineteen and not pushed; UTC is 05:14:03. The materialized adapter for `ZettaScaleLabs/stabby#150`, base `8bfa5cbead9c63a8ed9293eed5e5151d72f53733`, head `f9f89acd90bf2fa50a62777fecc5589d833e6d6d`, was stopped by Cargo build-script fingerprinting inside the temporary bare repository. A separate materialized head build succeeded, but `alloc::Layout::concat` remained opaque with `conditional, generated or generic owner is unsupported`. `.tools/stabby-150-head.json` and `.tools/stabby-150-review.html` preserve the diagnostics and source-level review; no before/after MIR proof is claimed. Changed paths for this checkpoint: `research/reviews/pilot.md`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: continue the remaining objective work through 11:29:51 UTC with the verified pure-PR evidence and explicit open boundaries. No push is performed.
+
 ## 2026-12-28 05:12 UTC · Complete · Fresh cohort materials verified
 
 - Branch `main`, current local commit `5045226ddfe4c0236c982c5fc9e5ee08f903bc86`, ahead of `origin/main` by eighteen and not pushed; UTC is 05:12:03. Generated and preserved ordinary source-level reports `.tools/sbtc-2225-review.html`, `.tools/s2n-quic-3480-review.html` and `.tools/slotmap-172-review.html`. Added all three cases to `research/reviews/pilot.md` with exact revisions and their MIR/native boundaries. A dedicated headless browser session verified the rendered titles, changed-function panels and explicit statement that tests, builds, effects and specification correspondence are not checked; the session was closed. These are source-level materials, not human pilot results or Rust schema proofs. Changed paths for this checkpoint: `research/reviews/pilot.md`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
