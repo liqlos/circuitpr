@@ -9,6 +9,8 @@ Research on review work, agent proposals and revision tracking. Sources and meas
 
 ## Observations
 
+[Cross-module editing in serde_json](handoff/README.md) tests the same three workflows under feature flags, a manual fast path and a partial rollback.
+
 [Editing after handoff](editing/README.md) compares agents working with Rust alone, a rule sheet or an executable schema.
 
 The [Rust sample](sample.md) covers incoming PRs, repeated reviews and differences between the last reviewed commit and head. Public activity cannot measure time spent understanding a change or establish AI authorship. [Developer studies](people.md) cover review pressure, alternatives and the risks of overconfidence and specification drift. [Blind model reviews](../reviews/README.md#results-of-three-series) gave mixed results. No human benefit has been demonstrated.

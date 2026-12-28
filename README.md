@@ -19,7 +19,7 @@ Checking a diagram against execution also caught a real omission. A parser diagr
 ## Where the idea struggled
 
 - **Review.** In a small [blind agent study](research/reviews/luna-dec28/README.md), a diff alone, a diff with text and a diff with a static diagram each produced two complete open reviews out of six. We have no evidence of a time saving for human reviewers.
-- **Editing.** Across [four small Rust tasks](research/workflow/editing/README.md), agents using ordinary code, written rules and executable schemas made the same behavior choices. The schema took longer in every series. Its clearest use was checking whether a hand edit still agreed with the model.
+- **Editing.** On [four small Rust tasks](research/workflow/editing/README.md) and a [cross-module change in serde_json](research/workflow/handoff/README.md), agents with a schema took longer than agents editing Rust directly. In the library, both passed the external checks. The schema caught an error in a generated decision and missed a stale string in hand-written code. Rust tests caught both.
 - **Trust.** Code and model can share the same misunderstanding. A test can show what happened for one input. In [one Rust example](research/reviews/transfer/dispatch.md#how-many-times-must-the-child-run), removing a call contradicted the original test and produced an entire sequence that two other tests actually ran. A general rule needs the conditions that distinguish those inputs.
 
 Schema editing remains experimental. The most useful output so far is a small program a reviewer can run on both revisions.

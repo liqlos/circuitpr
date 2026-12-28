@@ -2,9 +2,9 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
-## 2026-12-28 19:43 UTC · Active · Cross-module authoring trial
+## 2026-12-28 19:52 UTC · Complete · Cross-module authoring trial
 
-- Main from de8cac7. The user requested one clean MIT commit for the public release. Confirmed origin/main and checked that the two local commits only touch README.md, LICENSE and this journal. Ten-head verification is complete. The live serde_json experiment under .tools/handoff has two stage-three handoffs ready. Next run the independent oracle and verify public access to MIT. Human review pilot remains deferred.
+- Main from de8cac7. User chose standard MIT and requested history cleanup. Squashed the two license changes into a1e77aa using a checked lease. Anonymous GitHub API confirms MIT and identical LICENSE bytes. Compared three arms over five changes at the pinned serde_json revision. research/workflow/handoff stores requests, deltas, public checks and fault controls. All 15 restored trees matched. Each arm passed 5688 client checks. All had conflicting upstream tests under both flags. Schema caught a decision fault and missed manual label drift. Rerun from research/workflow/handoff/README.md. Scratch under .tools/handoff is local. README.md, research/workflow/README.md and docs/ROADMAP.md updated. Next verify the published result. No pending edits to the verifier. Human review pilot remains deferred.
 
 ## 2026-12-28 19:35 UTC · Complete · Public release and editing comparison
 

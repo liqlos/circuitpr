@@ -28,4 +28,4 @@ The [diagram fault study](../research/reviews/diagram-check/README.md) found wit
 
 ## Development through the model
 
-The [editing pilot](../research/workflow/editing/README.md) found equal sampled behavior and longer agent sessions with schemas. Pause expansion of the editor. A reason to reopen this track would be a recurring rule that a direct code edit and ordinary tests repeatedly lose. Check the existing MIR path first. Measure author effort on that workload including preparation, reconciliation and review before adding more syntax.
+Both the [small editing pilot](../research/workflow/editing/README.md) and the [serde_json handoff](../research/workflow/handoff/README.md) found similar sampled behavior and longer sessions with schemas. Pause editor expansion. The next useful verification question is whether a reviewer can see all public callers that bypass a checked decision. Compare the result with ordinary Rust integration tests. Human maintenance cost remains unmeasured.
