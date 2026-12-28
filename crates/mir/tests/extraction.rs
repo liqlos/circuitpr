@@ -542,6 +542,30 @@ fn target_pointer_types_are_normalized() {
     let narrow_schema = narrow.schema.unwrap();
     assert_eq!(narrow_schema.entry_node().unwrap().inputs[0].ty, "u32");
     assert_eq!(narrow_schema.entry_node().unwrap().outputs[0].ty, "u32");
+    for (input, expected) in [
+        (0, Some(1)),
+        (u32::MAX - 1, Some(u32::MAX)),
+        (u32::MAX, None),
+    ] {
+        let result = circuit_execute::execute(
+            &narrow_schema,
+            "increment",
+            &std::collections::BTreeMap::from([("arg0".into(), circuit_model::Value::U32(input))]),
+            &Default::default(),
+        );
+        if let Some(expected) = expected {
+            assert!(
+                matches!(result.outcome, circuit_execute::Outcome::Returned { ref values } if values == &vec![circuit_model::Value::U32(expected)]),
+                "{input}: {:?}",
+                result.outcome
+            );
+        } else {
+            assert!(matches!(
+                result.outcome,
+                circuit_execute::Outcome::Panic { .. }
+            ));
+        }
+    }
     for name in ["usize_helper", "usize", "option_helper"] {
         let extracted = circuit_mir::Index::new_for_target(&build.mir, &build.target, None)
             .unwrap()

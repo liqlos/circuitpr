@@ -95,19 +95,21 @@ fn ceiling_division_roundtrips_through_generated_rust() -> Result<()> {
         String::from_utf8_lossy(&build.stderr)
     );
     let new = Workspace::open(temp.path(), "")?;
-    if Command::new(solver())
+    let solver_available = Command::new(solver())
         .arg("-version")
         .output()
-        .is_ok_and(|x| x.status.success())
-    {
-        let proof = run(&new, &Settings::default(), &mut Cache::default(), |_, _| {});
-        assert_eq!(proof.checks.len(), 1);
+        .is_ok_and(|x| x.status.success());
+    let proof = run(&new, &Settings::default(), &mut Cache::default(), |_, _| {});
+    assert_eq!(proof.checks.len(), 1);
+    if solver_available {
         assert_eq!(
             proof.checks[0].status,
             Status::Proved,
             "{}",
             proof.checks[0].reason
         );
+    } else {
+        assert_eq!(proof.checks[0].status, Status::Open);
     }
     Ok(())
 }
