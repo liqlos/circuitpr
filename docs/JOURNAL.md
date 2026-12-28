@@ -4,7 +4,7 @@ Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project prior
 
 ## 2026-12-28 15:56 UTC · Active · Shared branches, calls and vector transfer
 
-- Main from d7a316d. Pending reviewer pilot deferred. Freeze general MIR rules before evaluation. Select new merged multi-function Rust changes by size and buildability using GitHub PR metadata and pinned Git heads. Check code-side exclusions against real executions and synthetic controls. Separate lost abstraction from confirmed errors. Next inspect research/reviews/containment and local Rust toolchains. Local only.
+- Main from d7a316d. Pending reviewer pilot deferred. Freeze general MIR rules before evaluation. Select new merged multi-function Rust changes by size and buildability using GitHub PR metadata and pinned Git heads. Check code-side exclusions against real executions and synthetic controls. Separate lost abstraction from confirmed errors. First seven heads built offline, 34 touched bodies, guard witnesses in two and return conflicts in two. No frozen Vec matches. New count summary found one contextual pop in syn. THIR call spans and return positions bind local sites. Ten observed controls passed and forty contradictory variants plus ten wrong resumes failed. Next lock the monitor before inspecting three new heads, then compare results. Run python3 -B study.py ../../../.tools/transfer from research/reviews/transfer. Local only.
 
 ## 2026-12-28 15:52 UTC · Complete · Extra paths in diagrams
 
