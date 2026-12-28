@@ -2,6 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 04:39 UTC · Complete · Generated review browser verified
+
+- Branch `main`, current local commit `51c52a87a4647524059ffcf56b76989dce1227bf`, ahead of `origin/main` by twelve and not pushed; UTC is 04:39:20. Opened `.tools/embedded-graphics-832-mir-final.html` in a dedicated headless browser session. The rendered review contains the exact PR URL `https://github.com/embedded-graphics/embedded-graphics/pull/832`, the proved behavior panel, SMT-LIB query and explicit coverage fragments, including the unavailable changelog and unmapped source ranges. Temporary browser sessions were closed. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: save this verification checkpoint and continue the remaining objective work through 11:29:51 UTC. No push is performed.
+
 ## 2026-12-28 04:38 UTC · Complete · Fresh PR MIR and 32-bit native evidence verified
 
 - Branch `main`, current local commit `6928313ae5e9aa48a86ce937a25dbd5aec186468`, ahead of `origin/main` by eleven and not pushed; UTC is 04:38:05. Added `research/reviews/embedded-graphics/run.py` and README for the pinned `embedded-graphics#832` correction. The native i686 replay executes six cases with overflow checks and independent expected values: four large-input cases are base panics versus correct head results, while two controls match. Output: `.tools/embedded-graphics-832-native-i686.json`. This is native behavioral evidence, not a MIR proof or full upstream test run. The roadmap and pilot cohort now record the new case and its boundaries. Changed paths for this checkpoint: `research/reviews/embedded-graphics/run.py`, `research/reviews/embedded-graphics/README.md`, `docs/JOURNAL.md`, `docs/ROADMAP.md`, `research/reviews/pilot.md` and ignored `.tools/continuation-progress.md`.
