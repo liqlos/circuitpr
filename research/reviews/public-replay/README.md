@@ -4,8 +4,6 @@
 
 We selected 22 previously unused Rust PRs in six repositories from the November and December 2026 merge lists. The set favors small library changes and includes cases used to develop the generator. [All comparisons](cases.json) include the merge base, PR head, environment, attempted calls and open outcomes. We checked the revision IDs against the local Git refs and the reviewed source blobs against both snapshots. The public loader fetched and rebuilt all seven successful comparisons from the PR URLs. Both commit IDs and the entire witness including outcomes and anchors matched in every case.
 
-The full GitHub command reloaded all seven successful PRs. The base SHA, head SHA and full witness matched the direct engine run in every case. The sample includes changes used while building the generator. Search failure counts reflect the first study attempts.
-
 - Seven PRs produced repeatable public observations with coverage in both builds. Four involved rust-url. The others came from Jiff, regex and rustc-demangle.
 - Four searches ran calls without confirming a stable difference through a paired function. Eleven completed zero calls, including build and discovery gaps. All fifteen stay open. The eleven searches that ran clients tried 2,993 candidates in total. Repeated runs are excluded from that count.
 - In a two-commit fixture the only edited expression was under a second zero check after an early return on zero. The engine tried four public inputs and emitted no witness. This is a regression check for the earlier [unreachable input](../witness/README.md#outcome).
