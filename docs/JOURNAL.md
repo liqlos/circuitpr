@@ -2,6 +2,17 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 03:28 UTC · Complete · Scoped product acceptance evidence verified
+
+- Branch `main`, current local commit `f6f1dc6a7fdd81df719cd07a87047cd29733d394`, ahead of `origin/main` by three and not pushed; UTC is 03:28:52. Direct assessment: the main product acceptance criterion is met for the explicitly scoped workflow, while the complete roadmap is not finished. A fresh native DataFusion `#28730` replay on the preserved base/head projects produced 13 queries per revision: base exit 101 with 12 disagreements, head exit 0 with zero disagreements. Output: `.tools/datafusion-28730-native-replay.json`. Together with `.tools/datafusion-28730-observed-v2.html`/`.json` (executable diagram, PR/source links, distinguishing rows and explicit open coverage) and the strict bidirectional `payouts` reports, this supplies real-PR behavioral evidence and both editing directions. Changed paths for this checkpoint: `docs/JOURNAL.md`, `docs/ROADMAP.md` and ignored `.tools/continuation-progress.md`.
+- Remaining follow-up, not hidden: a fully MIR-backed general PR comparison and a human developer pilot. The DataFusion MIR node remains open on external effects; native replay is separate evidence and is not presented as a MIR proof. No push is performed.
+
+## 2026-12-28 03:16 UTC · Active · Focus on remaining product acceptance
+
+- Branch `main`, current local commit `f6f1dc6a7fdd81df719cd07a87047cd29733d394`, ahead of `origin/main` by three and not pushed; UTC is 03:16:36. The owner asked for effective progress toward the goal and requested a direct completion assessment. Direct assessment: the goal is **not complete**. Verified work includes the source-lifted DataFusion PR diagram and both `payouts` editing directions, but a representative real PR still lacks a confirmed MIR-backed result and the developer pilot is deferred. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Critical path from here: produce a focused real-PR behavior comparison with executable evidence and explicit coverage, then recheck the complete workflow. Do not add unrelated formalism or another documentation milestone unless it unblocks that path. No questions will be asked of the owner.
+- Next concrete action: test the focused `rust-itertools#1131` binomial correction with exact base/head source and native distinguishing inputs, or use a materialized MIR pair if the excerpt is not sound.
+
 ## 2026-12-28 03:15 UTC · Active · Autonomous verification and cohort update
 
 - Branch `main`, current local commit `93eafc0640fa1e74201e87eb818030dd83472852`, ahead of `origin/main` by two and not pushed; UTC is 03:15:46. Final verification after the clippy fix passed: full `cargo test --workspace -- --include-ignored`, root `cargo clippy --workspace --all-targets`, correctly configured driver clippy, 31 compiler Python tests, 9 compiler measurement tests, `cargo fmt --check` and `git diff --check`. The owner’s no-questions direction remains active; the developer pilot is deferred with no human result. Added Rapier #1007 and #1014 automatic reports to the rotating cohort in `research/reviews/pilot.md`; their action differences remain distinct from open scalar models. Changed paths for this checkpoint: `crates/mir/src/lib.rs`, `research/reviews/pilot.md`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
