@@ -61,7 +61,10 @@ export type Task = {id:string,current:string,checks:Check[],complete:boolean,rep
 export type Delta = {checks:Check[],scenarios:Scene[],warnings:string[]}
 export type Preview = {examples?:Boot["expected"],from:Side,revision:string,schema:Schema,diff:string,changed:string[],before:Report,after:Report,impact:Delta,conflicts:string[],warnings:string[],ambiguities:{node:string,binding:string,difference:Check}[],ready:boolean}
 export type Review = {base:string,head:string,changes:{path:string,status:string}[],uncovered_files:string[],before:Report,after:Report,implementation:Delta,specification:Delta,diff:string,previous:Schema,view:View,
-   fragments:{path:string,start:number,end:number,nodes:string[],kind:string,side:string,text:string}[]}
+   fragments:{path:string,start:number,end:number,nodes:string[],kind:string,side:string,text:string}[],
+   pr?:string,review_event?:string,title?:string,context?:string,
+   observations?:{base?:string,head?:string,scope:string,columns:string[],rows:string[][],details?:string[]},
+   since?:string,scope_note?:string,full_changes?:{path:string,status:string}[]}
 export type Version = {offer?:string,view:View,formulas:Formulas,undo?:string,folder?:string}
 export type Probe={scenario:Scenario,after:Run['outcome'][]}
 export type Boot = {requestCase?:Scenario,budgetMs?:number,expected?:{expected:{node:string,inputs:Inputs,outputs:Inputs},matched:boolean}[],probes?:Probe[],previous?:Schema,draft?:boolean,reading?:Reading|Reading[],token?:string,demo?:boolean,readOnly?:boolean,offline?:boolean,view?:View,report?:Report,review?:Review,entry?:string,formulas?:Formulas,scenes?:Scene[]}

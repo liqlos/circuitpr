@@ -4,7 +4,7 @@ The goal is to let developers design, change and review real software through an
 
 The owner's acceptance criterion is a working review workflow: for a representative real pull request, produce a diagram that corresponds to the project with low error probability, and generate or update code in both directions while preserving manual work. Unit and compiler tests are evidence for this workflow, not a substitute for it.
 
-At the owner's 2026-12-28 stop, the supporting compiler and proof changes are saved locally. A real Tokio PR review produced a source-flow HTML report but no project-corresponding executable diagram, with three open scalar checks. The `payouts` code-to-diagram-to-code cycle builds, but strict verification remains open on an opaque `std::cmp::min::<u32>` call. These are explicit product gaps, not a claim that the working-version goal is complete.
+At the owner's 2026-12-28 stop, the supporting compiler and proof changes are saved locally. A real Tokio PR review produced a source-flow HTML report but no project-corresponding executable diagram, with three open scalar checks. The `payouts` MIR reader now recognizes free-function `std::cmp`/`core::cmp` `min`/`max`; a fresh full export and a code-first patch both pass strict MIR/native verification and preserve `partner.rs` byte-for-byte. A source-lifted adapter now produces an executable DataFusion PR diagram with source links and distinguishing observations, but its scalar checks remain open and a fully MIR-backed PR comparison is still pending. These are explicit product gaps, not a claim that the working-version goal is complete.
 
 An independent read-only architecture review at 2026-12-28 01:54 UTC found the product direction sound but not yet acceptance-ready. Its main concern is two disconnected pipelines: lightweight AST/source-flow review for public PRs and schema/MIR-based comparison and generation for local projects.
 
@@ -16,7 +16,7 @@ The following order is now authoritative. These product outcomes take precedence
 2. **Complete one full bidirectional example.** Resolve the `payouts` verification gap on `std::cmp::min::<u32>` or generate an equivalent supported operation. Include the manual `partner::adjust` block and untouched code, then verify both editing directions with strict MIR/native checks and preserved manual bytes.
 3. **Pilot the workflow with developers.** Compare CircuitPR with an ordinary diff on known-correction PRs and measure incorrect approvals, review time, manual repair and voluntary return before adding more formalism.
 
-The compiler and proof tasks below are supporting technical work, not a substitute for these outcomes.
+Every new real-PR review must draw from a rotating cohort of different systems, favoring complex projects, rather than repeatedly using Tokio. Record the ecosystem, exact revisions, changed files, correction scenario, tests and unsupported coverage. The initial candidate cohort is Rust (`rust-lang`, Embassy and DataFusion) plus CPython and LLVM; non-Rust cases remain source-level until they have an executable model and cannot be presented as MIR-verified. The compiler and proof tasks below are supporting technical work, not a substitute for these outcomes.
 
 ## Why this work comes first
 

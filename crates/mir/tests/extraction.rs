@@ -6,11 +6,25 @@ fn quote_and_local_calls() {
         (include_str!("fixtures/quote.mir"), "quote", 1),
         (include_str!("fixtures/calls.mir"), "caller", 2),
         (include_str!("fixtures/calls.mir"), "minimum", 1),
+        (include_str!("fixtures/calls.mir"), "free_minimum", 1),
+        (include_str!("fixtures/calls.mir"), "free_maximum", 1),
     ] {
         let result = parse(mir, entry);
         assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
         assert_eq!(result.schema.unwrap().nodes.len(), count);
     }
+}
+
+#[test]
+fn free_ord_call_rejects_inconsistent_operands() {
+    let mir = "fn bad(_1: u32) -> u32 {\n    let mut _0: u32;\n    bb0: {\n        _0 = std::cmp::min::<u32>(copy _1, const 3_i32) -> [return: bb1, unwind continue];\n    }\n    bb1: {\n        return;\n    }\n}\n";
+    let result = parse(mir, "bad");
+    assert!(result.schema.is_none());
+    assert!(result.diagnostics.iter().any(|diagnostic| {
+        diagnostic
+            .message
+            .contains("inconsistent or unsupported Ord call")
+    }));
 }
 
 #[test]

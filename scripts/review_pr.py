@@ -15,6 +15,10 @@ from urllib.parse import quote, urlsplit
 
 SHA = re.compile(r"[0-9a-f]{40}")
 PART = re.compile(r"[A-Za-z0-9_.-]+")
+SOURCE_SUFFIXES = (
+    ".rs", ".toml", ".lock", ".json", ".md", ".yaml", ".yml", ".gitignore",
+    "rust-toolchain",
+)
 
 
 def pr_address(url):
@@ -182,6 +186,34 @@ def changed_blobs(root, base, head, *, paths_only=False):
     return hashes
 
 
+def snapshot_blobs(root, rev, limit):
+    raw = git(root, ["ls-tree", "-rz", "--full-tree", rev], offline=True).stdout
+    hashes = set()
+    for row in raw.split(b"\0"):
+        if not row:
+            continue
+        try:
+            meta, path = row.split(b"\t", 1)
+        except ValueError as e:
+            raise RuntimeError("Unexpected Git ls-tree row") from e
+        fields = meta.split()
+        if (len(fields) != 3 or fields[0] not in (b"100644", b"100755")
+                or fields[1] != b"blob"):
+            continue
+        try:
+            name = path.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        if not any(name.endswith(suffix) for suffix in SOURCE_SUFFIXES):
+            continue
+        oid = fields[2]
+        if not SHA.fullmatch(oid.decode("ascii")):
+            raise RuntimeError("GitHub returned an invalid blob SHA")
+        hashes.add(oid)
+    check_disk(root, limit)
+    return hashes
+
+
 def hydrate(root, hashes, limit):
     hashes = sorted(hashes)
     for i in range(0, len(hashes), 512):
@@ -201,6 +233,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url")
     parser.add_argument("--html", type=Path)
+    parser.add_argument("--report", type=Path, help="Write the schema diff JSON report")
+    parser.add_argument("--entry", help="Explicit Rust symbol for the schema diff")
     parser.add_argument("--since", help="Commit SHA, review/comment URL or last-review (latest other User account)")
     parser.add_argument("--against-current", action="store_true", help="Use the current target branch for an unmerged PR")
     parser.add_argument("--observations", type=Path, help="Separately supplied observation table (JSON)")
@@ -218,6 +252,12 @@ def main():
         raise ValueError("--max-mb must be positive")
     if args.html and (args.html.exists() or not args.html.parent.is_dir()):
         raise ValueError("--html requires a new file in an existing directory")
+    if args.report and (args.report.exists() or not args.report.parent.is_dir()):
+        raise ValueError("--report requires a new file in an existing directory")
+    if args.report and not args.entry:
+        raise ValueError("--report requires --entry")
+    if args.entry is not None and not args.entry.strip():
+        raise ValueError("--entry must not be empty")
     binary = args.bin.expanduser().resolve()
     if not binary.is_file() or not os.access(binary, os.X_OK):
         raise ValueError(f"Circuit executable not found: {binary}. Build it first or use --bin.")
@@ -303,20 +343,41 @@ def main():
         hashes = changed_blobs(root, since or base, head)
         if since and since != base:
             hashes.update(changed_blobs(root, base, head, paths_only=True))
+        if args.entry:
+            hashes.update(snapshot_blobs(root, since or base, limit))
+            hashes.update(snapshot_blobs(root, head, limit))
         hydrate(root, hashes, limit)
         size = check_disk(root, limit)
-        cmd = [str(binary), "-C", str(root), "review", "--base", base, "--head", head,
-               "--pr", pr_url, "--title=" + pr["title"], "--json" if args.json else "--brief"]
-        if focus_path:
-            cmd.append("--review-path=" + focus_path)
-        if reference:
-            cmd.append("--review-event=" + reference)
-        if notes:
-            cmd.append("--scope-note=" + ". ".join(notes) + ".")
-        if args.observations:
-            cmd.extend(["--observations",str(args.observations.resolve())])
-        if since:
-            cmd.extend(["--since", since])
+        if args.entry:
+            cmd = [str(binary), "-C", str(root), "diff", "--base", base, "--head", head,
+                   "--entry", args.entry, "--pr", pr_url, "--title=" + pr["title"]]
+            if args.json:
+                cmd.append("--json")
+            if args.report:
+                cmd.extend(["--report", str(args.report.resolve())])
+            if focus_path:
+                notes.append(f"Файл обсуждения · {focus_path}.")
+            if reference:
+                cmd.append("--review-event=" + reference)
+            if notes:
+                cmd.append("--scope-note=" + ". ".join(notes) + ".")
+            if args.observations:
+                cmd.extend(["--observations", str(args.observations.resolve())])
+            if since:
+                cmd.append("--since=" + since)
+        else:
+            cmd = [str(binary), "-C", str(root), "review", "--base", base, "--head", head,
+                   "--pr", pr_url, "--title=" + pr["title"], "--json" if args.json else "--brief"]
+            if focus_path:
+                cmd.append("--review-path=" + focus_path)
+            if reference:
+                cmd.append("--review-event=" + reference)
+            if notes:
+                cmd.append("--scope-note=" + ". ".join(notes) + ".")
+            if args.observations:
+                cmd.extend(["--observations", str(args.observations.resolve())])
+            if since:
+                cmd.extend(["--since", since])
         if args.html:
             cmd.extend(["--html", str(args.html.resolve())])
         if args.budget:

@@ -283,6 +283,20 @@ enum Cmd {
         json: bool,
         #[arg(long)]
         required: bool,
+        #[arg(long, value_parser=crate::auto::pr_url)]
+        pr: Option<String>,
+        #[arg(long, requires="pr", value_parser=crate::auto::review_event)]
+        review_event: Option<String>,
+        #[arg(long)]
+        title: Option<String>,
+        #[arg(long)]
+        context: Option<String>,
+        #[arg(long)]
+        scope_note: Option<String>,
+        #[arg(long)]
+        since: Option<String>,
+        #[arg(long)]
+        observations: Option<PathBuf>,
     },
     /// Исполнить одно вычисление или все сохранённые сценарии.
     Run {
@@ -1197,8 +1211,26 @@ pub fn run() -> Result<u8> {
             html,
             json,
             required,
+            pr,
+            review_event,
+            title,
+            context,
+            scope_note,
+            since,
+            observations,
         } => {
-            let mut d = review::compare(&root, &base, &head, &entry, budget)?;
+            let mut d =
+                review::compare_with_since(&root, &base, &head, since.as_deref(), &entry, budget)?;
+            d.pr = pr;
+            d.review_event = review_event;
+            d.title = title;
+            d.context = context;
+            d.scope_note = scope_note;
+            if let Some(path) = observations {
+                let comparison = d.since.as_deref().unwrap_or(&d.base);
+                let table = crate::reading::table(&path, Some(comparison), &d.head)?;
+                d.observations = Some(table);
+            }
             if let Some(p) = report {
                 create(&p, &json_text(&d)?)?;
             }

@@ -67,12 +67,15 @@ export function Source(){
   const uri=new URLSearchParams({file,line:String(line),end:String(end)})
   const rev=d.review?.head
   if(boot.offline&&rev&&/^[a-f0-9]{40}$/i.test(rev))uri.set('rev',rev)
+  const repo=d.review?.pr?.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/pull\/[0-9]+(?:#(?:discussion_r|pullrequestreview-)\d+)?$/)?.[1]
+  const github=repo&&rev&&/^[a-f0-9]{40}$/i.test(rev)?'https://github.com/'+repo+'/blob/'+rev+'/'+file.split('/').map(encodeURIComponent).join('/')+'#L'+line+(end>line?'-L'+end:''):undefined
   return <div className="source-panel">
     <div className="source-top">
       <button className="file-name" onClick={()=>d.setTab('source')} title={file}><span className="rust-dot"/> {file}<small>:{line}</small></button>
       <div className="actions">
         <Icon label="Копировать функцию" action={async()=>{try{await navigator.clipboard.writeText(text.split('\n').slice(span.line-1,span.end_line).join('\n'));d.setToast('Код скопирован')}catch(e){d.fail(e)}}}><Copy/></Icon>
         <Icon label="Развернуть код" action={()=>{void d.showSource(marks[0]||span)}}><Maximize2/></Icon>
+        {github&&<a className="icon" aria-label="Открыть в GitHub" title="Открыть в GitHub" href={github} target="_blank" rel="noreferrer"><ArrowUpRight/></a>}
         <a className="icon" aria-label="Открыть в VS Code" title="Открыть в VS Code · требуется расширение CircuitPR" href={'vscode://circuitpr.circuitpr/open?'+uri}><ArrowUpRight/></a>
       </div>
     </div>

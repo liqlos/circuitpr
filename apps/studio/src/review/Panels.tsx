@@ -1,5 +1,5 @@
 import {useState,useEffect} from 'react'
-import {ArrowRight,Check,CodeXml,Download,FileDiff,GitPullRequest,LoaderCircle,Play,RefreshCw,Square} from 'lucide-react'
+import {ArrowRight,ArrowUpRight,Check,CodeXml,Download,FileDiff,GitPullRequest,LoaderCircle,Play,RefreshCw,Square} from 'lucide-react'
 import {boot,copyDraft,jsonText,checkNames,exprText,getNode,getRule,saveFile,sectionName,title,human,term,type Check as Claim,type Draft,type Scene,type Side,type Report,type Schema} from '../data'
 import {useDesk} from '../studio'
 import {Dialog,Hint,Empty,ResultTag,StatusMark} from '../ui'
@@ -137,7 +137,10 @@ export function ReviewPage(){
   return <main className="page scroll">
     <div className="page-inner">
       <div className="page-head"><div><div className="kicker"><GitPullRequest size={15}/> Сравнение версий</div>
-        <h1>{r.base}<ArrowRight/>{r.head}</h1></div>
+        <h1>{r.base}<ArrowRight/>{r.head}</h1>
+        {r.title&&<p>{r.title}</p>}{r.scope_note&&<p>{r.scope_note}</p>}
+        {r.pr&&<a className="link" href={r.pr} target="_blank" rel="noreferrer">Открыть PR <ArrowUpRight/></a>}
+      </div>
         {!boot.offline&&<button className="quiet" onClick={()=>d.setModal('newReview')}><RefreshCw/> Сравнить</button>}
       </div>
       <div className="metrics">
@@ -147,6 +150,10 @@ export function ReviewPage(){
       <Risks items={warnings}/>
       <TabBar names={['Поведение','Схема','Файлы','Покрытие','Подтверждения']} current={tab} choose={setTab}/>
       {tab===0&&<>
+        {r.observations&&<div className="read-observed"><div className="read-table"><table>
+          <thead><tr>{r.observations.columns.map((s,i)=><th scope="col" key={i}>{s}</th>)}</tr></thead>
+          <tbody>{r.observations.rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j} className={j===2&&row.length===3&&v!==row[1]?'different':''}>{v}</td>)}</tr>)}</tbody>
+        </table></div><p className="read-caption">{r.observations.scope}</p></div>}
         {impl.checks.length===0&&<Hint>{r.changes.length?'Нет сравнимых изменённых вычислений. Проверьте охват файлов.':'Изменённых файлов нет.'}</Hint>}
         <Overview old={r.previous} next={r.view.schema} items={impl.scenarios}/>
         <Scenes items={impl.scenarios}/>

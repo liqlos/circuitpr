@@ -1760,12 +1760,25 @@ fn run_block(
                 let primitive_ord = name
                     .strip_prefix('<')
                     .and_then(|s| s.split_once(" as Ord>::"))
-                    .filter(|(ty, _)| {
-                        matches!(
-                            *ty,
-                            "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64"
-                        )
-                    });
+                    .or_else(|| {
+                        ["std::cmp::", "core::cmp::"]
+                            .into_iter()
+                            .find_map(|prefix| {
+                                let rest = name.strip_prefix(prefix)?;
+                                let (method, ty) = rest.split_once("::<")?;
+                                let ty = ty.strip_suffix('>')?;
+                                (method == "min" || method == "max").then_some((ty, method))
+                            })
+                    })
+                    .filter(|(ty, method)| scalar_type(*ty) && matches!(*method, "min" | "max"));
+                if let Some((ty, _)) = primitive_ord {
+                    if raw_args.len() != 2
+                        || f.locals.get(dst).map(String::as_str) != Some(ty)
+                        || raw_args.iter().any(|arg| operand_type(arg, f) != Some(ty))
+                    {
+                        return Err(err("inconsistent or unsupported Ord call".into()));
+                    }
+                }
                 let expr = if let Some(ty) = then_some {
                     if raw_args.len() != 2
                         || operand_type(raw_args[0], f) != Some("bool")

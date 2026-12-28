@@ -1,8 +1,9 @@
 import unittest
+from pathlib import Path
 
 from unittest.mock import patch
 
-from review_pr import pr_address, sha, reviewed_commit, last_review
+from review_pr import pr_address, sha, reviewed_commit, last_review, snapshot_blobs
 
 
 class PublicPrInputTests(unittest.TestCase):
@@ -39,6 +40,20 @@ class PublicPrInputTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sha("main")
         self.assertEqual(sha("a" * 40), "a" * 40)
+
+    @patch("review_pr.git")
+    def test_snapshot_blobs_preserves_blob_bytes(self, git):
+        first, second = b"a" * 40, b"b" * 40
+        git.return_value.stdout = (
+            b"100644 blob " + first + b"\tCargo.toml\0"
+            b"100644 blob " + second + b"\tsrc/lib.rs\0"
+            b"100644 blob " + b"c" * 40 + b"\timage.png\0"
+            b"120000 blob " + b"d" * 40 + b"\tlink.rs\0"
+        )
+        self.assertEqual(
+            snapshot_blobs(Path("/not-a-repository"), "a" * 40, 1024),
+            {first, second},
+        )
 
 
 if __name__ == "__main__":

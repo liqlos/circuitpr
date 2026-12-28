@@ -37,6 +37,15 @@ python3 -B scripts/review_pr.py "$PR_URL" --html "$out/review.html"
 
 Open the new report locally. The script fetches the changed sources in a temporary bare repository without building the upstream project. By default you see the full PR. `--since last-review` starts at the latest submitted review by any visible human account other than the author, before merge. A colleague may have reviewed a newer revision than you did. Use `--since` with your own review URL or commit SHA to select that revision. Keep the revision, input and evidence together. A source-level path comparison alone cannot establish feasibility or the behavior of opaque calls.
 
+For a schema-backed comparison, select the Rust symbol explicitly. The loader then hydrates the complete relevant source snapshots at both revisions and invokes the existing `circuit diff` pipeline:
+
+```sh
+python3 -B scripts/review_pr.py "$PR_URL" --entry 'module::function' \
+  --html "$out/pr-schema.html" --report "$out/pr-schema.json"
+```
+
+`--entry` is required in this mode so an unrelated fallback function cannot become the diagram. The report retains the PR URL, title, review event, selected `--since` revision, optional observations, source locations, uncovered files and open checks. This first mode is source-lifted; an `engine` value of `source` is not a MIR proof. A fully MIR-backed PR review requires separate materialized builds and matching MIR extraction on both sides.
+
 ## Propose a change
 
 Run from the repository root. `-C` selects the project. Request and report paths are relative to the shell's working directory. Use fresh output names.

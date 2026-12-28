@@ -54,7 +54,7 @@ pub struct Args {
     pub brief: bool,
 }
 
-fn review_event(value: &str) -> Result<String, String> {
+pub(crate) fn review_event(value: &str) -> Result<String, String> {
     if let Some(id) = value
         .strip_prefix("discussion_r")
         .or_else(|| value.strip_prefix("pullrequestreview-"))
@@ -67,7 +67,7 @@ fn review_event(value: &str) -> Result<String, String> {
     }
 }
 
-fn pr_url(url: &str) -> Result<String, String> {
+pub(crate) fn pr_url(url: &str) -> Result<String, String> {
     let parts = url
         .strip_prefix("https://github.com/")
         .unwrap_or("")

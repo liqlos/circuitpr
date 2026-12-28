@@ -68,6 +68,22 @@ pub struct Review {
     pub diff: String,
     pub previous: Schema,
     pub view: View,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pr: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub review_event: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub observations: Option<crate::reading::Table>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub since: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scope_note: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub full_changes: Option<Vec<GitChange>>,
 }
 
 fn bind_scenario(
@@ -351,20 +367,41 @@ pub fn compare(
     entry: &str,
     budget: Duration,
 ) -> Result<Review> {
+    compare_with_since(root, base, head, None, entry, budget)
+}
+
+pub fn compare_with_since(
+    root: &Path,
+    base: &str,
+    head: &str,
+    since: Option<&str>,
+    entry: &str,
+    budget: Duration,
+) -> Result<Review> {
     let remaining = verify::remaining(budget);
-    let old = project::git_files(root, base)?;
+    let comparison = since.unwrap_or(base);
+    let old = project::git_files(root, comparison)?;
     let (new, changes) = if head == "WORKTREE" || head.is_empty() {
         (
             project::read_files(root)?,
-            circuit_patch::working_changes(root, base)?,
+            circuit_patch::working_changes(root, comparison)?,
         )
     } else {
         (
             project::git_files(root, head)?,
-            circuit_patch::changed(root, base, head)?,
+            circuit_patch::changed(root, comparison, head)?,
         )
     };
-    compare_files(old, new, changes, base, head, entry, remaining())
+    let mut report = compare_files(old, new, changes, base, head, entry, remaining())?;
+    if let Some(since) = since {
+        report.since = Some(circuit_patch::resolve_revision(root, since)?);
+        report.full_changes = Some(if head == "WORKTREE" {
+            circuit_patch::working_changes(root, base)?
+        } else {
+            circuit_patch::changed(root, base, head)?
+        });
+    }
+    Ok(report)
 }
 
 pub fn compare_files(
@@ -436,5 +473,13 @@ pub fn compare_files(
         diff,
         previous: a.view.schema,
         view: b.view,
+        pr: None,
+        review_event: None,
+        title: None,
+        context: None,
+        observations: None,
+        since: None,
+        scope_note: None,
+        full_changes: None,
     })
 }
