@@ -2,6 +2,7 @@
 
 from collections import defaultdict, Counter
 from pathlib import Path
+from time import perf_counter
 import argparse
 import json
 import re
@@ -9,8 +10,11 @@ import gzip
 
 from ingest import read, revisions
 from monitor import prepare, transition
-from frames import frames as inspect_frames
+
 from projection import check, stream
+from bindings import connect
+from frames import frames as fold_frames
+from packets import verify
 
 
 def divide(case):
@@ -35,9 +39,11 @@ def divide(case):
     return words
 
 
-def align(work, k, case, seconds):
+def import_library(work, k, events, mode="automatic"):
+    """Only compiler outputs and the event inventory enter the linker."""
     bodies = [prepare(b) for b in read(work, k, marked=True)]
-    roots = {a["id"] for a in case["events"] if a["kind"] == "entry"}
+    roots = {a["id"] for a in events if a["kind"] == "entry"}
+    links = connect(work / k / "bound.ll", bodies, roots, mode)
     machines = defaultdict(list)
     for j, b in enumerate(bodies):
         visible = {}
@@ -52,6 +58,11 @@ def align(work, k, case, seconds):
                 visible[j, p] = int(marker[1])
         for e in set(visible.values()) & roots:
             machines[e].append((j, visible))
+    return bodies, roots, machines, links
+
+
+def align(work, k, case, seconds, mode="automatic"):
+    bodies, roots, machines, links = import_library(work, k, case["events"], mode)
     local = divide(case)
     nested = Counter()
     for name, seq in case["traces"].items():
@@ -79,6 +90,32 @@ def align(work, k, case, seconds):
                 if node["lines"][-1] == "return;":
                     global_labels[j, q] = -next(iter(entry))
 
+    labels = {
+        j: {q: lbl for (_, q), lbl in v.items()}
+        for ms in machines.values()
+        for j, v in ms
+    }
+    owners = {e: ms[0][0] for e, ms in machines.items() if len(ms) == 1}
+    balanced = roots == owners.keys() and len(labels) == len(bodies)
+    engines = Counter()
+
+    def timed(name, run):
+        start = perf_counter()
+        ans = run()
+        engines[name] += 1
+        engines["above_second"] += int(perf_counter() - start > 1)
+        return ans
+
+    def nested_check(pos, word):
+        if balanced and mode in ("automatic", "summarized"):
+            return timed(
+                "summary",
+                lambda: verify(bodies, pos, labels, owners, word, seconds=seconds),
+            )
+        return timed(
+            "raw", lambda: check(bodies, pos, global_labels, word, seconds=seconds)
+        )
+
     def assess(words, linked):
         counts = Counter()
         costs = []
@@ -88,7 +125,7 @@ def align(work, k, case, seconds):
             outcomes = []
             for j, visible in machines[word[0]]:
                 a = (
-                    check(bodies, j, global_labels, word, seconds=seconds)
+                    nested_check(j, word)
                     if linked
                     else stream(
                         bodies[j],
@@ -178,7 +215,9 @@ def align(work, k, case, seconds):
     return dict(
         local=assess(local, False),
         nested=assess(nested, True),
-        frames=inspect_frames(case, bodies, machines, seconds),
+        engines=dict(engines),
+        frames=fold_frames(case, bodies, machines, seconds) if mode == "legacy" else {},
+        bindings=links,
     )
 
 
@@ -186,7 +225,17 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("work", type=Path)
     cli.add_argument("cases", nargs="*")
-    cli.add_argument("--seconds", type=float)
+    cli.add_argument(
+        "--seconds",
+        type=float,
+        help="Time per word, including building the packet grammar",
+    )
+    cli.add_argument("--out", type=Path, help="Write to a separate report")
+    cli.add_argument(
+        "--mode",
+        choices=["legacy", "instances", "summarized", "automatic"],
+        default="automatic",
+    )
     args = cli.parse_args()
     keys = args.cases or list(revisions())
     bundle = args.work / "observed.json.gz"
@@ -196,5 +245,7 @@ if __name__ == "__main__":
     report = {}
     for k in keys:
         r = observations[k]
-        report[k] = align(args.work, k, r, args.seconds)
-    (args.work / "positives.json").write_text(json.dumps(report, indent=2))
+        report[k] = align(args.work, k, r, args.seconds, args.mode)
+    base = "positives" if args.mode == "legacy" else args.mode
+    output = args.out or args.work / (base + ".json")
+    output.write_text(json.dumps(report, indent=2) + "\n")

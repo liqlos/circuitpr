@@ -10,6 +10,8 @@ Archive a case with its sources, results and licenses when it is retired from ev
 
 [Shared decisions and return paths](transfer/README.md) checks ten pinned Rust changes for contradictory guards, cross-call results and impossible vector counts.
 
+[Nested calls](transfer/dispatch.md) measures which observed calls depend on an opaque callback and which trace edits survive.
+
 [Hidden paths](transfer/projection.md) replays upstream test observations against projected Rust branches and measures where abstraction loses return-site checks.
 
 [Public replay](public-replay/README.md) reports execution on two revisions and a three-arm comparison.

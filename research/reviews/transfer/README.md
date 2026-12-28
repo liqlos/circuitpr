@@ -2,6 +2,8 @@
 
 **Yes. Five candidate traces in changed functions conflict with Rust when the checker remembers earlier facts.** Three require a condition to change without a write. Two require the caller to take a branch inconsistent with the recorded return. A sixth example in unchanged code consumes an empty vector. These are extra paths in generated control-flow models. No upstream bug or reviewer success rate is inferred.
 
+[Nested calls](dispatch.md) follows trait implementations, hidden helpers and callback arguments across the same ten heads.
+
 ## What a reviewer can check
 
 - [ripgrep, line 545](https://github.com/BurntSushi/ripgrep/blob/f545727f5b82b3417a66d5a7b630138dc40e0bc6/crates/printer/src/util.rs#L545-L571) takes the multi-line route. Line 571 then requires the same immutable Boolean to be false on the candidate route. The second test must take the other edge. This was a held-out change.

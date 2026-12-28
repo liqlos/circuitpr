@@ -216,7 +216,9 @@ def check(
     return finish("excluded")
 
 
-def stream(body, labels, word, *, seconds=None, semantic=True, opaque=False):
+def stream(
+    body, labels, word, *, seconds=None, semantic=True, opaque=False, packet=None
+):
     """One opaque-call frame. Cache each set of possible stops at the next event.
 
     No summary can span an unresolved visible callee. Use check for nested words.
@@ -224,7 +226,9 @@ def stream(body, labels, word, *, seconds=None, semantic=True, opaque=False):
     start = perf_counter()
     live = live_places(body)
     blocks = body["blocks"]
-    if not opaque and any("callee" in n for n in blocks.values()):
+    if packet is not None and any("callee" in blocks[p] for p in labels):
+        raise ValueError("An observable entry and a call require separate blocks")
+    if packet is None and not opaque and any("callee" in n for n in blocks.values()):
         raise ValueError("Linked procedures require matched call summaries")
     table = {}
     peak = states = merges = loss = 0
@@ -247,7 +251,7 @@ def stream(body, labels, word, *, seconds=None, semantic=True, opaque=False):
         pending = list(frontier)
         visited = set()
         stopped = defaultdict(set)
-        normal = False
+        normal = set()
         initial = {}
         while pending:
             if seconds is not None and perf_counter() - start >= seconds:
@@ -259,14 +263,21 @@ def stream(body, labels, word, *, seconds=None, semantic=True, opaque=False):
             visited.add((p, values, counts))
             states += 1
             if p is None:
-                normal = True
+                normal.add(dict(values).get("_0"))
                 continue
             node = blocks[p]
+            if packet and "callee" in node:
+                stopped[("callee", node["callee"])].add((p, values, counts))
+                continue
             if p in labels:
                 stopped[labels[p]].add((p, values, counts))
                 continue
             if node["lines"][-1] == "return;":
-                normal = True
+                env = dict(values)
+                sizes = Sizes(body["decl"])
+                sizes.count = dict(counts)
+                if not semantic or step(body, p, None, env, sizes, True, True) is None:
+                    normal.add(env.get("_0"))
             for q in node["edges"]:
                 env = dict(values)
                 sizes = Sizes(body["decl"])
@@ -292,7 +303,7 @@ def stream(body, labels, word, *, seconds=None, semantic=True, opaque=False):
         )
 
     moves = {}
-    frontier = frozenset([(0, (), ())])
+    frontier = frozenset([snapshot(0, packet[0] if packet else {}, {})])
     for label in word:
         if seconds is not None and perf_counter() - start >= seconds:
             return finish("unknown")
@@ -305,20 +316,48 @@ def stream(body, labels, word, *, seconds=None, semantic=True, opaque=False):
         if before is None:
             return finish("unknown")
         nxt = set()
-        for p, values, counts in before[1].get(label, ()):
+        nested = packet is not None and not isinstance(label, int)
+        stop = ("callee", label.proc) if nested else label
+        for p, values, counts in before[1].get(stop, ()):
             if blocks[p]["lines"][-1] == "return;":
-                nxt.add((None, (), ()))
-            for q in blocks[p]["edges"]:
                 env = dict(values)
                 sizes = Sizes(body["decl"])
                 sizes.count = dict(counts)
-                if semantic and step(body, p, q, env, sizes, True, True) is not None:
-                    continue
-                nxt.add(snapshot(q, env, sizes.count))
+                if not semantic or step(body, p, None, env, sizes, True, True) is None:
+                    nxt.add((None, frozen(env), ()))
+                continue
+            tags = (None,)
+            if nested:
+                info = step(
+                    body,
+                    p,
+                    None,
+                    dict(values),
+                    Sizes(body["decl"]),
+                    True,
+                    True,
+                    pause=True,
+                )
+                if not info or info[0] != "open":
+                    return finish("unknown")
+                tags = packet[2](label, blocks[p]["lines"][-1], info[2])
+            for tag in tags:
+                for q in blocks[p]["edges"]:
+                    env = dict(values)
+                    sizes = Sizes(body["decl"])
+                    sizes.count = dict(counts)
+                    if (
+                        semantic
+                        and step(body, p, q, env, sizes, True, True, tag) is not None
+                    ):
+                        continue
+                    nxt.add(snapshot(q, env, sizes.count))
         if not nxt:
             return finish("excluded")
         frontier = moves[key] = frozenset(nxt)
     final = closure(frontier)
     if final is None:
         return finish("unknown")
+    if packet is not None:
+        packet[1].update(final[0])
     return finish("open" if final[0] else "excluded")

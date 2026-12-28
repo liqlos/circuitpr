@@ -2,6 +2,10 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 18:03 UTC · Complete · Automatic nested call binding
+
+- Main from b3c8023. Ten heads and the stable observations in research/reviews/transfer. Updated research/reviews/transfer linker, replay, controls and dispatch.md, review indexes and docs/ROADMAP.md. Frozen input replay from research/reviews/transfer via python3 -B call_report.py ../../../.tools/transfer-live produced call-results.json. Observed compatible counts 98 → 3,301 → 4,711, including 1,410 possible callbacks. One cold timeout. Twelve deletion or duplication controls remain open. Compiled fixture, trace and projection checks, Ruff, driver build, strict payouts, 33 compiler and 13 native tests passed. Commit prepared locally for origin/main. Next check callback multiplicity against independent executions. Pending reviewer pilot remains deferred.
+
 ## 2026-12-28 17:24 UTC · Complete · Projected Rust branches and runtime controls
 
 - Main from 90f246d. [Projection results](../research/reviews/transfer/projection.md), study index and roadmap updated. Matched silent closures, call summaries and streamed frontier reuse. Ten instrumented PRs, 885 tests twice. 218 stable complete test streams produced 12,449 local calls and 119 unique words. First control alignment contradicted 236 observations. All had a compatible alternative. Unrecognized macro sites initially caused control mismatches. Fixed MIR labels and nested scope separation. Of 4,711 nested invocations, only 98 have a full match, 4,609 control mismatches and four timeouts. Treat unresolved as open review work. One continuation token recovered all 23 planted destination edits on known cases.

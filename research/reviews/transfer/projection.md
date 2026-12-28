@@ -103,7 +103,7 @@ python3 -B -m unittest test_projection
 python3 -B projected_study.py "$work" --seconds 1
 python3 -B growth.py "$work" --seconds 1
 python3 -B growth.py --seconds 1
-python3 -B positives.py "$live" --seconds 1
+python3 -B positives.py "$live" --mode legacy --seconds 1
 python3 -B evidence.py "$work" "$live"
 ```
 

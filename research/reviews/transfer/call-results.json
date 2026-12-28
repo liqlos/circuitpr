@@ -1,0 +1,681 @@
+{
+  "603": {
+    "head": "rust-lang/flate2-rs/603",
+    "revision": "a3cdff8ea79dd048c2ea803042ce698516ce4b67",
+    "tests": {
+      "original": {
+        "total": 3082,
+        "distinct": 18,
+        "counts": {
+          "control": 3082,
+          "distinct_control": 18
+        }
+      },
+      "instances": {
+        "total": 3082,
+        "distinct": 18,
+        "counts": {
+          "open": 3082,
+          "distinct_open": 18
+        }
+      },
+      "summarized": {
+        "total": 3082,
+        "distinct": 18,
+        "counts": {
+          "open": 3082,
+          "distinct_open": 18
+        }
+      },
+      "cold": {
+        "total": 3082,
+        "distinct": 18,
+        "counts": {
+          "open": 3082,
+          "distinct_open": 18
+        }
+      },
+      "automatic": {
+        "total": 3082,
+        "distinct": 18,
+        "counts": {
+          "open": 3082,
+          "distinct_open": 18
+        }
+      }
+    },
+    "entries": 5,
+    "local": {
+      "open": 7305,
+      "distinct_open": 16,
+      "first_bad": 166,
+      "distinct_bad": 2
+    },
+    "most_events": 33,
+    "peak_states": 150,
+    "engines": {
+      "summary": 18,
+      "above_second": 0
+    },
+    "seconds_replay_unique": 0.098,
+    "edges": {
+      "direct": 3
+    },
+    "mutation_outcomes": {
+      "delete/excluded": 3,
+      "replace/excluded": 12,
+      "extra/excluded": 3,
+      "resume/excluded": 2
+    },
+    "unexcluded_edits": [],
+    "input_controls": 3
+  },
+  "1158": {
+    "head": "rust-itertools/itertools/1158",
+    "revision": "4362938b1bf78ea38f0ecb8bf1d75b3a9ad1c162",
+    "tests": {
+      "original": {
+        "total": 3,
+        "distinct": 1,
+        "counts": {
+          "open": 3,
+          "distinct_open": 1
+        }
+      },
+      "instances": {
+        "total": 3,
+        "distinct": 1,
+        "counts": {
+          "open": 3,
+          "distinct_open": 1
+        }
+      },
+      "summarized": {
+        "total": 3,
+        "distinct": 1,
+        "counts": {
+          "open": 3,
+          "distinct_open": 1
+        }
+      },
+      "cold": {
+        "total": 3,
+        "distinct": 1,
+        "counts": {
+          "open": 3,
+          "distinct_open": 1
+        }
+      },
+      "automatic": {
+        "total": 3,
+        "distinct": 1,
+        "counts": {
+          "open": 3,
+          "distinct_open": 1
+        }
+      }
+    },
+    "entries": 5,
+    "local": {
+      "open": 82,
+      "distinct_open": 5
+    },
+    "most_events": 6,
+    "peak_states": 10,
+    "engines": {
+      "summary": 1,
+      "above_second": 0
+    },
+    "seconds_replay_unique": 0.0003,
+    "edges": {},
+    "mutation_outcomes": {
+      "delete/excluded": 1,
+      "replace/excluded": 4,
+      "extra/excluded": 1
+    },
+    "unexcluded_edits": [],
+    "input_controls": 1
+  },
+  "1384": {
+    "head": "serde-rs/json/1384",
+    "revision": "ae4a7dec347c15889cac39e77b7ec2976561a706",
+    "tests": {
+      "original": {
+        "total": 1525,
+        "distinct": 54,
+        "counts": {
+          "control": 1525,
+          "distinct_control": 54
+        }
+      },
+      "instances": {
+        "total": 1525,
+        "distinct": 54,
+        "counts": {
+          "control": 1410,
+          "distinct_control": 10,
+          "open": 115,
+          "distinct_open": 44
+        }
+      },
+      "summarized": {
+        "total": 1525,
+        "distinct": 54,
+        "counts": {
+          "control": 1410,
+          "distinct_control": 10,
+          "open": 115,
+          "distinct_open": 44
+        }
+      },
+      "cold": {
+        "total": 1525,
+        "distinct": 54,
+        "counts": {
+          "open": 1525,
+          "distinct_open": 54
+        }
+      },
+      "automatic": {
+        "total": 1525,
+        "distinct": 54,
+        "counts": {
+          "open": 1525,
+          "distinct_open": 54
+        }
+      }
+    },
+    "entries": 16,
+    "local": {
+      "open": 4036,
+      "distinct_open": 32,
+      "first_bad": 2,
+      "distinct_bad": 1
+    },
+    "most_events": 1577,
+    "peak_states": 12979,
+    "engines": {
+      "raw": 54,
+      "above_second": 0
+    },
+    "seconds_replay_unique": 1.7066,
+    "edges": {
+      "direct": 5,
+      "pointer": 2,
+      "wrapper": 5
+    },
+    "mutation_outcomes": {
+      "delete/open": 7,
+      "replace/excluded": 225,
+      "extra/open": 1,
+      "delete/excluded": 8,
+      "extra/excluded": 14,
+      "resume/excluded": 7
+    },
+    "unexcluded_edits": [
+      {
+        "parent": 68,
+        "child": 58,
+        "kind": "delete",
+        "status": "open"
+      },
+      {
+        "parent": 68,
+        "child": 58,
+        "kind": "extra",
+        "status": "open"
+      },
+      {
+        "parent": 104,
+        "child": 66,
+        "kind": "delete",
+        "status": "open"
+      },
+      {
+        "parent": 106,
+        "child": 66,
+        "kind": "delete",
+        "status": "open"
+      },
+      {
+        "parent": 89,
+        "child": 100,
+        "kind": "delete",
+        "status": "open"
+      },
+      {
+        "parent": 89,
+        "child": 104,
+        "kind": "delete",
+        "status": "open"
+      },
+      {
+        "parent": 94,
+        "child": 100,
+        "kind": "delete",
+        "status": "open"
+      },
+      {
+        "parent": 94,
+        "child": 104,
+        "kind": "delete",
+        "status": "open"
+      }
+    ],
+    "input_controls": 15
+  },
+  "2098": {
+    "head": "dtolnay/syn/2098",
+    "revision": "1396c25ca93e9258f71d0d3622248a514097c51d",
+    "tests": {
+      "original": {
+        "total": 4,
+        "distinct": 4,
+        "counts": {
+          "open": 2,
+          "distinct_open": 2,
+          "control": 2,
+          "distinct_control": 2
+        }
+      },
+      "instances": {
+        "total": 4,
+        "distinct": 4,
+        "counts": {
+          "open": 4,
+          "distinct_open": 4
+        }
+      },
+      "summarized": {
+        "total": 4,
+        "distinct": 4,
+        "counts": {
+          "open": 4,
+          "distinct_open": 4
+        }
+      },
+      "cold": {
+        "total": 4,
+        "distinct": 4,
+        "counts": {
+          "open": 4,
+          "distinct_open": 4
+        }
+      },
+      "automatic": {
+        "total": 4,
+        "distinct": 4,
+        "counts": {
+          "open": 4,
+          "distinct_open": 4
+        }
+      }
+    },
+    "entries": 7,
+    "local": {
+      "open": 16,
+      "distinct_open": 8
+    },
+    "most_events": 52,
+    "peak_states": 4034,
+    "engines": {
+      "raw": 4,
+      "above_second": 0
+    },
+    "seconds_replay_unique": 0.0774,
+    "edges": {
+      "wrapper": 11
+    },
+    "mutation_outcomes": {
+      "delete/excluded": 2,
+      "replace/excluded": 24,
+      "extra/excluded": 2,
+      "resume/excluded": 2,
+      "delete/open": 2,
+      "extra/open": 2
+    },
+    "unexcluded_edits": [
+      {
+        "parent": 67,
+        "child": 6,
+        "kind": "delete",
+        "status": "open"
+      },
+      {
+        "parent": 67,
+        "child": 6,
+        "kind": "extra",
+        "status": "open"
+      },
+      {
+        "parent": 4,
+        "child": 67,
+        "kind": "delete",
+        "status": "open"
+      },
+      {
+        "parent": 4,
+        "child": 67,
+        "kind": "extra",
+        "status": "open"
+      }
+    ],
+    "input_controls": 4
+  },
+  "2197": {
+    "head": "rust-lang/cc-rs/2197",
+    "revision": "775d2c6d473cd6cd43fae76320ccc79345c8287d",
+    "tests": {
+      "original": {
+        "total": 93,
+        "distinct": 34,
+        "counts": {
+          "open": 93,
+          "distinct_open": 34
+        }
+      },
+      "instances": {
+        "total": 93,
+        "distinct": 34,
+        "counts": {
+          "open": 93,
+          "distinct_open": 34
+        }
+      },
+      "summarized": {
+        "total": 93,
+        "distinct": 34,
+        "counts": {
+          "open": 93,
+          "distinct_open": 34
+        }
+      },
+      "cold": {
+        "total": 93,
+        "distinct": 34,
+        "counts": {
+          "open": 93,
+          "distinct_open": 34
+        }
+      },
+      "automatic": {
+        "total": 93,
+        "distinct": 34,
+        "counts": {
+          "open": 93,
+          "distinct_open": 34
+        }
+      }
+    },
+    "entries": 3,
+    "local": {
+      "open": 446,
+      "distinct_open": 36,
+      "first_bad": 68,
+      "distinct_bad": 9
+    },
+    "most_events": 86,
+    "peak_states": 655,
+    "engines": {
+      "raw": 34,
+      "above_second": 0
+    },
+    "seconds_replay_unique": 0.2265,
+    "edges": {
+      "wrapper": 17,
+      "direct": 1
+    },
+    "mutation_outcomes": {
+      "delete/excluded": 2,
+      "replace/excluded": 4,
+      "extra/excluded": 2,
+      "resume/excluded": 1
+    },
+    "unexcluded_edits": [],
+    "input_controls": 2
+  },
+  "2207": {
+    "head": "rust-lang/cc-rs/2207",
+    "revision": "8c00ce40ff46af89223b779ed3d826fd4cbddb04",
+    "tests": {
+      "original": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "instances": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "summarized": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "cold": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "automatic": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      }
+    },
+    "entries": 1,
+    "local": {
+      "open": 2,
+      "distinct_open": 1
+    },
+    "most_events": 0,
+    "peak_states": 0,
+    "engines": {},
+    "seconds_replay_unique": 0.0,
+    "edges": {},
+    "mutation_outcomes": {},
+    "unexcluded_edits": [],
+    "input_controls": 0
+  },
+  "3177": {
+    "head": "image-rs/image/3177",
+    "revision": "ed5a4790fb8d6872995d2a93466734291cd7ac91",
+    "tests": {
+      "original": {
+        "total": 4,
+        "distinct": 3,
+        "counts": {
+          "unknown": 4,
+          "distinct_unknown": 3
+        }
+      },
+      "instances": {
+        "total": 4,
+        "distinct": 3,
+        "counts": {
+          "unknown": 4,
+          "distinct_unknown": 3
+        }
+      },
+      "summarized": {
+        "total": 4,
+        "distinct": 3,
+        "counts": {
+          "open": 4,
+          "distinct_open": 3
+        }
+      },
+      "cold": {
+        "total": 4,
+        "distinct": 3,
+        "counts": {
+          "unknown": 1,
+          "distinct_unknown": 1,
+          "open": 3,
+          "distinct_open": 2
+        }
+      },
+      "automatic": {
+        "total": 4,
+        "distinct": 3,
+        "counts": {
+          "open": 4,
+          "distinct_open": 3
+        }
+      }
+    },
+    "entries": 1,
+    "local": {
+      "open": 299,
+      "distinct_open": 10
+    },
+    "most_events": 33764507,
+    "peak_states": 241,
+    "engines": {
+      "summary": 3,
+      "above_second": 1
+    },
+    "seconds_replay_unique": 1.9095,
+    "edges": {},
+    "mutation_outcomes": {
+      "delete/excluded": 1,
+      "extra/excluded": 1,
+      "resume/excluded": 1
+    },
+    "unexcluded_edits": [],
+    "input_controls": 1
+  },
+  "1274": {
+    "head": "toml-rs/toml/1274",
+    "revision": "30676aced2c2f6d26fb37c85adb1a8f2cf4e4338",
+    "tests": {
+      "original": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "instances": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "summarized": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "cold": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "automatic": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      }
+    },
+    "entries": 1,
+    "local": {
+      "open": 88,
+      "distinct_open": 2
+    },
+    "most_events": 0,
+    "peak_states": 0,
+    "engines": {},
+    "seconds_replay_unique": 0.0,
+    "edges": {},
+    "mutation_outcomes": {},
+    "unexcluded_edits": [],
+    "input_controls": 0
+  },
+  "3626": {
+    "head": "BurntSushi/ripgrep/3626",
+    "revision": "f545727f5b82b3417a66d5a7b630138dc40e0bc6",
+    "tests": {
+      "original": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "instances": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "summarized": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "cold": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "automatic": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      }
+    },
+    "entries": 1,
+    "local": {
+      "open": 99,
+      "distinct_open": 3
+    },
+    "most_events": 0,
+    "peak_states": 0,
+    "engines": {},
+    "seconds_replay_unique": 0.0,
+    "edges": {},
+    "mutation_outcomes": {},
+    "unexcluded_edits": [],
+    "input_controls": 0
+  },
+  "4214": {
+    "head": "sharkdp/bat/4214",
+    "revision": "fd69ddddf07592e5a137e8e055f160fa61bedeb7",
+    "tests": {
+      "original": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "instances": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "summarized": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "cold": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      },
+      "automatic": {
+        "total": 0,
+        "distinct": 0,
+        "counts": {}
+      }
+    },
+    "entries": 1,
+    "local": {
+      "open": 76,
+      "distinct_open": 6
+    },
+    "most_events": 0,
+    "peak_states": 0,
+    "engines": {},
+    "seconds_replay_unique": 0.0,
+    "edges": {},
+    "mutation_outcomes": {},
+    "unexcluded_edits": [],
+    "input_controls": 0
+  }
+}

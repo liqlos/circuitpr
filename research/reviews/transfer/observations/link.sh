@@ -27,6 +27,10 @@ for id in "$@"; do
      shift
      RUSTC_BOOTSTRAP=1 cargo rustc --lib --offline "$@" -- -Zunpretty=thir-flat > /tmp/link.thir
      cp /tmp/link.thir /trial/linked.thir
+     RUSTC_BOOTSTRAP=1 cargo rustc --lib --offline "$@" -- \
+       -Copt-level=0 -Cdebuginfo=2 -Ccodegen-units=1 -Cno-prepopulate-passes \
+       -Zmir-opt-level=0 --emit=llvm-ir=/tmp/bound.ll
+     cp /tmp/bound.ll /trial/bound.ll
    ' _ "${test_args[@]}" -- "${args[@]}" > "$id/bind.log" 2>&1 || {
       echo "$id failed"
       tail -15 "$id/mir.log" "$id/run.log" "$id/bind.log" 2>/dev/null || true
