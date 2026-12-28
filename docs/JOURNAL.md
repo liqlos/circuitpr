@@ -2,6 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 05:12 UTC · Complete · Fresh cohort materials verified
+
+- Branch `main`, current local commit `5045226ddfe4c0236c982c5fc9e5ee08f903bc86`, ahead of `origin/main` by eighteen and not pushed; UTC is 05:12:03. Generated and preserved ordinary source-level reports `.tools/sbtc-2225-review.html`, `.tools/s2n-quic-3480-review.html` and `.tools/slotmap-172-review.html`. Added all three cases to `research/reviews/pilot.md` with exact revisions and their MIR/native boundaries. A dedicated headless browser session verified the rendered titles, changed-function panels and explicit statement that tests, builds, effects and specification correspondence are not checked; the session was closed. These are source-level materials, not human pilot results or Rust schema proofs. Changed paths for this checkpoint: `research/reviews/pilot.md`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: save the authorized local commit and continue the full objective run through 11:29:51 UTC. No push is performed.
+
 ## 2026-12-28 05:10 UTC · Blocked · slotmap MIR cohort case
 
 - Branch `main`, current local commit `524767dcfa2f2a5410630cdef981e64f4c11af92`, ahead of `origin/main` by seventeen and not pushed; UTC is 05:10:50. The materialized adapter for `orlp/slotmap#172`, base `eccedefc5e09746944678ddcb854d1d709abb444`, head `775bd6b2b0ee4a9894ff75e11b2d8b319d6573d7`, stopped before MIR because the archived `Cargo.lock` is stale for the installed Cargo and `--locked` cannot update it. Regenerating the lockfile in a separate materialized copy allowed the Cargo build, but the source index exposed no shared `with_capacity_and_key` symbol; only conditional test symbols were available. `.tools/slotmap-172-inspect.json` preserves that inspection. No before/after MIR proof is claimed, and the loader’s existing missing-lockfile-only contract was not changed. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
