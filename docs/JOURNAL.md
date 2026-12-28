@@ -2,6 +2,17 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 04:38 UTC · Complete · Fresh PR MIR and 32-bit native evidence verified
+
+- Branch `main`, current local commit `6928313ae5e9aa48a86ce937a25dbd5aec186468`, ahead of `origin/main` by eleven and not pushed; UTC is 04:38:05. Added `research/reviews/embedded-graphics/run.py` and README for the pinned `embedded-graphics#832` correction. The native i686 replay executes six cases with overflow checks and independent expected values: four large-input cases are base panics versus correct head results, while two controls match. Output: `.tools/embedded-graphics-832-native-i686.json`. This is native behavioral evidence, not a MIR proof or full upstream test run. The roadmap and pilot cohort now record the new case and its boundaries. Changed paths for this checkpoint: `research/reviews/embedded-graphics/run.py`, `research/reviews/embedded-graphics/README.md`, `docs/JOURNAL.md`, `docs/ROADMAP.md`, `research/reviews/pilot.md` and ignored `.tools/continuation-progress.md`.
+- Existing MIR evidence remains separate: `.tools/embedded-graphics-832-mir-final.html` and `.json` prove the helper on x86_64, while `.tools/embedded-graphics-832-mir-i686.html` and `.json` remain open with `result types differ`.
+- Next concrete action: save the authorized local commit and continue the full objective run through 11:29:51 UTC. No push is performed.
+
+## 2026-12-28 04:37 UTC · Active · 32-bit native replay started
+
+- Branch `main`, current local commit `6928313ae5e9aa48a86ce937a25dbd5aec186468`, ahead of `origin/main` by eleven and not pushed; UTC is 04:37:24. The i686 MIR comparison remains open on the changed result types. Project-local 32-bit libc and GCC files now allow a small native executable to link and run through the unpacked loader. The next experiment will replay the exact base/head `bytes_per_row` sources with overflow checks and independent expected values. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: add a reproducible native replay, preserve its JSON, and keep it distinct from the MIR proof and the unresolved interface comparison.
+
 ## 2026-12-28 04:34 UTC · Complete · Div_ceil bidirectional roundtrip verified
 
 - Branch `main`, current local commit `ccfbe388cb30b17d0c846589c9c96a4e2b1b5e71`, ahead of `origin/main` by ten and not pushed; UTC is 04:34:52. Added unsigned `div_ceil` recognition to the source lifter, updated the shared schema format documentation, and added `ceiling_division_roundtrips_through_generated_rust` in `apps/circuit/tests/generation.rs`. The regression generates Rust from a schema, compiles it, reimports it and verifies it with Z3 when available. Changed paths for this checkpoint: `apps/circuit/tests/generation.rs`, `crates/lift/src/lib.rs`, `crates/model/src/lib.rs`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
