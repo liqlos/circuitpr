@@ -2,6 +2,11 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 05:10 UTC · Blocked · slotmap MIR cohort case
+
+- Branch `main`, current local commit `524767dcfa2f2a5410630cdef981e64f4c11af92`, ahead of `origin/main` by seventeen and not pushed; UTC is 05:10:50. The materialized adapter for `orlp/slotmap#172`, base `eccedefc5e09746944678ddcb854d1d709abb444`, head `775bd6b2b0ee4a9894ff75e11b2d8b319d6573d7`, stopped before MIR because the archived `Cargo.lock` is stale for the installed Cargo and `--locked` cannot update it. Regenerating the lockfile in a separate materialized copy allowed the Cargo build, but the source index exposed no shared `with_capacity_and_key` symbol; only conditional test symbols were available. `.tools/slotmap-172-inspect.json` preserves that inspection. No before/after MIR proof is claimed, and the loader’s existing missing-lockfile-only contract was not changed. Changed paths for this checkpoint: `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
+- Next concrete action: continue with a supported pure correction or an explicit observation model through 11:29:51 UTC. No push is performed.
+
 ## 2026-12-28 05:09 UTC · Complete · MIR review fixes verified
 
 - Branch `main`, starting local commit `fd3361445b6253e9f84f7a41198ddf4c9da2f2be`, current local commit `2b34ac61d807383462bf3129c3d44ad57e03b73d`, ahead of `origin/main` by sixteen and not pushed; UTC is 05:09:08. A read-only background review found missing `div_ceil` formula parsing, inconsistent signed validation, broad MIR text replacement, optional solver coverage and target-label-only regression coverage. The implementation now parses free and method `div_ceil` formulas, rejects signed ceiling division during validation, normalizes only MIR type/literal tokens while preserving names such as `usize_helper` and `usize`, and advances the scanner by whole UTF-8 characters. The generation test asserts proved/open outcomes explicitly, and the target regression executes 32-bit increment boundaries. Changed paths: `crates/execute/src/formula.rs`, `crates/execute/src/lib.rs`, `crates/execute/tests/roundtrip.rs`, `crates/mir/src/lib.rs`, `crates/mir/tests/extraction.rs`, `crates/model/src/lib.rs`, `apps/circuit/tests/generation.rs`, `docs/JOURNAL.md` and ignored `.tools/continuation-progress.md`.
