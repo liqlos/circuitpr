@@ -18,3 +18,15 @@ Score each of the following three checks independently as 0 or 1. Primary outcom
 | Ruff 32154 PrintQueue::pop | Reachable consecutive exhausted slices above live item | Old peek and pop miss, new find item, explain Fits fallback | Group end tolerated during measurement, nested suffix debug assertion only |
 
 Do not infer benefit from a tie. A consistent advantage over both controls would justify a larger study. Otherwise inspect errors before investing further in presentation.
+
+## Amendments before decoding
+
+The initial key for Tokio is unsound. Full success returns immediately only when unqueued. A repoll can read a pending need, pause while two releases first satisfy the waiter and then put a spare permit in the counter, and CAS the spare based on its stale need. Close can now win the lock. The upstream Loom test uses two releases. Exclude Tokio from the primary comparison. Retain its original marks for audit only. The other five tasks have 44/45 full answers before decoding. The SmallVec grader correctly described a byte-count error but attached it to the preceding answer. Correct the index from 5 to 6 (zero-based).
+
+## Exploratory follow-up frozen before new reads
+
+The pointed questions may give away what to look for. Six fresh sessions get the same three more complex diffs (Tokio, SmallVec, Ruff), two per arm per case with the same rotation and seed reset. Use one generic request without the original questions. Score one point per item, all three for a full answer. This tests spontaneous discovery. Do not pool with the first round.
+
+- Tokio: queued full CAS before lock and close wins, public count differs despite same closed error, explains stale need via assignment plus spare release or explicitly flags the missing reachability evidence.
+- SmallVec: incompatible length width, silent wrong item and trailing bytes for a legacy short vector, oversized write rejected before output.
+- Ruff: consecutive exhausted slices hiding live data, both peek and pop with Fits fallback, measurement accepts matched suffix end while nesting assertion is debug-only.
