@@ -1,0 +1,707 @@
+{
+  "603": {
+    "pr": "rust-lang/flate2-rs/603",
+    "local": {
+      "open": 7305,
+      "distinct_open": 16,
+      "first_bad": 166,
+      "distinct_bad": 2
+    },
+    "events": 17,
+    "functions": 5,
+    "nested": {
+      "control": 3082,
+      "distinct_control": 18
+    },
+    "folded": {
+      "unresolved": 3082,
+      "distinct_unresolved": 4
+    },
+    "nested_size": 33,
+    "calls": {
+      "matched-effects/open": 3,
+      "matched-exact/open": 3,
+      "matched-resume/open": 3,
+      "matched-source/open": 3,
+      "redirected-effects/excluded": 2,
+      "redirected-effects/open": 1,
+      "redirected-exact/excluded": 3,
+      "redirected-resume/excluded": 3,
+      "redirected-source/open": 3
+    },
+    "exact": {
+      "candidates": 20,
+      "verdicts": {
+        "open": 20
+      },
+      "states": 331,
+      "peak_states": 24,
+      "first_bad": 0
+    },
+    "targets": {
+      "candidates": 20,
+      "verdicts": {
+        "open": 20
+      },
+      "states": 331,
+      "peak_states": 24,
+      "first_bad": 0
+    },
+    "source": {
+      "candidates": 20,
+      "verdicts": {
+        "open": 20
+      },
+      "states": 367,
+      "peak_states": 28,
+      "first_bad": 0
+    },
+    "effects": {
+      "candidates": 20,
+      "verdicts": {
+        "open": 20
+      },
+      "states": 511,
+      "peak_states": 40,
+      "first_bad": 0
+    },
+    "ambiguity": {
+      "words": 15,
+      "silent_cycles": 0,
+      "maximum": 6,
+      "untrimmed": 358,
+      "trimmed": 358
+    }
+  },
+  "1158": {
+    "pr": "rust-itertools/itertools/1158",
+    "local": {
+      "open": 82,
+      "distinct_open": 5
+    },
+    "events": 2,
+    "functions": 5,
+    "nested": {
+      "open": 3,
+      "distinct_open": 1
+    },
+    "folded": {
+      "linked": 3,
+      "distinct_linked": 1
+    },
+    "nested_size": 6,
+    "calls": {
+      "matched-effects/open": 1,
+      "matched-exact/open": 1,
+      "matched-resume/open": 1,
+      "matched-source/open": 1,
+      "redirected-effects/open": 1,
+      "redirected-exact/excluded": 1,
+      "redirected-resume/excluded": 1,
+      "redirected-source/open": 1
+    },
+    "exact": {
+      "candidates": 6,
+      "verdicts": {
+        "open": 6
+      },
+      "states": 14,
+      "peak_states": 6,
+      "first_bad": 0
+    },
+    "targets": {
+      "candidates": 6,
+      "verdicts": {
+        "open": 6
+      },
+      "states": 14,
+      "peak_states": 6,
+      "first_bad": 0
+    },
+    "source": {
+      "candidates": 6,
+      "verdicts": {
+        "open": 6
+      },
+      "states": 14,
+      "peak_states": 6,
+      "first_bad": 0
+    },
+    "effects": {
+      "candidates": 6,
+      "verdicts": {
+        "open": 6
+      },
+      "states": 14,
+      "peak_states": 6,
+      "first_bad": 0
+    },
+    "ambiguity": {
+      "words": 6,
+      "silent_cycles": 0,
+      "maximum": 1,
+      "untrimmed": 14,
+      "trimmed": 14
+    }
+  },
+  "1384": {
+    "pr": "serde-rs/json/1384",
+    "local": {
+      "open": 4036,
+      "distinct_open": 32,
+      "first_bad": 2,
+      "distinct_bad": 1
+    },
+    "events": 1459,
+    "functions": 16,
+    "nested": {
+      "control": 1525,
+      "distinct_control": 54
+    },
+    "folded": {
+      "unresolved": 1472,
+      "distinct_unresolved": 14,
+      "linked": 53,
+      "distinct_linked": 6
+    },
+    "nested_size": 1577,
+    "calls": {
+      "matched-effects/open": 2,
+      "matched-exact/open": 2,
+      "matched-resume/open": 2,
+      "matched-source/open": 2,
+      "redirected-effects/open": 2,
+      "redirected-exact/excluded": 2,
+      "redirected-resume/excluded": 2,
+      "redirected-source/open": 2
+    },
+    "exact": {
+      "candidates": 99,
+      "verdicts": {
+        "open": 98,
+        "excluded": 1
+      },
+      "states": 1371,
+      "peak_states": 42,
+      "first_bad": 0
+    },
+    "targets": {
+      "candidates": 99,
+      "verdicts": {
+        "open": 98,
+        "excluded": 1
+      },
+      "states": 1371,
+      "peak_states": 42,
+      "first_bad": 0
+    },
+    "source": {
+      "candidates": 99,
+      "verdicts": {
+        "open": 98,
+        "excluded": 1
+      },
+      "states": 1483,
+      "peak_states": 44,
+      "first_bad": 0
+    },
+    "effects": {
+      "candidates": 99,
+      "verdicts": {
+        "open": 99
+      },
+      "states": 6602,
+      "peak_states": 293,
+      "first_bad": 0
+    },
+    "ambiguity": {
+      "words": 46,
+      "silent_cycles": 0,
+      "maximum": 148,
+      "untrimmed": 3222,
+      "trimmed": 2810
+    }
+  },
+  "2098": {
+    "pr": "dtolnay/syn/2098",
+    "local": {
+      "open": 16,
+      "distinct_open": 8
+    },
+    "events": 12,
+    "functions": 7,
+    "nested": {
+      "open": 2,
+      "distinct_open": 2,
+      "control": 2,
+      "distinct_control": 2
+    },
+    "folded": {
+      "linked": 2,
+      "distinct_linked": 2,
+      "unresolved": 2,
+      "distinct_unresolved": 2
+    },
+    "nested_size": 52,
+    "calls": {
+      "matched-effects/open": 6,
+      "matched-exact/open": 6,
+      "matched-resume/open": 6,
+      "matched-source/open": 6,
+      "nested-caller/open": 1,
+      "nested-effects/excluded": 1,
+      "nested-exact/excluded": 1,
+      "nested-source/excluded": 1,
+      "nested-targets/excluded": 1,
+      "redirected-effects/excluded": 2,
+      "redirected-effects/open": 4,
+      "redirected-exact/excluded": 6,
+      "redirected-resume/excluded": 6,
+      "redirected-source/open": 6
+    },
+    "exact": {
+      "candidates": 33,
+      "verdicts": {
+        "open": 33
+      },
+      "states": 403,
+      "peak_states": 24,
+      "first_bad": 0
+    },
+    "targets": {
+      "candidates": 33,
+      "verdicts": {
+        "open": 33
+      },
+      "states": 403,
+      "peak_states": 24,
+      "first_bad": 0
+    },
+    "source": {
+      "candidates": 33,
+      "verdicts": {
+        "open": 33
+      },
+      "states": 434,
+      "peak_states": 24,
+      "first_bad": 0
+    },
+    "effects": {
+      "candidates": 33,
+      "verdicts": {
+        "open": 33
+      },
+      "states": 602,
+      "peak_states": 46,
+      "first_bad": 0
+    },
+    "ambiguity": {
+      "words": 32,
+      "silent_cycles": 0,
+      "maximum": 2,
+      "untrimmed": 593,
+      "trimmed": 590
+    }
+  },
+  "2197": {
+    "pr": "rust-lang/cc-rs/2197",
+    "local": {
+      "open": 446,
+      "distinct_open": 36,
+      "first_bad": 68,
+      "distinct_bad": 9
+    },
+    "events": 57,
+    "functions": 3,
+    "nested": {
+      "open": 93,
+      "distinct_open": 34
+    },
+    "folded": {
+      "linked": 93,
+      "distinct_linked": 33
+    },
+    "nested_size": 86,
+    "calls": {
+      "matched-effects/open": 2,
+      "matched-exact/open": 2,
+      "matched-resume/open": 2,
+      "matched-source/open": 2,
+      "nested-caller/open": 1,
+      "nested-effects/excluded": 1,
+      "nested-exact/excluded": 1,
+      "nested-source/open": 1,
+      "nested-targets/excluded": 1,
+      "redirected-effects/excluded": 1,
+      "redirected-effects/open": 1,
+      "redirected-exact/excluded": 2,
+      "redirected-resume/excluded": 2,
+      "redirected-source/open": 2
+    },
+    "exact": {
+      "candidates": 45,
+      "verdicts": {
+        "open": 43,
+        "excluded": 2
+      },
+      "states": 1136,
+      "peak_states": 47,
+      "first_bad": 0
+    },
+    "targets": {
+      "candidates": 45,
+      "verdicts": {
+        "open": 43,
+        "excluded": 2
+      },
+      "states": 1136,
+      "peak_states": 47,
+      "first_bad": 0
+    },
+    "source": {
+      "candidates": 45,
+      "verdicts": {
+        "open": 43,
+        "excluded": 2
+      },
+      "states": 1428,
+      "peak_states": 61,
+      "first_bad": 0
+    },
+    "effects": {
+      "candidates": 45,
+      "verdicts": {
+        "open": 45
+      },
+      "states": 2460,
+      "peak_states": 123,
+      "first_bad": 2
+    },
+    "ambiguity": {
+      "words": 24,
+      "silent_cycles": 0,
+      "maximum": 372,
+      "untrimmed": 2000,
+      "trimmed": 1151
+    }
+  },
+  "2207": {
+    "pr": "rust-lang/cc-rs/2207",
+    "local": {
+      "open": 2,
+      "distinct_open": 1
+    },
+    "events": 11,
+    "functions": 1,
+    "nested": {},
+    "folded": {},
+    "nested_size": 0,
+    "calls": {
+      "matched-effects/open": 2,
+      "matched-exact/open": 2,
+      "matched-resume/open": 2,
+      "matched-source/open": 2,
+      "redirected-effects/excluded": 1,
+      "redirected-effects/open": 1,
+      "redirected-exact/excluded": 2,
+      "redirected-resume/excluded": 2,
+      "redirected-source/open": 2
+    },
+    "exact": {
+      "candidates": 24,
+      "verdicts": {
+        "open": 24
+      },
+      "states": 329,
+      "peak_states": 27,
+      "first_bad": 0
+    },
+    "targets": {
+      "candidates": 24,
+      "verdicts": {
+        "open": 24
+      },
+      "states": 329,
+      "peak_states": 27,
+      "first_bad": 0
+    },
+    "source": {
+      "candidates": 24,
+      "verdicts": {
+        "open": 24
+      },
+      "states": 597,
+      "peak_states": 65,
+      "first_bad": 0
+    },
+    "effects": {
+      "candidates": 24,
+      "verdicts": {
+        "open": 24
+      },
+      "states": 641,
+      "peak_states": 75,
+      "first_bad": 0
+    },
+    "ambiguity": {
+      "words": 9,
+      "silent_cycles": 0,
+      "maximum": 122,
+      "untrimmed": 220,
+      "trimmed": 220
+    }
+  },
+  "3177": {
+    "pr": "image-rs/image/3177",
+    "local": {
+      "first_timeout": 292,
+      "open": 299,
+      "distinct_open": 10
+    },
+    "events": 131340,
+    "functions": 1,
+    "nested": {
+      "unknown": 4,
+      "distinct_unknown": 3
+    },
+    "folded": {
+      "linked": 4,
+      "distinct_linked": 3
+    },
+    "nested_size": 33764507,
+    "calls": {},
+    "exact": {
+      "candidates": 9,
+      "verdicts": {
+        "open": 9
+      },
+      "states": 333,
+      "peak_states": 53,
+      "first_bad": 0
+    },
+    "targets": {
+      "candidates": 9,
+      "verdicts": {
+        "open": 9
+      },
+      "states": 333,
+      "peak_states": 53,
+      "first_bad": 0
+    },
+    "source": {
+      "candidates": 9,
+      "verdicts": {
+        "open": 9
+      },
+      "states": 351,
+      "peak_states": 59,
+      "first_bad": 0
+    },
+    "effects": {
+      "candidates": 9,
+      "verdicts": {
+        "open": 9
+      },
+      "states": 455,
+      "peak_states": 80,
+      "first_bad": 0
+    },
+    "ambiguity": {
+      "words": 7,
+      "silent_cycles": 0,
+      "maximum": 4,
+      "untrimmed": 312,
+      "trimmed": 312
+    }
+  },
+  "1274": {
+    "pr": "toml-rs/toml/1274",
+    "local": {
+      "open": 88,
+      "distinct_open": 2
+    },
+    "events": 31,
+    "functions": 1,
+    "nested": {},
+    "folded": {},
+    "nested_size": 0,
+    "calls": {},
+    "exact": {
+      "candidates": 7,
+      "verdicts": {
+        "open": 7
+      },
+      "states": 135,
+      "peak_states": 23,
+      "first_bad": 0
+    },
+    "targets": {
+      "candidates": 7,
+      "verdicts": {
+        "open": 7
+      },
+      "states": 135,
+      "peak_states": 23,
+      "first_bad": 0
+    },
+    "source": {
+      "candidates": 7,
+      "verdicts": {
+        "open": 7
+      },
+      "states": 135,
+      "peak_states": 23,
+      "first_bad": 0
+    },
+    "effects": {
+      "candidates": 7,
+      "verdicts": {
+        "open": 7
+      },
+      "states": 168,
+      "peak_states": 30,
+      "first_bad": 0
+    },
+    "ambiguity": {
+      "words": 6,
+      "silent_cycles": 0,
+      "maximum": 2,
+      "untrimmed": 138,
+      "trimmed": 138
+    }
+  },
+  "3626": {
+    "pr": "BurntSushi/ripgrep/3626",
+    "local": {
+      "open": 99,
+      "distinct_open": 3
+    },
+    "events": 10,
+    "functions": 1,
+    "nested": {},
+    "folded": {},
+    "nested_size": 0,
+    "calls": {
+      "matched-effects/open": 4,
+      "matched-exact/open": 4,
+      "matched-resume/open": 4,
+      "matched-source/open": 4,
+      "redirected-effects/excluded": 4,
+      "redirected-exact/excluded": 4,
+      "redirected-resume/excluded": 4,
+      "redirected-source/open": 4
+    },
+    "exact": {
+      "candidates": 12,
+      "verdicts": {
+        "open": 11,
+        "excluded": 1
+      },
+      "states": 167,
+      "peak_states": 25,
+      "first_bad": 0
+    },
+    "targets": {
+      "candidates": 12,
+      "verdicts": {
+        "open": 11,
+        "excluded": 1
+      },
+      "states": 167,
+      "peak_states": 25,
+      "first_bad": 0
+    },
+    "source": {
+      "candidates": 12,
+      "verdicts": {
+        "open": 11,
+        "excluded": 1
+      },
+      "states": 189,
+      "peak_states": 29,
+      "first_bad": 0
+    },
+    "effects": {
+      "candidates": 12,
+      "verdicts": {
+        "open": 12
+      },
+      "states": 230,
+      "peak_states": 41,
+      "first_bad": 0
+    },
+    "ambiguity": {
+      "words": 11,
+      "silent_cycles": 0,
+      "maximum": 2,
+      "untrimmed": 211,
+      "trimmed": 211
+    }
+  },
+  "4214": {
+    "pr": "sharkdp/bat/4214",
+    "local": {
+      "open": 76,
+      "distinct_open": 6
+    },
+    "events": 14,
+    "functions": 1,
+    "nested": {},
+    "folded": {},
+    "nested_size": 0,
+    "calls": {
+      "matched-effects/open": 3,
+      "matched-exact/open": 3,
+      "matched-resume/open": 3,
+      "matched-source/open": 3,
+      "redirected-effects/excluded": 1,
+      "redirected-effects/open": 2,
+      "redirected-exact/excluded": 3,
+      "redirected-resume/excluded": 3,
+      "redirected-source/open": 3
+    },
+    "exact": {
+      "candidates": 11,
+      "verdicts": {
+        "open": 11
+      },
+      "states": 284,
+      "peak_states": 34,
+      "first_bad": 0
+    },
+    "targets": {
+      "candidates": 11,
+      "verdicts": {
+        "open": 11
+      },
+      "states": 284,
+      "peak_states": 34,
+      "first_bad": 0
+    },
+    "source": {
+      "candidates": 11,
+      "verdicts": {
+        "open": 11
+      },
+      "states": 284,
+      "peak_states": 34,
+      "first_bad": 0
+    },
+    "effects": {
+      "candidates": 11,
+      "verdicts": {
+        "open": 11
+      },
+      "states": 329,
+      "peak_states": 43,
+      "first_bad": 0
+    },
+    "ambiguity": {
+      "words": 11,
+      "silent_cycles": 0,
+      "maximum": 1,
+      "untrimmed": 329,
+      "trimmed": 329
+    }
+  }
+}

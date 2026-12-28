@@ -38,7 +38,7 @@ def explore(bodies):
     return rows
 
 
-def calls(bodies, rows):
+def calls(bodies, rows, *, include_routes=False):
     sites = defaultdict(list)
     for j, b in enumerate(bodies):
         for bb, node in b["blocks"].items():
@@ -106,6 +106,11 @@ def calls(bodies, rows):
                     resume=dest,
                     other=control,
                     conflict=conflict,
+                    **(
+                        {"matched": positive, "redirected": altered}
+                        if include_routes and other
+                        else {}
+                    ),
                 )
 
 

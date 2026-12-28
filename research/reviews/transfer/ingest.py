@@ -65,14 +65,21 @@ def additions(diff):
     return changed
 
 
-def read(work, k):
-    dump = work / (k + "-out")
-    owners, calls = definitions(dump / "thir")
-    changes = additions((work / (k + ".diff")).read_text())
+def read(work, k, *, marked=False):
+    if marked:
+        dump = work / k
+        owners, calls = definitions(dump / "linked.thir")
+        changes = set()
+    else:
+        dump = work / (k + "-out")
+        owners, calls = definitions(dump / "thir")
+        changes = additions((work / (k + ".diff")).read_text())
     bodies = []
     for f in re.finditer(
         r"(?ms)^fn ([^\n]+)\n(.*?)^\}$", (dump / "code.mir").read_text()
     ):
+        if marked and "__circuit_hit_" not in f[2]:
+            continue
         name = f[1].partition("(")[0]
         blocks = {}
         key = None

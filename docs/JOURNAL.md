@@ -2,6 +2,15 @@
 
 Newest checkpoint first. [Recovery instructions](../AGENTS.md) · [Project priorities](ROADMAP.md)
 
+## 2026-12-28 17:24 UTC · Complete · Projected Rust branches and runtime controls
+
+- Main from 90f246d. [Projection results](../research/reviews/transfer/projection.md), study index and roadmap updated. Matched silent closures, call summaries and streamed frontier reuse. Ten instrumented PRs, 885 tests twice. 218 stable complete test streams produced 12,449 local calls and 119 unique words. First control alignment contradicted 236 observations. All had a compatible alternative. Unrecognized macro sites initially caused control mismatches. Fixed MIR labels and nested scope separation. Of 4,711 nested invocations, only 98 have a full match, 4,609 control mismatches and four timeouts. Treat unresolved as open review work. One continuation token recovered all 23 planted destination edits on known cases.
+- Control fixtures, prior report, 1,064 local comparisons, growth matrix and positive replay checked. Array/tuple snapshot comparison reproduced. From research/reviews/transfer run `python3 -B positives.py ../../../.tools/transfer-live --seconds 1` then `python3 -B evidence.py ../../../.tools/transfer ../../../.tools/transfer-live`. Rebuild instructions and stable observations tracked. Raw dumps and caches remain under ignored .tools. Next bind callbacks before reporting nested exclusions. Pending reviewer pilot stays on roadmap. Verify origin on publish.
+
+## 2026-12-28 16:54 UTC · Active · Check projected branches
+
+- Main from 90f246d. Review pilot deferred. Check exact alignment through silent MIR blocks, measure false exclusions with executable positives and growth on the same ten transfer heads. Next inspect .tools/transfer and research/reviews/transfer/monitor.py. Local only.
+
 ## 2026-12-28 16:29 UTC · Complete · Shared decisions and matched calls
 
 - Main from `d7a316d`. [Experiment](../research/reviews/transfer/README.md), index and roadmap updated. Ten pinned Rust PR heads across nine repositories. In 266 proposed paths through 43 touched bodies, three guard conflicts. Separate nested tests found two tag conflicts and rejected 23 deliberately wrong resumptions. Frozen vector summary matched zero. General counts excluded one empty pop in unchanged syn context. No changed Vec witness. Coverage of arbitrary projected diagram paths remains open.

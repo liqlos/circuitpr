@@ -115,96 +115,102 @@ def origin(lines):
 def transition(
     body, route, guards=True, vectors=False, children=None, inputs=None, pause=False
 ):
-    blocks = body["blocks"]
     env = dict(inputs or {})
     sizes = Sizes(body["decl"])
     for i, p in enumerate(route):
-        b = blocks[p]
         dest = route[i + 1] if i + 1 < len(route) else None
-        if dest is None and not pause:
-            if b["lines"][-1] != "return;":
-                return ("unfinished", p, None)
-        elif dest is not None and dest not in b["edges"]:
-            return ("edge", p, dest)
-        if vectors:
-            sizes.boundary()
-        for s in b["lines"]:
-            if m := re.fullmatch(r"Storage(?:Dead|Live)\((_\d+)\);", s):
-                env.pop(m[1], None)
-                sizes.count.pop(m[1], None)
-                continue
-            if m := JUMP.fullmatch(s):
-                x = m[1]
-                if x in env and decision(m[2], env[x]) != dest:
-                    return (
-                        "switch",
-                        p,
-                        dict(
-                            local=x,
-                            value=env[x],
-                            expected=decision(m[2], env[x]),
-                            observed=dest,
-                        ),
-                    )
-                if guards:
-                    chosen = [v for v, t in items(m[2]) if t == dest]
-                    if len(chosen) == 1:
-                        val = chosen[0]
-                        if (
-                            val == "otherwise"
-                            and body["decl"].get(x) == "bool"
-                            and len(items(m[2])) == 2
-                            and items(m[2])[0][0] == "0"
-                        ):
-                            val = "1"
-                        if val.isdigit():
-                            env[x] = int(val)
-                            if x in b["sources"]:
-                                env[b["sources"][x]] = int(val)
-                continue
-            if pause and dest is None and s == b["lines"][-1]:
-                return "open", p, env
-            if " -> " in s:
-                for a in body["escaped"]:
-                    env.pop(a, None)
-            if not (m := ASSIGN.fullmatch(s)):
-                if " = " in s:
-                    for a in LOCALS.findall(s.split(" = ", 1)[0]):
-                        env.pop(a, None)
-
-                continue
-            out, expr = m.groups()
-            rhs = expr.removesuffix(";")
-            value = calculate(rhs, env, body["decl"])
-            if constructor := re.match(
-                r"(Option|Result)::<.+>::(Some|None|Ok|Err)\b", rhs
-            ):
-                if (
-                    body["decl"]
-                    .get(out, "")
-                    .startswith(
-                        (
-                            "std::option::Option<",
-                            "core::option::Option<",
-                            "core::result::Result<",
-                            "std::result::Result<",
-                        )
-                    )
-                ):
-                    value = int(constructor[2] in ("Some", "Err"))
-            if " -> " in s and children and i in children:
-                value = children[i]
-            if vectors:
-                count = sizes.step(out, expr)
-                if count is not None:
-                    value = count
-            if value is None:
-                env.pop(out, None)
-            else:
-                env[out] = value
-        if i in (children or {}) and "callee" not in b:
-            return ("unknown call", p, None)
+        result = step(
+            body, p, dest, env, sizes, guards, vectors, (children or {}).get(i), pause
+        )
+        if result is not None:
+            return result
     return ("open", route[-1], env.get("_0"))
+
+
+def step(body, p, dest, env, sizes, guards, vectors, child=None, pause=False):
+    """Apply one normal block to this frame. A switch conflict stops this alignment."""
+    b = body["blocks"][p]
+    if dest is None and not pause:
+        if b["lines"][-1] != "return;":
+            return ("unfinished", p, None)
+    elif dest is not None and dest not in b["edges"]:
+        return ("edge", p, dest)
+    if vectors:
+        sizes.boundary()
+    for s in b["lines"]:
+        if m := re.fullmatch(r"Storage(?:Dead|Live)\((_\d+)\);", s):
+            env.pop(m[1], None)
+            sizes.count.pop(m[1], None)
+            continue
+        if m := JUMP.fullmatch(s):
+            x = m[1]
+            if x in env and decision(m[2], env[x]) != dest:
+                return (
+                    "switch",
+                    p,
+                    dict(
+                        local=x,
+                        value=env[x],
+                        expected=decision(m[2], env[x]),
+                        observed=dest,
+                    ),
+                )
+            if guards:
+                chosen = [v for v, t in items(m[2]) if t == dest]
+                if len(chosen) == 1:
+                    val = chosen[0]
+                    if (
+                        val == "otherwise"
+                        and body["decl"].get(x) == "bool"
+                        and len(items(m[2])) == 2
+                        and items(m[2])[0][0] == "0"
+                    ):
+                        val = "1"
+                    if val.isdigit():
+                        env[x] = int(val)
+                        if x in b["sources"]:
+                            env[b["sources"][x]] = int(val)
+            continue
+        if pause and dest is None and s == b["lines"][-1]:
+            return "open", p, env
+        if " -> " in s:
+            for a in body["escaped"]:
+                env.pop(a, None)
+        if not (m := ASSIGN.fullmatch(s)):
+            if " = " in s:
+                for a in LOCALS.findall(s.split(" = ", 1)[0]):
+                    env.pop(a, None)
+
+            continue
+        out, expr = m.groups()
+        rhs = expr.removesuffix(";")
+        value = calculate(rhs, env, body["decl"])
+        if constructor := re.match(r"(Option|Result)::<.+>::(Some|None|Ok|Err)\b", rhs):
+            if (
+                body["decl"]
+                .get(out, "")
+                .startswith(
+                    (
+                        "std::option::Option<",
+                        "core::option::Option<",
+                        "core::result::Result<",
+                        "std::result::Result<",
+                    )
+                )
+            ):
+                value = int(constructor[2] in ("Some", "Err"))
+        if " -> " in s and child is not None:
+            value = child
+        if vectors:
+            count = sizes.step(out, expr)
+            if count is not None:
+                value = count
+        if value is None:
+            env.pop(out, None)
+        else:
+            env[out] = value
+    if child is not None and "callee" not in b:
+        return ("unknown call", p, None)
 
 
 def prepare(body):
